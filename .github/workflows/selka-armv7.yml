@@ -66,7 +66,7 @@ jobs:
           ./gradlew --no-daemon --no-parallel --max-workers=3 \
             '-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseParallelGC' \
             -Pkotlin.compiler.execution.strategy=in-process \
-            -PexpressiveTv=true -PtubioArmv7=true :smarttubetv:assembleDebug
+            -PexpressiveTv=true -PtubioArmv7=true -PselkaPerf=true :smarttubetv:assembleDebug
 
       - name: Verify APK
         working-directory: tubio
@@ -89,12 +89,14 @@ jobs:
               libs = [name for name in apk.namelist() if name.startswith("lib/") and name.endswith(".so")]
               assert libs and {name.split("/")[1] for name in libs} == {"armeabi-v7a"}, libs
           PY
+          python3 ../preview/ci/guard-apk.py "$apk" --bt "$BT" --nondebuggable | tee ../out/preview-verification.txt
           cd ../out
+          wc -c -- *.apk | tee APK-SIZE
           sha256sum -- *.apk > SHA256SUMS
 
       - uses: actions/upload-artifact@v4
         with:
-          name: selka-armv7-preview
+          name: selka-armv7-performance-preview
           path: out/
           retention-days: 3
           if-no-files-found: error
