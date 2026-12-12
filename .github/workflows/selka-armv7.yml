@@ -1,0 +1,84 @@
+name: Build Selka ARMv7 preview
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: selka-preview
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: preview
+          persist-credentials: false
+
+      - uses: actions/checkout@v5
+        with:
+          repository: abdoatsss/tubio
+          ref: 9d45601c912789c869003fd33ae770594657e635
+          submodules: recursive
+          path: tubio
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install required SDK packages
+        run: sdkmanager 'platforms;android-37.0' 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;37.0.0' 'ndk;21.0.6113669' 'ndk;27.0.12077973' 'cmake;3.22.1'
+
+      - name: Apply pinned Tubio and Selka changes
+        working-directory: tubio
+        run: |
+          git -C MediaServiceCore apply ../patches/MediaServiceCore.patch
+          git -C SharedModules apply ../patches/SharedModules.patch
+          gzip -dc ../preview/selka-worktree.patch.gz > "$RUNNER_TEMP/selka-worktree.patch"
+          git apply --check "$RUNNER_TEMP/selka-worktree.patch"
+          git apply "$RUNNER_TEMP/selka-worktree.patch"
+
+      - name: Assemble ARMv7 debug APK
+        working-directory: tubio
+        run: |
+          ./gradlew --no-daemon --no-parallel --max-workers=3 \
+            '-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseParallelGC' \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            -PexpressiveTv=true -PtubioArmv7=true :smarttubetv:assembleDebug
+
+      - name: Verify APK
+        working-directory: tubio
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(smarttubetv/build/outputs/apk/debug/*armeabi-v7a.apk)
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          mkdir -p ../out
+          cp "$apk" ../out/
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          "$BT/apksigner" verify --verbose --print-certs "$apk" | tee ../out/signature.txt
+          "$BT/aapt2" dump badging "$apk" | tee ../out/badging.txt
+          grep -q "^package: name='app.tubio.debug'" ../out/badging.txt
+          grep -q 'leanback-launchable-activity' ../out/badging.txt
+          python3 - "$apk" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              libs = [name for name in apk.namelist() if name.startswith("lib/") and name.endswith(".so")]
+              assert libs and {name.split("/")[1] for name in libs} == {"armeabi-v7a"}, libs
+          PY
+          cd ../out
+          sha256sum -- *.apk > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selka-armv7-preview
+          path: out/
+          retention-days: 3
+          if-no-files-found: error
