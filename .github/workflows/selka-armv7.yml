@@ -1,6 +1,18 @@
 name: Build Selka ARMv7 preview
 on:
   workflow_dispatch:
+    inputs:
+      verification:
+        description: 'Internal verification lane'
+        type: choice
+        options:
+          - armv7
+          - tv-smoke
+        default: armv7
+      covered:
+        description: 'TV smoke only: included allowance and no Actions overages verified'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -11,6 +23,7 @@ concurrency:
 
 jobs:
   build:
+    if: inputs.verification != 'tv-smoke'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -102,3 +115,28 @@ jobs:
           path: out/
           retention-days: 3
           if-no-files-found: error
+  smoke:
+    if: github.repository == 'Ichiro786/selka-tv' && github.event.repository.private == true && inputs.verification == 'tv-smoke' && inputs.covered && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: preview
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: abdoatsss/tubio
+          ref: 9d45601c912789c869003fd33ae770594657e635
+          submodules: recursive
+          path: tubio
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Disposable offline TV fixture
+        working-directory: tubio
+        env:
+          PRIVATE_INCLUDED_ONLY: 'yes'
+        run: bash ../preview/tv-smoke/ci.sh
