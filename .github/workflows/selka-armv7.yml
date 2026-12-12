@@ -33,7 +33,23 @@ jobs:
           java-version: '21'
 
       - name: Install required SDK packages
-        run: sdkmanager 'platforms;android-37.0' 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;37.0.0' 'ndk;21.0.6113669' 'ndk;27.0.12077973' 'cmake;3.22.1'
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then
+            manager="$(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f -executable | sort -V | tail -n1)"
+          fi
+          test -x "$manager"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          "$manager" --sdk_root="$sdk" --version
+          "$manager" --sdk_root="$sdk" 'platforms;android-37.0' 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;37.0.0' 'ndk;21.0.6113669' 'ndk;27.0.12077973' 'cmake;3.22.1'
+          test -r "$sdk/platforms/android-37.0/android.jar"
+          test -x "$sdk/build-tools/36.0.0/apksigner"
+          test -d "$sdk/ndk/21.0.6113669"
+          test -d "$sdk/ndk/27.0.12077973"
+          test -d "$sdk/cmake/3.22.1"
 
       - name: Apply pinned Tubio and Selka changes
         working-directory: tubio
@@ -57,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          apks=(smarttubetv/build/outputs/apk/debug/*armeabi-v7a.apk)
+          apks=(smarttubetv/build/outputs/apk/debug/*.apk)
           test "${#apks[@]}" -eq 1
           apk="${apks[0]}"
           mkdir -p ../out
