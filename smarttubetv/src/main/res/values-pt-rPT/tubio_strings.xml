@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Iniciar sessão no YouTube</string>
+    <string name="tubio_signin_steps">1. Leia o código com o telemóvel ou abra %1$s em qualquer dispositivo.\n2. Introduza o código apresentado abaixo.\n3. Volte aqui e escolha Concluído.</string>
+    <string name="tubio_signin_subtitle">Utilize o telemóvel. Este ecrã atualiza-se sozinho.</string>
+    <string name="tubio_signin_scan">Leia com a câmara do telemóvel</string>
+    <string name="tubio_signin_or">ou</string>
+    <string name="tubio_signin_goto">Em qualquer telemóvel ou computador, aceda a</string>
+    <string name="tubio_signin_enter_code">e introduza este código</string>
+    <string name="tubio_signin_waiting">A aguardar que inicie sessão…</string>
+    <string name="tubio_signin_loading">A obter um código…</string>
+    <string name="tubio_signin_cancel">Cancelar</string>
+    <string name="tubio_signin_tv_browser">Utilizar o navegador da TV</string>
+    <string name="tubio_profiles_title">Quem está a ver?</string>
+    <string name="tubio_profiles_guest">Convidado</string>
+    <string name="tubio_profiles_add">Adicionar perfil</string>
+    <string name="tubio_adddevice_title">Associar o telemóvel</string>
+    <string name="tubio_adddevice_subtitle">Abra a aplicação YouTube no telemóvel e vá a Definições &gt; Ver na TV &gt; Introduzir código da TV.</string>
+    <string name="tubio_adddevice_enter_code">Introduza este código da TV</string>
+    <string name="tubio_adddevice_loading">A obter um código…</string>
+    <string name="tubio_adddevice_waiting">A aguardar o telemóvel…</string>
+    <string name="tubio_player_more">Mais</string>
+    <string name="lb_search_bar_hint">Pesquisar no YouTube</string>
+</resources>

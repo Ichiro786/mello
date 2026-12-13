@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Bejelentkezés a YouTube-ra</string>
+    <string name="tubio_signin_steps">1. Olvasd be a kódot a telefonoddal, vagy nyisd meg a(z) %1$s oldalt bármely eszközön.\n2. Add meg az alább látható kódot.\n3. Gyere vissza ide, és válaszd a Kész lehetőséget.</string>
+    <string name="tubio_signin_subtitle">Használd a telefonodat. Ez a képernyő magától frissül.</string>
+    <string name="tubio_signin_scan">Olvasd be a telefon kamerájával</string>
+    <string name="tubio_signin_or">vagy</string>
+    <string name="tubio_signin_goto">Bármely telefonon vagy számítógépen nyisd meg:</string>
+    <string name="tubio_signin_enter_code">és add meg ezt a kódot</string>
+    <string name="tubio_signin_waiting">Várakozás a bejelentkezésre…</string>
+    <string name="tubio_signin_loading">Kód lekérése…</string>
+    <string name="tubio_signin_cancel">Mégse</string>
+    <string name="tubio_signin_tv_browser">TV-böngésző használata</string>
+    <string name="tubio_profiles_title">Ki nézi?</string>
+    <string name="tubio_profiles_guest">Vendég</string>
+    <string name="tubio_profiles_add">Profil hozzáadása</string>
+    <string name="tubio_adddevice_title">Telefon összekapcsolása</string>
+    <string name="tubio_adddevice_subtitle">Nyisd meg a YouTube alkalmazást a telefonodon, majd válaszd: Beállítások &gt; Megtekintés TV-n &gt; TV-kód megadása.</string>
+    <string name="tubio_adddevice_enter_code">Add meg ezt a TV-kódot</string>
+    <string name="tubio_adddevice_loading">Kód lekérése…</string>
+    <string name="tubio_adddevice_waiting">Várakozás a telefonra…</string>
+    <string name="tubio_player_more">Továbbiak</string>
+    <string name="lb_search_bar_hint">Keresés a YouTube-on</string>
+</resources>

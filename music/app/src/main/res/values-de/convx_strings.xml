@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_element">
+        <item quantity="one">%d Element</item>
+        <item quantity="other">%d Elemente</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">1 Sekunde</item>
+        <item quantity="other">%d Sekunden</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d Mal</item>
+        <item quantity="other">%d Male</item>
+    </plurals>
+    <string name="cancel">Abbrechen</string>
+    <string name="check_for_updates">Automatisch nach Updates prüfen</string>
+    <string name="update_available_title">Update verfügbar</string>
+    <string name="update_channel_name">App-Updates</string>
+    <string name="update_channel_desc">Benachrichtigungen über neue Versionen</string>
+    Lieder bei Last.fm als „Gefällt mir“/„Gefällt mir nicht“ markieren, wenn sie in Convx als „Gefällt mir“/„Gefällt mir nicht“ markiert werden.
+    Convx
+    Danke für dein Musikerlebnis mit Convx!
+    Besonderer Dank gilt MO Agamy für die Erstellung von Convx.
+    Convx hören
+    Besuchen Sie Convx
+    <string name="failed_to_parse_proxy">Die Proxy-URL konnte nicht analysiert werden.</string>
+    Convx Logo
+    <plurals name="profiles_count">
+        <item quantity="one">Equalizer-Benutzeroberfläche</item>
+        <item quantity="other"/>
+    </plurals>
+    Tippen, um Convx zu öffnen
+    <plurals name="band_count">
+        <item quantity="one">%d band</item>
+        <item quantity="other">%d bands</item>
+    </plurals>
+    <string name="listen_together">Gemeinsam hören</string>
+    <string name="listen_together_suggestion_received">%1$s hat %2$s vorgeschlagen</string>
+    <string name="listen_together_suggestion_sent">Vorschlag an den Host gesendet!</string>
+    <string name="listen_together_join_request_notification">%1$s will den Raum beitreten</string>
+    <string name="listen_together_notification_channel_name">Gemeinsam zuhören</string>
+    <string name="listen_together_notification_channel_desc">Benachrichtigungen für Gemeinsam zuhören Ereignisse</string>
+    <string name="listen_together_room_created">Raum erstellt: %s</string>
+    <string name="approve">Genehmigen</string>
+    <string name="reject">Ablehnen</string>
+    Convx Absturzbericht
+    Tippen Sie hier, um Convx zu öffnen
+    Auf Convx abspielen
+    <string name="enable">Aktivieren</string>
+</resources>

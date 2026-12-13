@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">אורח</string>
+    <string name="tubio_header_more">עוד</string>
+    <string name="tubio_header_live">שידור חי</string>
+    <string name="tubio_browse_search">חיפוש</string>
+    <string name="tubio_browse_group_pinned">ערוצים ורשימות השמעה</string>
+    <string name="tubio_player_popover_off">כבוי</string>
+    <string name="tubio_player_popover_audio">אודיו</string>
+    <string name="tubio_player_popover_speed">מהירות</string>
+    <string name="tubio_player_popover_subtitle_style">סגנון כתוביות…</string>
+    <string name="tubio_player_popover_more_speeds">עוד מהירויות…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (נוצרו אוטומטית)</string>
+    <string name="tubio_player_popover_original">%1$s (מקורי)</string>
+</resources>

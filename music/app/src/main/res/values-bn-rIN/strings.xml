@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">গান</string>
+    <string name="artists">শিল্পী</string>
+    <string name="albums">অ্যালবাম</string>
+    <string name="playlists">প্লেলিস্ট</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d নির্বাচিত</item>
+        <item quantity="other">%d নির্বাচিত</item>
+    </plurals>
+    <string name="liked_songs">আপনার পছন্দের গান</string>
+    <string name="downloaded_songs">ডাউনলোড করা গান</string>
+    <string name="shuffle">এলোমেলো</string>
+    <string name="start_radio">বেতার খুলুন</string>
+    <string name="play_next">পরবর্তী গান বাজান</string>
+    <string name="downloading">ডাউনলোড হচ্ছে</string>
+    <string name="remove_from_history">ইতিহাস থেকে অপসারণ</string>
+    <string name="volume">ধ্বনির মাত্রা</string>
+    <string name="create_playlist">প্লেলিস্ট তৈরি করুন</string>
+    <plurals name="n_song">
+        <item quantity="one">%d গান</item>
+        <item quantity="other">%d গান</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d শিল্পী</item>
+        <item quantity="other">%d শিল্পী</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d অ্যালবাম</item>
+        <item quantity="other">%d অ্যালবাম</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d প্লেলিস্ট</item>
+        <item quantity="other">%d প্লেলিস্ট</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d সপ্তাহ</item>
+        <item quantity="other">%d সপ্তাহ</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d মাস</item>
+        <item quantity="other">%d মাস</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d বছর</item>
+        <item quantity="other">%d বছর</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">%d মিনিট</item>
+        <item quantity="other">%d মিনিট</item>
+    </plurals>
+    <string name="error_no_internet">নেটওয়ার্ক সংযোগ নেই</string>
+    <string name="error_timeout">ত্রুটি সময়সীমা শেষ</string>
+    <string name="error_unknown">অজানা ত্রুটি</string>
+    <string name="action_like">পছন্দ</string>
+    <string name="action_remove_like">অপছন্দ</string>
+    <string name="music_player">প্লেয়ার</string>
+    <string name="proxy_type">প্রক্সি ধরণ</string>
+    <string name="clear_search_history">আপনার অনুসন্ধান ইতিহাস সাফ করুন</string>
+</resources>

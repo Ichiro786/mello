@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">게스트</string>
+    <string name="tubio_header_more">더보기</string>
+    <string name="tubio_header_live">실시간</string>
+    <string name="tubio_browse_search">검색</string>
+    <string name="tubio_browse_group_pinned">채널 및 재생목록</string>
+    <string name="tubio_player_popover_off">사용 안함</string>
+    <string name="tubio_player_popover_audio">오디오</string>
+    <string name="tubio_player_popover_speed">재생 속도</string>
+    <string name="tubio_player_popover_subtitle_style">자막 스타일…</string>
+    <string name="tubio_player_popover_more_speeds">다른 속도…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s(자동 생성)</string>
+    <string name="tubio_player_popover_original">%1$s(원본)</string>
+</resources>

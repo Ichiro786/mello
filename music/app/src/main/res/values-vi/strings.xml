@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">Bài hát</string>
+    <string name="artists">Nghệ sĩ</string>
+    <string name="albums">Album</string>
+    <string name="playlists">Danh sách phát</string>
+    <plurals name="n_selected">
+        <item quantity="other">Đã chọn %d</item>
+    </plurals>
+    <string name="liked_songs">Bài hát được yêu thích</string>
+    <string name="downloaded_songs">Bài hát được tải xuống</string>
+    <string name="shuffle">Trộn bài</string>
+    <string name="start_radio">Bắt đầu đài phát</string>
+    <string name="play_next">Phát bài tiếp theo</string>
+    <string name="downloading">Đang tải xuống</string>
+    <string name="remove_from_history">Xoá khỏi lịch sử</string>
+    <string name="volume">Âm lượng</string>
+    <string name="create_playlist">Tạo danh sách phát</string>
+    <plurals name="n_song">
+        <item quantity="other">%d bài hát</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="other">%d nghệ sĩ</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="other">%d album</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="other">%d danh sách phát</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="other">%d tuần</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="other">%d tháng</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="other">%d năm</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="other">%d phút</item>
+    </plurals>
+    <string name="error_no_internet">Không có kết nối mạng</string>
+    <string name="error_timeout">Hết giờ</string>
+    <string name="error_unknown">Lỗi không xác định</string>
+    <string name="action_like">Thích</string>
+    <string name="action_remove_like">Bỏ thích</string>
+    <string name="action_shuffle_on">Bật trộn bài</string>
+    <string name="action_shuffle_off">Tắt trộn bài</string>
+    <string name="repeat_mode_off">Tắt lặp lại</string>
+    <string name="repeat_mode_one">Lặp lại bài hát này</string>
+    <string name="repeat_mode_all">Lặp lại hàng đợi</string>
+    <string name="music_player">Trình phát nhạc</string>
+    <string name="proxy_type">Loại Proxy</string>
+    <string name="clear_search_history">Xóa lịch sử tìm kiếm</string>
+    Convx sử dụng thư viện KizzyRPC để thiết lập trạng thái tài khoản Discord của bạn. Điều này liên quan đến việc sử dụng kết nối Discord Gateway, có thể được coi là vi phạm TOS của Discord. Tuy nhiên, không có trường hợp nào được biết đến về việc tài khoản người dùng bị đình chỉ vì lý do này. Sử dụng theo rủi ro của riêng bạn. \n \nConvx sẽ chỉ trích xuất mã thông báo của bạn và mọi thứ khác được lưu trữ cục bộ.
+</resources>

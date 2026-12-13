@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Phát lại</string>
+    <string name="tubio_settings_subtitles_audio">Phụ đề &amp; âm thanh</string>
+    <string name="tubio_settings_appearance">Giao diện</string>
+    <string name="tubio_settings_link_phone">Liên kết điện thoại &amp; điều khiển</string>
+    <string name="tubio_settings_advanced">Nâng cao</string>
+    <string name="tubio_settings_advanced_more">Nâng cao…</string>
+    <string name="tubio_settings_home_screen">Màn hình chính</string>
+    <string name="tubio_settings_title_every_row">Tiêu đề lớn ở mọi hàng</string>
+    <string name="tubio_settings_tab_bar">Thanh thẻ ở trên cùng</string>
+    <string name="tubio_settings_card_size">Kích thước thẻ</string>
+    <string name="tubio_remote_vpn_title">TV này đang bật VPN</string>
+    <string name="tubio_remote_vpn_hint">Khi VPN đang bật, điện thoại có thể không tìm thấy TV này trong menu truyền. Trong ứng dụng VPN, hãy loại trừ Tubio (chia đường hầm) hoặc cho phép kết nối LAN. Liên kết bằng mã TV luôn hoạt động.</string>
+</resources>

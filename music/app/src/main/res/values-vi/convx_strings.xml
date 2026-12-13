@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_element">
+        <item quantity="other">%d mục</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="other">%d lần</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="other">%d giây</item>
+    </plurals>
+    <string name="cancel">Huỷ bỏ</string>
+    <string name="check_for_updates">Tự động kiểm tra cập nhật</string>
+    <string name="update_available_title">Đã có cập nhật mới</string>
+    <string name="update_channel_name">Cập nhật ứng dụng</string>
+    <string name="update_channel_desc">Thông báo về phiên bản mới của ứng dụng</string>
+    Convx Logo
+    Chạm để mở Convx
+    <string name="listen_together">Nghe cùng nhau</string>
+    <string name="listen_together_suggestion_received">%1$s đã yêu cầu %2$s</string>
+    <string name="listen_together_suggestion_sent">Đã gửi gợi ý đến chủ phòng!</string>
+    <string name="listen_together_join_request_notification">%1$s muốn tham gia phòng</string>
+    <string name="listen_together_notification_channel_name">Nghe cùng nhau</string>
+    <string name="listen_together_notification_channel_desc">Thông báo cho các sự kiện Nghe cùng nhau</string>
+    <string name="listen_together_room_created">Phòng đã được tạo: %s</string>
+    <string name="approve">Duyệt</string>
+    <string name="reject">Từ chối</string>
+    Báo cáo sự cố Convx
+    Đánh dấu yêu thích/bỏ yêu thích bài hát trên Last.fm khi chúng được thích/bỏ thích trong Convx
+</resources>

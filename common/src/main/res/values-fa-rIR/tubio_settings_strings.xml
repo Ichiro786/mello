@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">پخش</string>
+    <string name="tubio_settings_subtitles_audio">زیرنویس و صدا</string>
+    <string name="tubio_settings_appearance">ظاهر</string>
+    <string name="tubio_settings_link_phone">اتصال تلفن و کنترل</string>
+    <string name="tubio_settings_advanced">پیشرفته</string>
+    <string name="tubio_settings_advanced_more">پیشرفته…</string>
+    <string name="tubio_settings_home_screen">صفحه اصلی</string>
+    <string name="tubio_settings_title_every_row">عنوان بزرگ برای هر ردیف</string>
+    <string name="tubio_settings_tab_bar">نوار زبانه در بالا</string>
+    <string name="tubio_settings_card_size">اندازه کارت‌ها</string>
+    <string name="tubio_remote_vpn_title">VPN روی این تلویزیون فعال است</string>
+    <string name="tubio_remote_vpn_hint">تا وقتی VPN روشن است، شاید گوشی‌ها این تلویزیون را در منوی پخش پیدا نکنند. در برنامه VPN، Tubio را مستثنا کنید (تونل‌سازی جداگانه) یا اتصال‌های شبکه محلی را مجاز کنید. اتصال با کد تلویزیون همیشه کار می‌کند.</string>
+</resources>

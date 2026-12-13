@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tubio_profiles_pink">#FFF9C6D8</color>
+    <color name="tubio_profiles_blue">#FFC3E3FB</color>
+    <color name="tubio_profiles_green">#FFBDEFCB</color>
+    <color name="tubio_profiles_yellow">#FFFBE7A6</color>
+    <color name="tubio_profiles_lilac">#FFD9CCF7</color>
+    <color name="tubio_profiles_initial">#FF23284A</color>
+    <color name="tubio_profiles_ring">#E6FFFFFF</color>
+    <color name="tubio_profiles_bg_base">#FF0C1030</color>
+    <color name="tubio_profiles_bg_bottom">#FF080B1F</color>
+    <color name="tubio_profiles_glow_peach">#80F2A07B</color>
+    <color name="tubio_profiles_glow_peach_end">#00F2A07B</color>
+    <color name="tubio_profiles_glow_blue">#663F7FD0</color>
+    <color name="tubio_profiles_glow_blue_end">#003F7FD0</color>
+    <dimen name="tubio_profiles_disc">120dp</dimen>
+</resources>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">歌曲</string>
+    <string name="artists">藝人</string>
+    <string name="albums">專輯</string>
+    <string name="playlists">播放清單</string>
+    <plurals name="n_selected">
+        <item quantity="other">已選取 %d 個項目</item>
+    </plurals>
+    <string name="liked_songs">喜歡的歌曲</string>
+    <string name="downloaded_songs">已下載的歌曲</string>
+    <string name="shuffle">隨機播放</string>
+    <string name="start_radio">開啟電台</string>
+    <string name="play_next">接著播放</string>
+    <string name="downloading">下載中</string>
+    <string name="remove_from_history">從記錄中移除</string>
+    <string name="volume">音量</string>
+    <string name="create_playlist">新增播放清單</string>
+    <plurals name="n_song">
+        <item quantity="other">%d 首歌曲</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="other">%d 位藝人</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="other">%d 張專輯</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="other">%d 個播放清單</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="other">%d 週</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="other">%d 個月</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="other">%d 年</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="other">%d 分鐘</item>
+    </plurals>
+    <string name="error_no_internet">沒有網路連線</string>
+    <string name="error_timeout">連線逾時</string>
+    <string name="error_unknown">未知的錯誤</string>
+    <string name="action_like">喜歡</string>
+    <string name="action_remove_like">取消喜歡</string>
+    <string name="action_shuffle_on">隨機播放開啟</string>
+    <string name="action_shuffle_off">隨機播放關閉</string>
+    <string name="repeat_mode_off">重複播放關閉</string>
+    <string name="repeat_mode_one">重複播放此歌曲</string>
+    <string name="repeat_mode_all">重複播放佇列</string>
+    <string name="music_player">音樂播放器</string>
+    <string name="proxy_type">Proxy 種類</string>
+    <string name="clear_search_history">清除搜尋記錄</string>
+    Convx使用KizzyRPC函式庫來設定您的Discord狀態。這會用到Discord Gateway連線，可能會違反Discord服務條款，但是目前沒有使用者為此被停用帳號。使用此功能需自行承擔此風險。\n\nConvx只會提取你的token，所有東西都存在本機。
+</resources>

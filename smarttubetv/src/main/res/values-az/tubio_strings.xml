@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">YouTube-a daxil olun</string>
+    <string name="tubio_signin_steps">1. Kodu telefonunuzla skan edin və ya istənilən cihazda %1$s ünvanını açın.\n2. Aşağıda göstərilən kodu daxil edin.\n3. Bura qayıdın və Hazırdır seçin.</string>
+    <string name="tubio_signin_subtitle">Telefonunuzdan istifadə edin. Bu ekran özü yenilənir.</string>
+    <string name="tubio_signin_scan">Telefonun kamerası ilə skan edin</string>
+    <string name="tubio_signin_or">və ya</string>
+    <string name="tubio_signin_goto">İstənilən telefon və ya kompüterdə bu ünvana keçin</string>
+    <string name="tubio_signin_enter_code">və bu kodu daxil edin</string>
+    <string name="tubio_signin_waiting">Daxil olmağınız gözlənilir…</string>
+    <string name="tubio_signin_loading">Kod alınır…</string>
+    <string name="tubio_signin_cancel">Ləğv et</string>
+    <string name="tubio_signin_tv_browser">TV brauzerindən istifadə et</string>
+    <string name="tubio_profiles_title">Kim izləyir?</string>
+    <string name="tubio_profiles_guest">Qonaq</string>
+    <string name="tubio_profiles_add">Profil əlavə et</string>
+    <string name="tubio_adddevice_title">Telefonu bağla</string>
+    <string name="tubio_adddevice_subtitle">Telefonunuzda YouTube tətbiqini açın, sonra Ayarlar &gt; TV-də izlə &gt; TV kodunu daxil et yolunu izləyin.</string>
+    <string name="tubio_adddevice_enter_code">Bu TV kodunu daxil edin</string>
+    <string name="tubio_adddevice_loading">Kod alınır…</string>
+    <string name="tubio_adddevice_waiting">Telefonunuz gözlənilir…</string>
+    <string name="tubio_player_more">Daha çox</string>
+    <string name="lb_search_bar_hint">YouTube-da axtar</string>
+</resources>

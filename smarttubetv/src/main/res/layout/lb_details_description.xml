@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: player description. Overrides leanback's layout (only the player uses it; ids kept).
+     Order is subtitle (channel / views / date) ABOVE the big bold title, like a streaming player.
+     TubioPlayerDescriptionLayout resets the programmatic top margins the leanback presenter applies. -->
+<com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.TubioPlayerDescriptionLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/lb_details_description_subtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textAppearance="@style/Tubio.Text.Body"
+        android:textColor="@color/tubio_text_secondary" />
+
+    <androidx.leanback.widget.ResizingTextView
+        android:id="@+id/lb_details_description_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textAppearance="@style/Tubio.Text.LargeTitle"
+        android:fontFamily="sans-serif"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/lb_details_description_body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/Tubio.Text.Body" />
+</com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.TubioPlayerDescriptionLayout>

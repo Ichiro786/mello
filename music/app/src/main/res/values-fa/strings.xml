@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="songs">ترانه‌ها</string>
+    <string name="artists">هنرمندها</string>
+    <string name="albums">مجموعه‌ها</string>
+    <string name="playlists">فهرست‌پخش‌ها</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d انتخاب‌شده</item>
+        <item quantity="other">%d انتخاب‌شده‌اند</item>
+    </plurals>
+    <string name="liked_songs">آهنگ های پسندیده شده</string>
+    <string name="downloaded_songs">آهنگ های دانلود شده</string>
+    <string name="shuffle">مخلوط</string>
+    <string name="start_radio">شروع رادیو</string>
+    <string name="play_next">پخش بعدی</string>
+    <string name="downloading">درحال دانلود</string>
+    <string name="remove_from_history">حذف از تاریخچه</string>
+    <string name="volume">حجم</string>
+    <string name="create_playlist">ایجاد فهرست‌پخش</string>
+    <plurals name="n_song">
+        <item quantity="one">%d ترانه</item>
+        <item quantity="other">%d ترانه‌ها</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d هنرمند</item>
+        <item quantity="other">%d هنرمندها</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d مجموعه</item>
+        <item quantity="other">%d مجموعه‌ها</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d فهرست‌پخش</item>
+        <item quantity="other">%d فهرست‌پخش‌ها</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d هفته</item>
+        <item quantity="other">%d هفته‌ها</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d ماه</item>
+        <item quantity="other">%d ماه‌ها</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d سال</item>
+        <item quantity="other">%d سال‌ها</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">%d دقیقه</item>
+        <item quantity="other">%d دقیقه</item>
+    </plurals>
+    <string name="error_no_internet">بدون اتصال به تارکده</string>
+    <string name="error_timeout">اتمام وقت</string>
+    <string name="error_unknown">خطای ناشناخته</string>
+    <string name="action_like">پسندیدن</string>
+    <string name="action_remove_like">حذف پسندیدن</string>
+    <string name="action_shuffle_on">بُرزدن روشن</string>
+    <string name="action_shuffle_off">بُرزدن خاموش</string>
+    <string name="repeat_mode_off">حالت تکرار خاموش</string>
+    <string name="repeat_mode_one">تکرار ترانه‌ی فعلی</string>
+    <string name="repeat_mode_all">ترار صف</string>
+    <string name="music_player">پخش‌کننده‌ی موسیقی</string>
+    <string name="proxy_type">نوع پروکسی</string>
+    <string name="clear_search_history">پاک‌کردن تاریخچه جستجو</string>
+</resources>

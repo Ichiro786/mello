@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">ضيف</string>
+    <string name="tubio_header_more">المزيد</string>
+    <string name="tubio_header_live">مباشر</string>
+    <string name="tubio_browse_search">بحث</string>
+    <string name="tubio_browse_group_pinned">القنوات وقوائم التشغيل</string>
+    <string name="tubio_player_popover_off">إيقاف</string>
+    <string name="tubio_player_popover_audio">الصوت</string>
+    <string name="tubio_player_popover_speed">السرعة</string>
+    <string name="tubio_player_popover_subtitle_style">نمط الترجمة…</string>
+    <string name="tubio_player_popover_more_speeds">سرعات أخرى…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (تلقائية)</string>
+    <string name="tubio_player_popover_original">%1$s (الأصلية)</string>
+</resources>

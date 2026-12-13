@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Մուտք գործել YouTube</string>
+    <string name="tubio_signin_steps">1. Սկանավորեք կոդը հեռախոսով կամ բացեք %1$s ցանկացած սարքում։\n2. Մուտքագրեք ստորև ցուցադրված կոդը։\n3. Վերադարձեք այստեղ և ընտրեք Պատրաստ է։</string>
+    <string name="tubio_signin_subtitle">Օգտագործեք հեռախոսը։ Այս էկրանը թարմացվում է ինքնուրույն։</string>
+    <string name="tubio_signin_scan">Սկանավորեք հեռախոսի տեսախցիկով</string>
+    <string name="tubio_signin_or">կամ</string>
+    <string name="tubio_signin_goto">Ցանկացած հեռախոսից կամ համակարգչից անցեք</string>
+    <string name="tubio_signin_enter_code">և մուտքագրեք այս կոդը</string>
+    <string name="tubio_signin_waiting">Սպասում ենք ձեր մուտքին…</string>
+    <string name="tubio_signin_loading">Կոդը ստացվում է…</string>
+    <string name="tubio_signin_cancel">Չեղարկել</string>
+    <string name="tubio_signin_tv_browser">Օգտագործել հեռուստացույցի դիտարկիչը</string>
+    <string name="tubio_profiles_title">Ո՞վ է դիտում</string>
+    <string name="tubio_profiles_guest">Հյուր</string>
+    <string name="tubio_profiles_add">Ավելացնել պրոֆիլ</string>
+    <string name="tubio_adddevice_title">Կապել հեռախոսը</string>
+    <string name="tubio_adddevice_subtitle">Բացեք YouTube հավելվածը հեռախոսում և անցեք Կարգավորումներ &gt; Դիտել հեռուստացույցով &gt; Մուտքագրել հեռուստացույցի կոդը։</string>
+    <string name="tubio_adddevice_enter_code">Մուտքագրեք հեռուստացույցի այս կոդը</string>
+    <string name="tubio_adddevice_loading">Կոդը ստացվում է…</string>
+    <string name="tubio_adddevice_waiting">Սպասում ենք ձեր հեռախոսին…</string>
+    <string name="tubio_player_more">Ավելին</string>
+    <string name="lb_search_bar_hint">Որոնել YouTube-ում</string>
+</resources>

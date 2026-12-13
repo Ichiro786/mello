@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Qonaq</string>
+    <string name="tubio_header_more">Daha çox</string>
+    <string name="tubio_header_live">Canlı</string>
+    <string name="tubio_browse_search">Axtarış</string>
+    <string name="tubio_browse_group_pinned">Kanallar və pleylistlər</string>
+    <string name="tubio_player_popover_off">Deaktiv</string>
+    <string name="tubio_player_popover_audio">Audio</string>
+    <string name="tubio_player_popover_speed">Sürət</string>
+    <string name="tubio_player_popover_subtitle_style">Subtitr üslubu…</string>
+    <string name="tubio_player_popover_more_speeds">Daha çox sürət…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (avtomatik yaradılıb)</string>
+    <string name="tubio_player_popover_original">%1$s (orijinal)</string>
+</resources>

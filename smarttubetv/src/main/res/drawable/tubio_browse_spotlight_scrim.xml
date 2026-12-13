@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO hero: all scrims in ONE drawable on ONE view (cheap):
+     top = faint shade for the tab capsule + logo, left = text side, bottom = rows float over the art and
+     melt into the background (full-bleed look). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270"
+                android:startColor="#730B0B0D"
+                android:centerColor="@color/tubio_browse_spotlight_bg_clear"
+                android:centerY="0.22"
+                android:endColor="@color/tubio_browse_spotlight_bg_clear"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="0"
+                android:startColor="#EB0B0B0D"
+                android:centerColor="#8C0B0B0D"
+                android:centerX="0.40"
+                android:endColor="@color/tubio_browse_spotlight_bg_clear"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="90"
+                android:startColor="@color/tubio_browse_spotlight_bg"
+                android:centerColor="#A60B0B0D"
+                android:centerY="0.30"
+                android:endColor="@color/tubio_browse_spotlight_bg_clear"/>
+        </shape>
+    </item>
+</layer-list>

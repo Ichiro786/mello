@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">ప్లేబ్యాక్</string>
+    <string name="tubio_settings_subtitles_audio">ఉపశీర్షికలు &amp; ఆడియో</string>
+    <string name="tubio_settings_appearance">రూపం</string>
+    <string name="tubio_settings_link_phone">ఫోన్ &amp; రిమోట్‌ను లింక్ చేయండి</string>
+    <string name="tubio_settings_advanced">అధునాతన</string>
+    <string name="tubio_settings_advanced_more">అధునాతన…</string>
+    <string name="tubio_settings_home_screen">హోమ్ స్క్రీన్</string>
+    <string name="tubio_settings_title_every_row">ప్రతి వరుసలో పెద్ద శీర్షిక</string>
+    <string name="tubio_settings_tab_bar">పైన ట్యాబ్ బార్</string>
+    <string name="tubio_settings_card_size">కార్డ్ పరిమాణం</string>
+    <string name="tubio_remote_vpn_title">ఈ టీవీలో VPN ఆన్‌లో ఉంది</string>
+    <string name="tubio_remote_vpn_hint">VPN ఆన్‌లో ఉన్నప్పుడు ఫోన్‌లు కాస్ట్ మెనూలో ఈ టీవీని కనుగొనకపోవచ్చు. VPN యాప్‌లో Tubioను మినహాయించండి (స్ప్లిట్ టన్నెలింగ్) లేదా LAN కనెక్షన్‌లను అనుమతించండి. టీవీ కోడ్‌తో లింక్ చేయడం ఎప్పుడూ పని చేస్తుంది.</string>
+</resources>

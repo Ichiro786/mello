@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Afspilning</string>
+    <string name="tubio_settings_subtitles_audio">Undertekster og lyd</string>
+    <string name="tubio_settings_appearance">Udseende</string>
+    <string name="tubio_settings_link_phone">Forbind telefon og fjernbetjening</string>
+    <string name="tubio_settings_advanced">Avanceret</string>
+    <string name="tubio_settings_advanced_more">Avanceret…</string>
+    <string name="tubio_settings_home_screen">Startskærm</string>
+    <string name="tubio_settings_title_every_row">Stor titel på hver række</string>
+    <string name="tubio_settings_tab_bar">Fanelinje øverst</string>
+    <string name="tubio_settings_card_size">Kortstørrelse</string>
+    <string name="tubio_remote_vpn_title">Der er en aktiv VPN på dette tv</string>
+    <string name="tubio_remote_vpn_hint">Telefoner finder muligvis ikke dette tv i cast-menuen, mens VPN er slået til. Udelad Tubio i VPN-appen (split tunneling), eller tillad LAN-forbindelser. Tilknytning med en tv-kode virker altid.</string>
+</resources>

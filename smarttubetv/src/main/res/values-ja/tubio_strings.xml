@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">YouTubeにログイン</string>
+    <string name="tubio_signin_steps">1. スマートフォンでコードをスキャンするか、任意の端末で%1$sを開きます。\n2. 下に表示されたコードを入力します。\n3. ここに戻って［完了］を選びます。</string>
+    <string name="tubio_signin_subtitle">スマートフォンを使ってください。この画面は自動で更新されます。</string>
+    <string name="tubio_signin_scan">スマートフォンのカメラでスキャン</string>
+    <string name="tubio_signin_or">または</string>
+    <string name="tubio_signin_goto">スマートフォンやパソコンで次のページを開いて</string>
+    <string name="tubio_signin_enter_code">このコードを入力してください</string>
+    <string name="tubio_signin_waiting">ログインをお待ちしています…</string>
+    <string name="tubio_signin_loading">コードを取得しています…</string>
+    <string name="tubio_signin_cancel">キャンセル</string>
+    <string name="tubio_signin_tv_browser">テレビのブラウザを使う</string>
+    <string name="tubio_profiles_title">誰が見ていますか？</string>
+    <string name="tubio_profiles_guest">ゲスト</string>
+    <string name="tubio_profiles_add">プロフィールを追加</string>
+    <string name="tubio_adddevice_title">スマートフォンをリンク</string>
+    <string name="tubio_adddevice_subtitle">スマートフォンでYouTubeアプリを開き、［設定］&gt;［テレビで見る］&gt;［テレビコードを入力］の順に進みます。</string>
+    <string name="tubio_adddevice_enter_code">このテレビコードを入力してください</string>
+    <string name="tubio_adddevice_loading">コードを取得しています…</string>
+    <string name="tubio_adddevice_waiting">スマートフォンをお待ちしています…</string>
+    <string name="tubio_player_more">その他</string>
+    <string name="lb_search_bar_hint">YouTubeを検索</string>
+</resources>

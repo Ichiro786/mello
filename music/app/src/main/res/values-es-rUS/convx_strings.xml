@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Cancelar</string>
+    <plurals name="n_time">
+        <item quantity="one">%d vez</item>
+        <item quantity="many">%d veces</item>
+        <item quantity="other">%d veces</item>
+    </plurals>
+    <plurals name="n_element">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementos</item>
+        <item quantity="other">%d elementos</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">1 segundo</item>
+        <item quantity="many">%d segundos</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
+    <string name="check_for_updates">Buscar actualizaciones automáticamente</string>
+    <string name="update_available_title">Actualización disponible</string>
+    <string name="update_channel_name">Actualizaciones de la app</string>
+    <string name="update_channel_desc">Notificaciones de nuevas versiones</string>
+    Marcar como Me gusta/No me gusta las canciones en Last.fm cuando son marcadas como Me gusta/No me gusta en Convx
+    Convx
+    ¡Gracias por escuchar con Convx!
+    Logo de Convx
+    Agradecimiento especial a MO Agamy por crear Convx
+    <plurals name="profiles_count">
+        <item quantity="one">%d perfil</item>
+        <item quantity="many">%d de perfiles</item>
+        <item quantity="other">%d perfiles</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d bandas</item>
+        <item quantity="many">%d de bandas</item>
+        <item quantity="other">%d bandas</item>
+    </plurals>
+    Escuchando Convx
+    Visita Convx
+    <string name="failed_to_parse_proxy">No se pudo analizar la URL del proxy.</string>
+    Toca para abrir Convx
+    <string name="listen_together">Escuchar juntos</string>
+    <string name="listen_together_suggestion_received">%1$s solicitó %2$s</string>
+    <string name="listen_together_suggestion_sent">¡Sugerencia enviada al anfitrión!</string>
+    <string name="listen_together_join_request_notification">%1$s quiere unirse a la sala</string>
+    <string name="listen_together_notification_channel_name">Escuchar juntos</string>
+    <string name="listen_together_notification_channel_desc">Notificaciones para eventos de Escuchar juntos</string>
+    <string name="listen_together_room_created">Sala creada: %s</string>
+    <string name="approve">Aprobar</string>
+    <string name="reject">Rechazar</string>
+    <string name="enable">Habilitar</string>
+    Toca para abrir Convx
+    Informe de errores de Convx
+    Escuchar en Convx
+    Reproduciendo en Convx
+    Viendo en Convx
+    Compitiendo en Convx
+</resources>

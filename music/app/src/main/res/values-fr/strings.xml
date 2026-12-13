@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Upstream the reference app strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "the reference app" is replaced with "Convx" -->
+<!-- Translators: Do not modify this file for translations, use the reference app's Weblate instead. -->
+
+<resources>
+    <!-- Bottom navigation -->
+    <string name="songs">Titres</string>
+    <string name="artists">Artistes</string>
+    <string name="albums">Albums</string>
+    <string name="playlists">Playlists</string>
+
+    <!-- Top bar -->
+    <plurals name="n_selected">
+        <item quantity="one">%d sélectionné</item>
+        <item quantity="other">%d sélectionnés</item>
+    </plurals>
+
+    <!-- Home -->
+    <string name="pin_playlist">Épingler la playlist</string>
+
+
+    <!-- History -->
+
+    <!-- Stats -->
+
+    <!-- Search -->
+
+        <!-- Library -->
+
+    <!-- Artist screen -->
+
+    <!-- Album screen -->
+
+    <!-- Playlist -->
+    <string name="liked_songs">Titres likés</string>
+    <string name="downloaded_songs">Titres téléchargés</string>
+
+    <!-- Button -->
+    <string name="shuffle">Lecture aléatoire</string>
+
+    <!-- Menu -->
+    <string name="start_radio">Lancer la radio</string>
+    <string name="play_next">Lire ensuite</string>
+    <string name="downloading">Téléchargement en cours</string>
+    <string name="remove_from_history">Retirer de l\'historique</string>
+
+        <!-- Sort menu -->
+
+    <!-- Dialog -->
+    <string name="volume">Volume</string>
+
+    <string name="jam_host_only_toast">Seul l\'hôte peut contrôler la lecture dans cette session</string>
+
+
+    <string name="create_playlist">Créer une playlist</string>
+
+
+
+        <!-- Noun -->
+    <plurals name="n_song">
+        <item quantity="one">%d titre</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d artiste</item>
+        <item quantity="other">%d artistes</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d playlist</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d semaine</item>
+        <item quantity="other">%d semaines</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d mois</item>
+        <item quantity="other">%d mois</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d an</item>
+        <item quantity="other">%d ans</item>
+    </plurals>
+    <plurals name="n_apk_found">
+        <item quantity="zero">Aucun APK trouvé</item>
+        <item quantity="one">%d APK trouvé</item>
+        <item quantity="other">%d APK trouvés</item>
+    </plurals>
+
+    <!-- Snackbar -->
+
+    <!-- Queue conflict -->
+
+        <!-- Player -->
+    <plurals name="minute">
+        <item quantity="one">1 minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="error_no_internet">Aucune connexion réseau</string>
+    <string name="error_timeout">Délai dépassé</string>
+    <string name="error_unknown">Erreur inconnue</string>
+    <string name="lossless_fallback_to_standard_audio">Sans perte indisponible, passage à l\'audio standard</string>
+
+    <!-- Player action -->
+    <string name="action_like">J\'aime</string>
+    <string name="action_remove_like">Retirer des J\'aime</string>
+    <string name="action_shuffle_on">Lecture aléatoire activée</string>
+    <string name="action_shuffle_off">Lecture aléatoire désactivée</string>
+    <string name="repeat_mode_off">Mode répétition désactivé</string>
+    <string name="repeat_mode_one">Répéter le titre actuel</string>
+    <string name="repeat_mode_all">Répéter la file d\'attente</string>
+
+    <!-- Queue Title -->
+
+    <!-- Notification name -->
+    <string name="music_player">Lecteur de musique</string>
+
+    <!-- Settings -->
+
+
+    <string name="proxy_type">Type de proxy</string>
+
+
+
+
+    <string name="clear_search_history">Effacer l\'historique de recherche</string>
+
+
+
+
+
+        <!-- JioSaavn Streaming -->
+
+    <!-- Dynamic Search Prompts -->
+
+
+    <!-- App icon -->
+
+    <!-- Presets / DIY -->
+
+
+
+</resources>
+
+
+    

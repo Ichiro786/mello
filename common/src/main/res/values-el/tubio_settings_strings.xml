@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Αναπαραγωγή</string>
+    <string name="tubio_settings_subtitles_audio">Υπότιτλοι και ήχος</string>
+    <string name="tubio_settings_appearance">Εμφάνιση</string>
+    <string name="tubio_settings_link_phone">Σύνδεση τηλεφώνου και χειριστηρίου</string>
+    <string name="tubio_settings_advanced">Για προχωρημένους</string>
+    <string name="tubio_settings_advanced_more">Για προχωρημένους…</string>
+    <string name="tubio_settings_home_screen">Αρχική οθόνη</string>
+    <string name="tubio_settings_title_every_row">Μεγάλος τίτλος σε κάθε σειρά</string>
+    <string name="tubio_settings_tab_bar">Γραμμή καρτελών επάνω</string>
+    <string name="tubio_settings_card_size">Μέγεθος καρτών</string>
+    <string name="tubio_remote_vpn_title">Υπάρχει ενεργό VPN σε αυτή την τηλεόραση</string>
+    <string name="tubio_remote_vpn_hint">Όσο είναι ενεργό το VPN, τα τηλέφωνα ίσως δεν βρίσκουν αυτή την τηλεόραση στο μενού μετάδοσης. Στην εφαρμογή VPN εξαιρέστε το Tubio (split tunneling) ή επιτρέψτε συνδέσεις LAN. Η σύνδεση με κωδικό τηλεόρασης λειτουργεί πάντα.</string>
+</resources>

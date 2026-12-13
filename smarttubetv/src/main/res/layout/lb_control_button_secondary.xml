@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: player icon button (borderless; white disc + dark icon when focused). Overrides leanback's layout; ids kept (button/icon/label).
+     'button' is the focusable disc; icon/label live inside it so they follow its focus state and scale. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false" >
+
+    <FrameLayout
+        android:id="@+id/button"
+        style="?attr/playbackControlsButtonStyle"
+        android:layout_width="@dimen/tubio_player_button_secondary"
+        android:layout_height="@dimen/tubio_player_button_secondary"
+        android:background="@drawable/tubio_player_circle_selector" >
+
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="@dimen/tubio_player_icon_secondary"
+            android:layout_height="@dimen/tubio_player_icon_secondary"
+            android:layout_gravity="center"
+            android:duplicateParentState="true" />
+
+    </FrameLayout>
+</FrameLayout>

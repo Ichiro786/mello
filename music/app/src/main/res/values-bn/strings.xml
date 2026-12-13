@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">গান</string>
+    <string name="artists">আর্টিস্ট</string>
+    <string name="albums">অ্যালবাম</string>
+    <string name="playlists">প্লেলিস্ট</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d সিলেক্টেড</item>
+        <item quantity="other">%d সিলেক্টেড</item>
+    </plurals>
+    <string name="liked_songs">আপনার লাইক করা গান</string>
+    <string name="downloaded_songs">ডাউনলোড করা গান</string>
+    <string name="shuffle">শাফেল</string>
+    <string name="start_radio">রেডিও চালু করুন</string>
+    <string name="play_next">পরবর্তী গান</string>
+    <string name="downloading">ডাউনলোড হচ্ছে</string>
+    <string name="remove_from_history">হিস্ট্রি থেকে সরান</string>
+    <string name="volume">ভলিউম</string>
+    <string name="create_playlist">প্লেলিস্ট তৈরি করুন</string>
+    <plurals name="n_song">
+        <item quantity="one">%d গান</item>
+        <item quantity="other">%d টা গান</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d আর্টিস্ট</item>
+        <item quantity="other">%d টা আর্টিস্ট</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d অ্যালবাম</item>
+        <item quantity="other">%d টা অ্যালবাম</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d প্লেলিস্ট</item>
+        <item quantity="other">%d টা প্লেলিস্ট</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d সপ্তাহ</item>
+        <item quantity="other">%d সপ্তাহ</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d মাস</item>
+        <item quantity="other">%d মাস</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d বছর</item>
+        <item quantity="other">%d বছর</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">%d মিনিট</item>
+        <item quantity="other">%d মিনিট</item>
+    </plurals>
+    <string name="error_no_internet">নেটওয়ার্ক কানেকশন নেই</string>
+    <string name="error_timeout">ইরর টাইমআউট</string>
+    <string name="error_unknown">আননোন ইরর</string>
+    <string name="action_like">লাইক</string>
+    <string name="action_remove_like">অলাইক</string>
+    <string name="action_shuffle_on">শাফেল অন</string>
+    <string name="action_shuffle_off">শাফেল অফ</string>
+    <string name="repeat_mode_off">রিপিট অফ</string>
+    <string name="repeat_mode_one">একটা গান রিপিট</string>
+    <string name="repeat_mode_all">রিপিট কিউ</string>
+    <string name="music_player">প্লেয়ার</string>
+    <string name="proxy_type">প্রক্সির ধরণ</string>
+    <string name="clear_search_history">সার্চ হিস্ট্রি ক্লিয়ার করুন</string>
+    Convx আপনার Discord অ্যাকাউন্টের স্ট্যাটাস সেট করার জন্য KizzyRPC লাইব্রেরি ব্যবহার করে। এর মধ্যে Discord Gateway সংযোগ ব্যবহার করা হয়, যা Discord-এর পরিষেবার শর্তাবলীর (TOS) লঙ্ঘন হিসেবে বিবেচিত হতে পারে। তবে, এই কারণে ব্যবহারকারীর অ্যাকাউন্ট সাসপেন্ড হওয়ার কোনো পরিচিত ঘটনা নেই। ব্যবহার আপনার নিজের ঝুঁকিতে করুন।\n\nConvx শুধুমাত্র আপনার টোকেন সংগ্রহ করবে, এবং বাকী সবকিছু স্থানীয়ভাবে সংরক্ষিত থাকবে।
+</resources>

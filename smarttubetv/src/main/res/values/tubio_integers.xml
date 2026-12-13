@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TUBIO DESIGN SYSTEM: motion. Short, decelerating, never longer than 300ms on focus. -->
+    <integer name="tubio_anim_focus_ms">160</integer>
+    <integer name="tubio_anim_fade_ms">220</integer>
+    <integer name="tubio_anim_panel_ms">260</integer>
+    <!-- Focus scale percent for cards (108 = 1.08x) -->
+    <integer name="tubio_focus_scale_card">108</integer>
+    <integer name="tubio_focus_scale_button">112</integer>
+</resources>

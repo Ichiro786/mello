@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Odustani</string>
+    <plurals name="n_element">
+        <item quantity="one">%d element</item>
+        <item quantity="few">%d elementa</item>
+        <item quantity="other">%d elemenata</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d put</item>
+        <item quantity="few">%d puta</item>
+        <item quantity="other">%d puta</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d sekunda</item>
+        <item quantity="few">%d sekunde</item>
+        <item quantity="other">%d sekundi</item>
+    </plurals>
+    <string name="check_for_updates">Automatska provjera ažuriranja</string>
+</resources>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">Piesne</string>
+    <string name="artists">Umelci</string>
+    <string name="albums">Albumy</string>
+    <string name="playlists">Playlisty</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d vybrané</item>
+        <item quantity="few">%d vybrané</item>
+        <item quantity="many">%d vybrané</item>
+        <item quantity="other">%d vybrané</item>
+    </plurals>
+    <string name="liked_songs">Obľúbené skladby</string>
+    <string name="downloaded_songs">Stiahnuté skladby</string>
+    <string name="shuffle">Prehrávať náhodne</string>
+    <string name="start_radio">Spustiť rádio</string>
+    <string name="play_next">Prehrať ďalšie</string>
+    <string name="downloading">Sťahuje sa</string>
+    <string name="remove_from_history">Odstrániť z histórie</string>
+    <string name="volume">Úroveň hlasitosti</string>
+    <string name="create_playlist">Vytvoriť playlist</string>
+    <plurals name="n_song">
+        <item quantity="one">%d skladba</item>
+        <item quantity="few">%d skladby</item>
+        <item quantity="many">%d skladieb</item>
+        <item quantity="other">%d skladieb</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d interpret</item>
+        <item quantity="few">%d interpreti</item>
+        <item quantity="many">%d interpretov</item>
+        <item quantity="other">%d interpretov</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d album</item>
+        <item quantity="few">%d albumy</item>
+        <item quantity="many">%d albumov</item>
+        <item quantity="other">%d albumov</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d playlist</item>
+        <item quantity="few">%d playlisty</item>
+        <item quantity="many">%d playlistov</item>
+        <item quantity="other">%d playlistov</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d týždeň</item>
+        <item quantity="few">%d týždne</item>
+        <item quantity="many">%d týždňov</item>
+        <item quantity="other">%d týždňov</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d mesiac</item>
+        <item quantity="few">%d mesiace</item>
+        <item quantity="many">%d mesiacov</item>
+        <item quantity="other">%d mesiacov</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d rok</item>
+        <item quantity="few">%d roky</item>
+        <item quantity="many">%d rokov</item>
+        <item quantity="other">%d rokov</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">%d minúta</item>
+        <item quantity="few">%d minúty</item>
+        <item quantity="many">%d minút</item>
+        <item quantity="other">%d minút</item>
+    </plurals>
+    <string name="error_no_internet">Bez pripojenia na internet</string>
+    <string name="error_timeout">Vypršal čas</string>
+    <string name="error_unknown">Neznáma chyba</string>
+    <string name="action_like">Páči sa mi</string>
+    <string name="action_remove_like">Zrušiť „Páči sa mi“</string>
+    <string name="action_shuffle_on">Náhodné prehrávanie zapnuté</string>
+    <string name="action_shuffle_off">Náhodné prehrávanie vypnuté</string>
+    <string name="repeat_mode_off">Režim opakovania vypnutý</string>
+    <string name="repeat_mode_one">Opakovať aktuálnu skladbu</string>
+    <string name="repeat_mode_all">Opakovať frontu</string>
+    <string name="music_player">Prehrávač hudby</string>
+    <string name="proxy_type">Typ proxy</string>
+    <string name="clear_search_history">Vymazať históriu vyhľadávania</string>
+    Convx používa knižnicu KizzyRPC na nastavenie stavu vášho účtu Discord. To zahŕňa použitie pripojenia Discord Gateway, čo môže byť považované za porušenie TOS Discordu. Zatiaľ však nie sú známe prípady pozastavenia účtov používateľov z tohto dôvodu. Používanie na vlastné riziko.\n\nConvx bude extrahovať iba váš token, všetko ostatné sa ukladá lokálne.
+</resources>

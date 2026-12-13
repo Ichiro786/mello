@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Kirjaudu sisään YouTubeen</string>
+    <string name="tubio_signin_steps">1. Skannaa koodi puhelimella tai avaa %1$s millä tahansa laitteella.\n2. Anna alla näkyvä koodi.\n3. Palaa tänne ja valitse Valmis.</string>
+    <string name="tubio_signin_subtitle">Käytä puhelinta. Tämä näyttö päivittyy itsestään.</string>
+    <string name="tubio_signin_scan">Skannaa puhelimen kameralla</string>
+    <string name="tubio_signin_or">tai</string>
+    <string name="tubio_signin_goto">Mene millä tahansa puhelimella tai tietokoneella osoitteeseen</string>
+    <string name="tubio_signin_enter_code">ja anna tämä koodi</string>
+    <string name="tubio_signin_waiting">Odotetaan kirjautumistasi…</string>
+    <string name="tubio_signin_loading">Haetaan koodia…</string>
+    <string name="tubio_signin_cancel">Peruuta</string>
+    <string name="tubio_signin_tv_browser">Käytä TV:n selainta</string>
+    <string name="tubio_profiles_title">Kuka katsoo?</string>
+    <string name="tubio_profiles_guest">Vieras</string>
+    <string name="tubio_profiles_add">Lisää profiili</string>
+    <string name="tubio_adddevice_title">Yhdistä puhelin</string>
+    <string name="tubio_adddevice_subtitle">Avaa YouTube-sovellus puhelimessa ja valitse Asetukset &gt; Katso televisiosta &gt; Anna TV-koodi.</string>
+    <string name="tubio_adddevice_enter_code">Anna tämä TV-koodi</string>
+    <string name="tubio_adddevice_loading">Haetaan koodia…</string>
+    <string name="tubio_adddevice_waiting">Odotetaan puhelinta…</string>
+    <string name="tubio_player_more">Lisää</string>
+    <string name="lb_search_bar_hint">Hae YouTubesta</string>
+</resources>

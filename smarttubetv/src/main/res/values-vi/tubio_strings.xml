@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Đăng nhập YouTube</string>
+    <string name="tubio_signin_steps">1. Quét mã bằng điện thoại hoặc mở %1$s trên bất kỳ thiết bị nào.\n2. Nhập mã hiển thị bên dưới.\n3. Quay lại đây và chọn Xong.</string>
+    <string name="tubio_signin_subtitle">Hãy dùng điện thoại. Màn hình này tự động cập nhật.</string>
+    <string name="tubio_signin_scan">Quét bằng camera điện thoại</string>
+    <string name="tubio_signin_or">hoặc</string>
+    <string name="tubio_signin_goto">Trên điện thoại hoặc máy tính bất kỳ, hãy truy cập</string>
+    <string name="tubio_signin_enter_code">và nhập mã này</string>
+    <string name="tubio_signin_waiting">Đang chờ bạn đăng nhập…</string>
+    <string name="tubio_signin_loading">Đang lấy mã…</string>
+    <string name="tubio_signin_cancel">Hủy</string>
+    <string name="tubio_signin_tv_browser">Dùng trình duyệt TV</string>
+    <string name="tubio_profiles_title">Ai đang xem?</string>
+    <string name="tubio_profiles_guest">Khách</string>
+    <string name="tubio_profiles_add">Thêm hồ sơ</string>
+    <string name="tubio_adddevice_title">Liên kết điện thoại</string>
+    <string name="tubio_adddevice_subtitle">Mở ứng dụng YouTube trên điện thoại, rồi vào Cài đặt &gt; Xem trên TV &gt; Nhập mã TV.</string>
+    <string name="tubio_adddevice_enter_code">Nhập mã TV này</string>
+    <string name="tubio_adddevice_loading">Đang lấy mã…</string>
+    <string name="tubio_adddevice_waiting">Đang chờ điện thoại của bạn…</string>
+    <string name="tubio_player_more">Thêm</string>
+    <string name="lb_search_bar_hint">Tìm kiếm trên YouTube</string>
+</resources>

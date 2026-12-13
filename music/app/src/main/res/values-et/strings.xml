@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playlists">Esitusloendid</string>
+    <string name="shuffle">Sega lood</string>
+    <string name="downloading">Laadime alla</string>
+    <string name="remove_from_history">Eemalda ajaloost</string>
+    <string name="albums">Albumid</string>
+    <string name="songs">Lood</string>
+    <string name="artists">Esitajaid</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d valitud</item>
+        <item quantity="other">%d valitud</item>
+    </plurals>
+    <string name="liked_songs">Meeldivaks märgitud lood</string>
+    <string name="downloaded_songs">Allalaaditud lood</string>
+    <string name="start_radio">Pane raadio tööle</string>
+    <string name="play_next">Esita järgmisena</string>
+    <string name="volume">Helitugevus</string>
+    <string name="create_playlist">Loo esitusloend</string>
+    <plurals name="n_song">
+        <item quantity="one">%d lugu</item>
+        <item quantity="other">%d lugu</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d esitaja</item>
+        <item quantity="other">%d esitajat</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d nädal</item>
+        <item quantity="other">%d nädalat</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d kuu</item>
+        <item quantity="other">%d kuud</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d aasta</item>
+        <item quantity="other">%d aastat</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">1 minut</item>
+        <item quantity="other">%d minutit</item>
+    </plurals>
+    <string name="action_shuffle_on">Lugude segamine on kasutusel</string>
+    <string name="action_shuffle_off">Lugude segamine pole kasutusel</string>
+    <string name="repeat_mode_off">Kordus pole kasutusel</string>
+    <string name="repeat_mode_one">Korda seda lugu</string>
+    <string name="repeat_mode_all">Korda esitusjärjekorda</string>
+    <string name="music_player">Muusikamängija</string>
+    <string name="proxy_type">Proksiserveri tüüp</string>
+    <string name="clear_search_history">Kustuta otsingute ajalugu</string>
+    Näita oma tegevust Convx rakenduses Discordi olekuteatena
+    <string name="error_timeout">Aegumine</string>
+    <string name="error_unknown">Tundmatu viga</string>
+    <plurals name="n_album">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albumit</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d esitusloend</item>
+        <item quantity="other">%d esitusloendit</item>
+    </plurals>
+    <string name="error_no_internet">Võrguühendus puudub</string>
+    <string name="action_like">Meeldib</string>
+    <string name="action_remove_like">Eemalda meeldivaks märkimine</string>
+    Convx kasutab Discordi kasutajakonto oleku kuvamiseks KizzyRPC teeki. See eeldab Discord Gateway ühenduse kasutamist ja seda loetakse Discordi kasutustingimuste rikkumiseks. Aga pole teada ühtegi juhust, kus kasutajakonto oleks sel põhjusel keelatud. Kasuta seda teenust omal vastutsusel.\n\nConvx kasutab ainult sinu tunnusluba, kõike muud hoitakse kohalikus seadmes.
+</resources>

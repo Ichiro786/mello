@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Отказ</string>
+    <plurals name="n_element">
+        <item quantity="one">%d елемент</item>
+        <item quantity="other">%d елементи</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d време</item>
+        <item quantity="other">%d времена</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">1 секунда</item>
+        <item quantity="other">%d секунди</item>
+    </plurals>
+    <string name="check_for_updates">Автоматична проверка за актуализации</string>
+    <string name="update_available_title">Налична е актуализация</string>
+    <string name="update_channel_name">Актуализации на приложения</string>
+    <string name="update_channel_desc">Известия за нови версии</string>
+    Добавяне/премахване на любимо в Last.fm, когато харесате/премахнете песен в Convx
+</resources>

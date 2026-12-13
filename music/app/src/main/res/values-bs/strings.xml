@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="albums">Albumi</string>
+    <string name="songs">Pjesme</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d izabran</item>
+        <item quantity="few">%d izabrana</item>
+        <item quantity="other">%d izabrano</item>
+    </plurals>
+    <string name="downloaded_songs">Preuzete pjesme</string>
+    <string name="shuffle">Izmješaj</string>
+    <string name="create_playlist">Napravi spisku</string>
+    <plurals name="n_song">
+        <item quantity="one">%d pjesma</item>
+        <item quantity="few">%d pjesme</item>
+        <item quantity="other">%d pjesama</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d umjetnik</item>
+        <item quantity="few">%d umjetnika</item>
+        <item quantity="other">%d umjetnika</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d album</item>
+        <item quantity="few">%d albuma</item>
+        <item quantity="other">%d albuma</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d spisak</item>
+        <item quantity="few">%d spiske</item>
+        <item quantity="other">%d spiskih</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d sedmica</item>
+        <item quantity="few">%d sedmice</item>
+        <item quantity="other">%d sedmica</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d mjesec</item>
+        <item quantity="few">%d mjeseca</item>
+        <item quantity="other">%d mjeseci</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d godina</item>
+        <item quantity="few">%d godine</item>
+        <item quantity="other">%d godina</item>
+    </plurals>
+    <string name="action_shuffle_on">Miješanje uključeno</string>
+    <string name="artists">Umjetnici</string>
+    <string name="playlists">Spisci za reprodukciju</string>
+    <string name="liked_songs">Pjesme koje vam se sviđaju</string>
+    <string name="start_radio">Pokrenite radio</string>
+    <string name="play_next">Pokreni sljedeće</string>
+    <string name="downloading">Preuzima se</string>
+    <string name="volume">Zvuk</string>
+    <string name="remove_from_history">Ukloni iz historije</string>
+    <plurals name="minute">
+        <item quantity="one">%d minut</item>
+        <item quantity="few">%d minute</item>
+        <item quantity="other">%d minuta</item>
+    </plurals>
+    <string name="proxy_type">Tip proksija</string>
+    <string name="error_unknown">Nepoznata greška</string>
+    <string name="action_like">Sviđa mi se</string>
+    <string name="error_no_internet">Nema internet veze</string>
+    <string name="error_timeout">Istek vremena</string>
+    <string name="repeat_mode_off">Režim ponavljanja je isključen</string>
+    <string name="repeat_mode_one">Ponavljaj trenutnu pjesmu</string>
+    <string name="repeat_mode_all">Ponovi red</string>
+    <string name="action_remove_like">Ukloni sviđanje</string>
+    <string name="action_shuffle_off">Miješanje isključeno</string>
+    <string name="music_player">Muzički Plejer</string>
+    <string name="clear_search_history">Izbriši historiju pretrage</string>
+    Convx koristi KizzyRPC biblioteku kako bi stavio tvoj Discord status. Ovo uključuje korištenje Discord Gateway spajanja, što bi se moglo smatrati prekršajem Discord-ovog TOS-a. Međutim nema poznatih slučajeva gdje su korisnički nalozi bili suspendovani zbog ovoga razloga. Korisite na svoju štetu.\n\nConvx će samo izvesti vaš žeton, i sve drugo je lokalno sklađeno.
+    O Convx-u
+</resources>

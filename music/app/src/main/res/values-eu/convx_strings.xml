@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Utzi</string>
+    <plurals name="n_element">
+        <item quantity="one">%d elementua</item>
+        <item quantity="other">%d elementuak</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">Aldi %d</item>
+        <item quantity="other">%d aldi</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">Segundu %d</item>
+        <item quantity="other">%d segundu</item>
+    </plurals>
+</resources>

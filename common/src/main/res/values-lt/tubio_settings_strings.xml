@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Atkūrimas</string>
+    <string name="tubio_settings_subtitles_audio">Subtitrai ir garsas</string>
+    <string name="tubio_settings_appearance">Išvaizda</string>
+    <string name="tubio_settings_link_phone">Susieti telefoną ir nuotolinio valdymo pultą</string>
+    <string name="tubio_settings_advanced">Išplėstiniai</string>
+    <string name="tubio_settings_advanced_more">Išplėstiniai…</string>
+    <string name="tubio_settings_home_screen">Pradžios ekranas</string>
+    <string name="tubio_settings_title_every_row">Didelis pavadinimas kiekvienoje eilutėje</string>
+    <string name="tubio_settings_tab_bar">Skirtukų juosta viršuje</string>
+    <string name="tubio_settings_card_size">Kortelių dydis</string>
+    <string name="tubio_remote_vpn_title">Šiame televizoriuje veikia VPN</string>
+    <string name="tubio_remote_vpn_hint">Kol įjungtas VPN, telefonai gali nerasti šio televizoriaus perdavimo meniu. VPN programoje išskirkite Tubio (split tunneling) arba leiskite vietinio tinklo ryšius. Susiejimas televizoriaus kodu veikia visada.</string>
+</resources>

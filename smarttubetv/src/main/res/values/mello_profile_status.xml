@@ -1,0 +1,3 @@
+<resources>
+    <string name="mello_profile_storage_unavailable">Profiles unavailable. Check device storage, then restart the app.</string>
+</resources>

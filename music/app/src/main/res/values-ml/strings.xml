@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="songs">പാട്ടുകൾ</string>
+    <string name="artists">കലാകാരന്മാർ</string>
+    <string name="albums">ആൽബങ്ങൾ</string>
+    <string name="playlists">പ്ലേലിസ്റ്റുകൾ</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d തിരഞ്ഞെടുത്തു</item>
+        <item quantity="other">%d തിരഞ്ഞെടുത്തു</item>
+    </plurals>
+    <string name="liked_songs">ഇഷ്ടപ്പെട്ട പാട്ടുകൾ</string>
+    <string name="downloaded_songs">ഡൗൺലോഡ് ചെയ്‌ത പാട്ടുകൾ</string>
+    <string name="shuffle">ഷഫിൾ</string>
+    <string name="start_radio">റേഡിയോ ആരംഭിക്കുക</string>
+    <string name="play_next">അടുത്തത് പ്ലേ ചെയ്യുക</string>
+    <string name="create_playlist">പ്ലേലിസ്റ്റ് സൃഷ്ടിക്കുക</string>
+    <plurals name="n_song">
+        <item quantity="one">%d പാട്ട്</item>
+        <item quantity="other">%d പാട്ടുകൾ</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d ആർട്ടിസ്റ്റ്</item>
+        <item quantity="other">%d ആർട്ടിസ്റ്റുകൾ</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d ആൽബം</item>
+        <item quantity="other">%d ആൽബങ്ങൾ</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d പ്ലേലിസ്റ്റ്</item>
+        <item quantity="other">%d പ്ലേലിസ്റ്റുകൾ</item>
+    </plurals>
+    <string name="music_player">മ്യൂസിക് പ്ലെയർ</string>
+    <string name="proxy_type">പ്രോക്സി തരം</string>
+    <string name="clear_search_history">തിരയൽ ചരിത്രം മായ്‌ക്കുക</string>
+    നിങ്ങളുടെ Discord അക്കൗണ്ടിന്റെ സ്റ്റാറ്റസ് സജ്ജീകരിക്കാൻ Convx KizzyRPC ലൈബ്രറി ഉപയോഗിക്കുന്നു. ഇതിൽ Discord ഗേറ്റ്‌വേ കണക്ഷൻ ഉപയോഗിക്കുന്നത് ഉൾപ്പെടുന്നു, ഇത് Discord-ന്റെ TOS-ന്റെ ലംഘനമായി കണക്കാക്കാം. എന്നിരുന്നാലും, ഈ കാരണത്താൽ ഉപയോക്തൃ അക്കൗണ്ടുകൾ താൽക്കാലികമായി നിർത്തിവച്ചതായി അറിയപ്പെടുന്ന കേസുകളൊന്നുമില്ല. നിങ്ങളുടെ സ്വന്തം ഉത്തരവാദിത്തത്തിൽ ഉപയോഗിക്കുക.\n\nConvx നിങ്ങളുടെ ടോക്കൺ മാത്രമേ എക്‌സ്‌ട്രാക്‌റ്റ് ചെയ്യുകയുള്ളൂ, മറ്റെല്ലാം പ്രാദേശികമായി സംഭരിക്കപ്പെടും.
+    <string name="remove_from_history">ചരിത്രത്തിൽ നിന്ന് കളയുക</string>
+    <string name="downloading">ഡൌൺലോഡ് ആകുന്നു</string>
+    <string name="volume">ശബ്ദം</string>
+    <plurals name="n_week">
+        <item quantity="one">%d ആഴ്ച</item>
+        <item quantity="other">%d ആഴ്ചകൾ</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d മാസം</item>
+        <item quantity="other">%d മാസങ്ങൾ</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d വർഷം</item>
+        <item quantity="other">%d വർഷങ്ങൾ</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">1 മിനിറ്റ്</item>
+        <item quantity="other">%d മിനിറ്റുകൾ</item>
+    </plurals>
+    <string name="error_no_internet">നെറ്റ്‌വർക്ക് കണക്ഷൻ ഇല്ല</string>
+    <string name="error_timeout">ടൈം ഔട്ട്</string>
+    <string name="error_unknown">എന്തോ പ്രെശ്നം പറ്റി</string>
+    <string name="action_like">ലൈക്ക്</string>
+    <string name="action_remove_like">ലൈക്ക് കളയുക</string>
+    <string name="action_shuffle_on">ഷഫിൾ ഓൺ</string>
+    <string name="action_shuffle_off">ഷഫിൾ ഓഫ്</string>
+    <string name="repeat_mode_off">റിപീറ്റ് മോഡ് ഓഫ്</string>
+    <string name="repeat_mode_one">ഈ പാട്ട് റിപീറ്റ് ചെയ്യുക</string>
+    <string name="repeat_mode_all">ക്യൂ റിപീറ്റ് ചെയ്യുക</string>
+</resources>

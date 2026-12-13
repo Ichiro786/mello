@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_element">
+        <item quantity="zero">لا عناصر</item>
+        <item quantity="one">%d عنصر</item>
+        <item quantity="two">%d عنصران</item>
+        <item quantity="few">%d عناصر</item>
+        <item quantity="many">%d عنصراً</item>
+        <item quantity="other">%d عنصراً</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="zero">لا مرات</item>
+        <item quantity="one">%d مرة</item>
+        <item quantity="two">%d مرتان</item>
+        <item quantity="few">%d مرات</item>
+        <item quantity="many">%d مرة</item>
+        <item quantity="other">%d مرة</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="zero">لا ثوانٍ</item>
+        <item quantity="one">%d ثانية</item>
+        <item quantity="two">%d ثانيتان</item>
+        <item quantity="few">%d ثوانٍ</item>
+        <item quantity="many">%d ثانية</item>
+        <item quantity="other">%d ثانية</item>
+    </plurals>
+    <string name="cancel">إلغاء</string>
+    <string name="check_for_updates">التحقق تلقائيًا من التحديثات</string>
+    <string name="update_available_title">التحديث متاح</string>
+    <string name="update_channel_name">تحديثات التطبيق</string>
+    <string name="update_channel_desc">إشعارات حول الإصدارات الجديدة</string>
+    عندما تعجبك أغنية أو تلغي إعجابك بها في Convx سيتم تلقائيًا وضع علامة (أحببت) أو (غير محبوب) على نفس الأغنية في Last.fm
+    Convx
+    قم بزيارة Convx
+    <string name="failed_to_parse_proxy">فشل تحليل عنوان URL للوكيل.</string>
+    <plurals name="profiles_count">
+        <item quantity="zero">%d ملف تعريف</item>
+        <item quantity="one">%d ملف تعريف</item>
+        <item quantity="two">%d ملفا تعريف</item>
+        <item quantity="few">%d ملفات تعريف</item>
+        <item quantity="many">%d ملف تعريف</item>
+        <item quantity="other">%d ملف تعريف</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="zero">%d نطاق</item>
+        <item quantity="one">%d نطاق</item>
+        <item quantity="two">%d نطاقين</item>
+        <item quantity="few">%d نطاقات</item>
+        <item quantity="many">%d نطاقًا</item>
+        <item quantity="other">%d نطاق</item>
+    </plurals>
+    <string name="listen_together">استمعوا معًا</string>
+    <string name="listen_together_suggestion_received">%1$s طلب %2$s</string>
+    <string name="listen_together_suggestion_sent">تم إرسال اقتراح إلى المضيف!</string>
+    <string name="listen_together_join_request_notification">يريد %1$s الانضمام إلى الغرفة</string>
+    <string name="listen_together_notification_channel_name">استمعوا معًا</string>
+    <string name="listen_together_notification_channel_desc">إشعارات الاستماع أحداث معًا</string>
+    <string name="listen_together_room_created">تم إنشاء الغرفة: %s</string>
+    <string name="approve">أوافق</string>
+    <string name="reject">رفض</string>
+    تقرير تعطل تطبيق Convx
+    اضغط لفتح Convx
+    تشغيل على Convx
+    <string name="enable">تفعيل</string>
+    تشغيل Convx
+    مشاهدة Convx
+    التنافس في Convx
+</resources>

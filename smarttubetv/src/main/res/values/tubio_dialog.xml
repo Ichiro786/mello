@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DIALOGS: floating glass panel (settings, quick menus, context menus) -->
+<resources>
+    <dimen name="tubio_dialog_width">320dp</dimen>
+    <dimen name="tubio_dialog_margin_h">24dp</dimen>
+    <dimen name="tubio_dialog_margin_v">27dp</dimen>
+    <dimen name="tubio_dialog_row_height">40dp</dimen>
+    <dimen name="tubio_dialog_row_margin_h">8dp</dimen>
+    <dimen name="tubio_dialog_row_padding_start">14dp</dimen>
+    <dimen name="tubio_dialog_row_padding_end">12dp</dimen>
+    <dimen name="tubio_dialog_row_padding_v">9dp</dimen>
+    <dimen name="tubio_dialog_list_padding_v">8dp</dimen>
+    <dimen name="tubio_dialog_header_padding_h">22dp</dimen>
+
+    <!-- List inside the panel: small vertical padding, clipped (instead of the leanback 34dp bottom gap) -->
+    <style name="Tubio.Dialog.PreferenceList" parent="PreferenceFragmentList.Leanback">
+        <item name="android:paddingTop">@dimen/tubio_dialog_list_padding_v</item>
+        <item name="android:paddingBottom">@dimen/tubio_dialog_list_padding_v</item>
+        <item name="android:clipToPadding">true</item>
+    </style>
+
+    <!-- Preference theme overlay: same as leanback but with the compact list -->
+    <style name="Tubio.Dialog.PreferenceTheme" parent="PreferenceThemeOverlay.v14.Leanback">
+        <item name="preferenceFragmentListStyle">@style/Tubio.Dialog.PreferenceList</item>
+    </style>
+
+    <style name="Tubio.Dialog.Header" parent="Tubio.Text.Footnote">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/tubio_text_secondary</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="Tubio.Dialog.RowTitle" parent="Tubio.Text.OnPill">
+        <item name="android:textColor">@color/tubio_dialog_title</item>
+        <item name="android:duplicateParentState">true</item>
+    </style>
+
+    <style name="Tubio.Dialog.RowSummary" parent="Tubio.Text.Caption">
+        <item name="android:textColor">@color/tubio_dialog_summary</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:maxLines">4</item>
+    </style>
+</resources>

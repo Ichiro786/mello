@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DIALOGS: row background. Focused/pressed = white pill, idle = nothing (not "selected": list rows must not stay white). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="160"
+    android:exitFadeDuration="160">
+    <item android:state_focused="true" android:drawable="@drawable/tubio_focus_pill"/>
+    <item android:state_pressed="true" android:drawable="@drawable/tubio_focus_pill"/>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

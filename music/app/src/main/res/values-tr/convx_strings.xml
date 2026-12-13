@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+	
+
+    <string name="cancel">İptal</string>
+    <string name="enable">Etkinleştir</string>
+
+    <!-- Artist about section -->
+
+    <!-- Menu descriptions -->
+
+
+    <plurals name="n_element">
+        <item quantity="one">1 öğe</item>
+        <item quantity="other">%d öğe</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">1 kez</item>
+        <item quantity="other">%d kez</item>
+    </plurals>
+
+
+
+
+
+    
+    <!-- Playlist cover edit -->
+
+    <!-- General -->
+
+
+
+
+
+
+
+
+
+
+    <plurals name="seconds">
+        <item quantity="one">1 saniye</item>
+        <item quantity="other">%d saniye</item>
+    </plurals>
+
+    <!-- Player Settings -->
+
+
+    <!-- Romanization Settings -->
+
+    <!-- Lyrics Offset Settings -->
+
+    <!-- Material 3 Settings Sections -->
+
+    <!-- Updater -->
+    <string name="check_for_updates">Güncellemeleri otomatik olarak kontrol et</string>
+    <string name="update_available_title">Güncelleme mevcut</string>
+    <string name="update_channel_name">Uygulama güncellemeleri</string>
+    <string name="update_channel_desc">Yeni sürümlerle ilgili bildirimler</string>
+
+    <!-- Offload -->
+
+    <!-- Google Cast -->
+
+
+
+    <!-- Last.fm -->
+    Convx\'te Beğenilen/Beğenilmeyen şarkıları Last.fm\'de de Beğen/Beğenme
+
+
+
+    <!-- Lyrics Animation Styles -->
+    Convx (Fluid)
+    Convx
+    Convx ile dinlediğiniz için teşekkürler!
+    Convx Logosu
+    Convx\'i oluşturduğu için MO Agamy\'ye özel teşekkürler
+
+    <!-- Equalizer UI -->
+    <plurals name="profiles_count">
+        <item quantity="one">%d Profil</item>
+        <item quantity="other">%d Profiller</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d Gurup</item>
+        <item quantity="other">%d Guruplar</item>
+    </plurals>
+
+    <!-- Hardcoded strings -->
+    Convx dinleniyor
+    Convx\'i ziyaret et
+    <string name="failed_to_parse_proxy">Proxy URL\'si ayrıştırılamadı.</string>
+
+    <!-- Playback errors -->
+
+    <!-- Widget strings -->
+    Convx\'i açmak için bas
+    Convx\'i açmak için tıkla
+
+    <!-- Player Client Settings -->
+
+    <!-- Decryption Library Settings -->
+
+    <!-- Listen Together -->
+    <string name="listen_together">Birlikte Dinle</string>
+    <string name="listen_together_suggestion_received">%1$s, %2$s\'e talepte bulundu</string>
+    <string name="listen_together_suggestion_sent">Sunucu sahibine öneride bulun!</string>
+    <string name="listen_together_join_request_notification">%1$s sunucuya katılmak istiyor</string>
+    <string name="listen_together_notification_channel_name">Başkaları ile dinle</string>
+    <string name="listen_together_notification_channel_desc">Başkaları ile dinleme etkinliği için bildirimler</string>
+    <string name="listen_together_room_created">Oda oluşturuldu: %s</string>
+    <string name="approve">Onayla</string>
+    <string name="reject">Reddet</string>
+
+    <!-- AI Lyrics Translation -->
+
+    <!-- Crash Handler -->
+    Convx Hata Bildirimi
+
+    <!-- Theme Palette Names -->
+
+    <!-- Theme Content Descriptions -->
+
+    <!-- Music Recognition -->
+    Convx\'te dinle
+
+    <!-- CSV Import Strings -->
+
+    <!-- Discord Integration Redesign -->
+    Convx oynatılıyor
+    Convx izlenliyor
+    Convx\'te yarış
+
+    <!-- Daily Discover -->
+<!--    //Members-->
+
+    <!-- ShowMediaInfo -->
+
+<!--    changelog-->
+
+</resources>

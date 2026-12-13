@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">YouTube에 로그인</string>
+    <string name="tubio_signin_steps">1. 휴대전화로 코드를 스캔하거나 아무 기기에서 %1$s을(를) 여세요.\n2. 아래에 표시된 코드를 입력하세요.\n3. 여기로 돌아와 완료를 선택하세요.</string>
+    <string name="tubio_signin_subtitle">휴대전화를 사용하세요. 이 화면은 자동으로 업데이트됩니다.</string>
+    <string name="tubio_signin_scan">휴대전화 카메라로 스캔</string>
+    <string name="tubio_signin_or">또는</string>
+    <string name="tubio_signin_goto">휴대전화나 컴퓨터에서 다음 주소로 이동한 후</string>
+    <string name="tubio_signin_enter_code">이 코드를 입력하세요</string>
+    <string name="tubio_signin_waiting">로그인을 기다리는 중…</string>
+    <string name="tubio_signin_loading">코드를 가져오는 중…</string>
+    <string name="tubio_signin_cancel">취소</string>
+    <string name="tubio_signin_tv_browser">TV 브라우저 사용</string>
+    <string name="tubio_profiles_title">누가 시청하나요?</string>
+    <string name="tubio_profiles_guest">게스트</string>
+    <string name="tubio_profiles_add">프로필 추가</string>
+    <string name="tubio_adddevice_title">휴대전화 연결</string>
+    <string name="tubio_adddevice_subtitle">휴대전화에서 YouTube 앱을 열고 설정 &gt; TV에서 시청 &gt; TV 코드 입력으로 이동하세요.</string>
+    <string name="tubio_adddevice_enter_code">이 TV 코드를 입력하세요</string>
+    <string name="tubio_adddevice_loading">코드를 가져오는 중…</string>
+    <string name="tubio_adddevice_waiting">휴대전화를 기다리는 중…</string>
+    <string name="tubio_player_more">더보기</string>
+    <string name="lb_search_bar_hint">YouTube 검색</string>
+</resources>

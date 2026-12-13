@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Conectează-te la YouTube</string>
+    <string name="tubio_signin_steps">1. Scanează codul cu telefonul sau deschide %1$s pe orice dispozitiv.\n2. Introdu codul afișat mai jos.\n3. Revino aici și alege Gata.</string>
+    <string name="tubio_signin_subtitle">Folosește telefonul. Acest ecran se actualizează singur.</string>
+    <string name="tubio_signin_scan">Scanează cu camera telefonului</string>
+    <string name="tubio_signin_or">sau</string>
+    <string name="tubio_signin_goto">Pe orice telefon sau computer, accesează</string>
+    <string name="tubio_signin_enter_code">și introdu acest cod</string>
+    <string name="tubio_signin_waiting">Se așteaptă conectarea…</string>
+    <string name="tubio_signin_loading">Se obține un cod…</string>
+    <string name="tubio_signin_cancel">Anulează</string>
+    <string name="tubio_signin_tv_browser">Folosește browserul TV</string>
+    <string name="tubio_profiles_title">Cine se uită?</string>
+    <string name="tubio_profiles_guest">Invitat</string>
+    <string name="tubio_profiles_add">Adaugă profil</string>
+    <string name="tubio_adddevice_title">Asociază telefonul</string>
+    <string name="tubio_adddevice_subtitle">Deschide aplicația YouTube pe telefon, apoi mergi la Setări &gt; Privește pe TV &gt; Introdu codul TV.</string>
+    <string name="tubio_adddevice_enter_code">Introdu acest cod TV</string>
+    <string name="tubio_adddevice_loading">Se obține un cod…</string>
+    <string name="tubio_adddevice_waiting">Se așteaptă telefonul…</string>
+    <string name="tubio_player_more">Mai multe</string>
+    <string name="lb_search_bar_hint">Caută pe YouTube</string>
+</resources>

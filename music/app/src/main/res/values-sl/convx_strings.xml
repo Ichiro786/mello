@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Prekliči</string>
+    <plurals name="n_element">
+        <item quantity="one">%d element</item>
+        <item quantity="two">%d elementa</item>
+        <item quantity="few">%d elementi</item>
+        <item quantity="other">%d elementi</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%dkrat</item>
+        <item quantity="two">%dkrat</item>
+        <item quantity="few">%dkrat</item>
+        <item quantity="other">%dkrat</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d sekunda</item>
+        <item quantity="two">%d sekundi</item>
+        <item quantity="few">%d sekunde</item>
+        <item quantity="other">%d sekund</item>
+    </plurals>
+    <string name="update_channel_desc">Obvestila o novih različicah</string>
+    Dodaj/odstrani pesmi med priljubljenimi na Last.fm, ko jih všečkaš/odvšečkaš v Convxu
+    <string name="check_for_updates">Samodejno preverjanje posodobitev</string>
+    <string name="update_available_title">Na voljo je posodobitev</string>
+    <string name="update_channel_name">Posodobitve aplikacije</string>
+    Poslušaš Convx
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NOTE: You can't set layout dimension for Presenter's container -->
+<!-- TUBIO: glass pill with circular avatar + name, white pill when focused -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+             xmlns:tools="http://schemas.android.com/tools"
+             android:focusableInTouchMode="true"
+             android:focusable="true"
+             android:background="@drawable/tubio_glass_pill_selector"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content">
+    <LinearLayout
+                  android:id="@+id/channel_card_wrapper"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical"
+                  android:padding="@dimen/tubio_space_xs"
+                  android:layout_width="@dimen/channel_card_width"
+                  android:layout_height="wrap_content">
+        <ImageView
+            android:id="@+id/channel_image"
+            android:scaleType="centerCrop"
+            android:layout_width="@dimen/tubio_card_channel_avatar"
+            android:layout_height="@dimen/tubio_card_channel_avatar"
+            android:layout_gravity="start|center_vertical"
+            android:visibility="invisible"
+            tools:ignore="ContentDescription"/>
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.MarqueeTextViewCompat
+            android:id="@+id/channel_title"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:layout_gravity="start|center_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/tubio_space_s"
+            android:paddingStart="@dimen/tubio_space_s"
+            android:paddingEnd="@dimen/tubio_space_s"
+            android:paddingTop="@dimen/tubio_space_xs"
+            android:paddingBottom="@dimen/tubio_space_xs"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="@dimen/tubio_text_callout"
+            android:textColor="@color/tubio_text_primary"
+            android:textAlignment="textStart"/>
+    </LinearLayout>
+</FrameLayout>

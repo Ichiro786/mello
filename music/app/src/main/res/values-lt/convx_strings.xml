@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Atšaukti</string>
+    <plurals name="n_element">
+        <item quantity="one">%d elementas</item>
+        <item quantity="few">%d elementai</item>
+        <item quantity="many">%d elementų</item>
+        <item quantity="other">%d elementų</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d kartą</item>
+        <item quantity="few">%d kartus</item>
+        <item quantity="many">%d kartų</item>
+        <item quantity="other">%d kartų</item>
+    </plurals>
+    <string name="update_available_title">Galimas atnaujinimas</string>
+    <string name="update_channel_name">Programėlės naujinimai</string>
+    <string name="check_for_updates">Automatiškai tikrinti, ar yra atnaujinimų</string>
+    <string name="update_channel_desc">Pranešimai apie naujas versijas</string>
+    <plurals name="seconds">
+        <item quantity="one">%d sekundė</item>
+        <item quantity="few">%d sekundės</item>
+        <item quantity="many">%d sekundžių</item>
+        <item quantity="other">%d sekundžių</item>
+    </plurals>
+    Convx
+    Ačiū, kad klausotės muzikos su „Convx”!
+    „Convx” logotipas
+    Ypatingas ačiū MO Agamy, kad sukūrė „Convx”
+    <plurals name="profiles_count">
+        <item quantity="one">%d Profilis</item>
+        <item quantity="few">%d Profiliai</item>
+        <item quantity="many">%d Profilių</item>
+        <item quantity="other">%d Profilių</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d juosta</item>
+        <item quantity="few">%d juostos</item>
+        <item quantity="many">%d juostų</item>
+        <item quantity="other">%d juostų</item>
+    </plurals>
+    Klausomasi „Convx”
+    Aplankyti „Convx”
+    <string name="failed_to_parse_proxy">Nepavyko išanalizuoti tarpinio serverio url.</string>
+    Spauskite, kad atidarytumėte „Convx”
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO:PLAYER resources (player agent) -->
+<resources>
+    <item name="tubio_player_action_more" type="id"/>
+    <item name="tubio_popover_root" type="id"/>
+    <item name="tubio_popover_panel" type="id"/>
+    <item name="tubio_popover_title" type="id"/>
+    <item name="tubio_popover_list" type="id"/>
+    <item name="tubio_popover_fade" type="id"/>
+    <item name="tubio_popover_row_text" type="id"/>
+    <item name="tubio_popover_row_check" type="id"/>
+    <string name="tubio_player_more">More</string>
+
+    <!-- Icon buttons above the bar: small borderless icon in a bigger hit area. Focus = white disc. -->
+    <dimen name="tubio_player_button_primary">44dp</dimen>
+    <dimen name="tubio_player_button_secondary">44dp</dimen>
+    <dimen name="tubio_player_icon_primary">24dp</dimen>
+    <dimen name="tubio_player_icon_secondary">24dp</dimen>
+    <dimen name="tubio_player_title_gap">4dp</dimen>
+    <dimen name="tubio_player_row_gap">4dp</dimen>
+
+    <!-- Progress bar: thin, grows when focused -->
+    <dimen name="tubio_player_bar_height">4dp</dimen>
+    <dimen name="tubio_player_bar_height_active">8dp</dimen>
+    <dimen name="tubio_player_bar_knob_active">7dp</dimen>
+    <dimen name="tubio_player_bar_view_height">20dp</dimen>
+
+    <!-- Popover (subtitles / audio / speed) -->
+    <dimen name="tubio_player_popover_width">240dp</dimen>
+    <dimen name="tubio_player_popover_row_height">40dp</dimen>
+    <dimen name="tubio_player_popover_row_overhang">6dp</dimen>
+    <dimen name="tubio_player_popover_gap">8dp</dimen>
+    <dimen name="tubio_player_popover_screen_margin">24dp</dimen>
+    <dimen name="tubio_player_popover_fade_height">36dp</dimen>
+    <integer name="tubio_player_popover_max_rows">7</integer>
+    <integer name="tubio_player_popover_show_ms">150</integer>
+    <integer name="tubio_player_popover_hide_ms">120</integer>
+</resources>

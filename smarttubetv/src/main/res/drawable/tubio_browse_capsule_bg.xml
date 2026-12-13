@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: floating glass tab capsule (top of Home). Depth without elevation/blur:
+     two soft offset shadow plates, a frosted fill, a strong top specular sheen, a faint bottom bounce light
+     and a 1dp light rim. The view reserves 4dp bottom padding for the shadow. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- soft shadow (outer, faint) -->
+    <item android:top="3dp" android:left="1dp" android:right="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/tubio_browse_capsule_radius"/>
+            <solid android:color="#1F000000"/>
+        </shape>
+    </item>
+    <!-- soft shadow (inner, darker) -->
+    <item android:top="2dp" android:bottom="1dp" android:left="2dp" android:right="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/tubio_browse_capsule_radius"/>
+            <solid android:color="#2E000000"/>
+        </shape>
+    </item>
+    <!-- frosted fill -->
+    <item android:bottom="4dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/tubio_browse_capsule_radius"/>
+            <solid android:color="?attr/tubioCapsuleFill"/>
+        </shape>
+    </item>
+    <!-- top specular sheen -->
+    <item android:bottom="4dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/tubio_browse_capsule_radius"/>
+            <gradient android:angle="270"
+                android:startColor="#38FFFFFF"
+                android:centerColor="#0AFFFFFF"
+                android:centerY="0.45"
+                android:endColor="#00FFFFFF"/>
+        </shape>
+    </item>
+    <!-- bottom bounce light -->
+    <item android:bottom="4dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/tubio_browse_capsule_radius"/>
+            <gradient android:angle="90"
+                android:startColor="#14FFFFFF"
+                android:centerColor="#00FFFFFF"
+                android:centerY="0.3"
+                android:endColor="#00FFFFFF"/>
+        </shape>
+    </item>
+    <!-- rim -->
+    <item android:bottom="4dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/tubio_browse_capsule_radius"/>
+            <solid android:color="@android:color/transparent"/>
+            <stroke android:width="1dp" android:color="#40FFFFFF"/>
+        </shape>
+    </item>
+</layer-list>

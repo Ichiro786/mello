@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Cancelar</string>
+    <plurals name="n_element">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementos</item>
+        <item quantity="other">%d elementos</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d vez</item>
+        <item quantity="many">%d vezes</item>
+        <item quantity="other">%d vezes</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="many">%d de segundos</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
+    <string name="check_for_updates">Procurar por atualizações automaticamente</string>
+    <string name="update_available_title">Atualização Disponível</string>
+    <string name="update_channel_desc">Notificações sobre novas versões</string>
+    Convx
+    Obrigado por ouvires com o Convx!
+    Logo do Convx
+    Um agradecimento a MO Agamy por criar o Convx
+    <string name="update_channel_name">Atualizações da aplicação</string>
+    Músicas curtidas/descurtidas no Last.fm quando são curtidas/descurtidas no Convx
+    Ouvir no Convx
+    Visitar Convx
+    <string name="failed_to_parse_proxy">Falha ao processar o URL do proxy.</string>
+    <plurals name="profiles_count">
+        <item quantity="one">%d perfil</item>
+        <item quantity="many">%d perfis</item>
+        <item quantity="other">%d perfis</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d banda</item>
+        <item quantity="many">%d bandas</item>
+        <item quantity="other">%d bandas</item>
+    </plurals>
+    Toca para abrir o Convx
+    <string name="enable">Habilitar</string>
+</resources>

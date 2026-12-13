@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">登入 YouTube</string>
+    <string name="tubio_signin_steps">1. 用手機掃描 QR 碼，或在任何裝置上開啟 %1$s。\n2. 輸入下方顯示的代碼。\n3. 返回此處並選擇「完成」。</string>
+    <string name="tubio_signin_subtitle">請使用手機操作。此畫面會自動更新。</string>
+    <string name="tubio_signin_scan">用手機相機掃描</string>
+    <string name="tubio_signin_or">或</string>
+    <string name="tubio_signin_goto">在任何手機或電腦上前往</string>
+    <string name="tubio_signin_enter_code">並輸入此代碼</string>
+    <string name="tubio_signin_waiting">正在等待你登入…</string>
+    <string name="tubio_signin_loading">正在取得代碼…</string>
+    <string name="tubio_signin_cancel">取消</string>
+    <string name="tubio_signin_tv_browser">使用電視瀏覽器</string>
+    <string name="tubio_profiles_title">誰在觀看？</string>
+    <string name="tubio_profiles_guest">訪客</string>
+    <string name="tubio_profiles_add">新增個人資料</string>
+    <string name="tubio_adddevice_title">連結手機</string>
+    <string name="tubio_adddevice_subtitle">在手機上開啟 YouTube 應用程式，然後前往「設定」&gt;「在電視上觀看」&gt;「輸入電視代碼」。</string>
+    <string name="tubio_adddevice_enter_code">輸入此電視代碼</string>
+    <string name="tubio_adddevice_loading">正在取得代碼…</string>
+    <string name="tubio_adddevice_waiting">正在等待你的手機…</string>
+    <string name="tubio_player_more">更多</string>
+    <string name="lb_search_bar_hint">搜尋 YouTube</string>
+</resources>

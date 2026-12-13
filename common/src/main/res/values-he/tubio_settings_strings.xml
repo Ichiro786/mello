@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">הפעלה</string>
+    <string name="tubio_settings_subtitles_audio">כתוביות ואודיו</string>
+    <string name="tubio_settings_appearance">מראה</string>
+    <string name="tubio_settings_link_phone">קישור טלפון ושלט</string>
+    <string name="tubio_settings_advanced">מתקדם</string>
+    <string name="tubio_settings_advanced_more">מתקדם…</string>
+    <string name="tubio_settings_home_screen">מסך הבית</string>
+    <string name="tubio_settings_title_every_row">כותרת גדולה בכל שורה</string>
+    <string name="tubio_settings_tab_bar">סרגל לשוניות למעלה</string>
+    <string name="tubio_settings_card_size">גודל הכרטיסים</string>
+    <string name="tubio_remote_vpn_title">VPN פעיל בטלוויזיה הזו</string>
+    <string name="tubio_remote_vpn_hint">כש-VPN פועל, ייתכן שטלפונים לא ימצאו את הטלוויזיה בתפריט ההעברה. באפליקציית ה-VPN החריגו את Tubio (פיצול מנהרה) או אפשרו חיבורי LAN. קישור עם קוד טלוויזיה תמיד עובד.</string>
+</resources>

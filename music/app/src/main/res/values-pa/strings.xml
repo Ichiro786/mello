@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="songs">ਗੀਤ</string>
+    <string name="artists">ਕਲਾਕਾਰ</string>
+    <string name="albums">ਐਲਬਮ</string>
+    <string name="playlists">ਪਲੇਲਿਸਟ</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d ਚੁਣਿਆ ਗਿਆ</item>
+        <item quantity="other">%d ਚੁਣੇ ਗਏ</item>
+    </plurals>
+    <string name="liked_songs">ਪਸੰਦ ਕੀਤੇ ਗੀਤ</string>
+    <string name="downloaded_songs">ਡਾਊਨਲੋਡ ਕੀਤੇ ਗੀਤ</string>
+    <string name="shuffle">ਸ਼ਫਲ ਕਰੋ</string>
+    <string name="start_radio">ਰੇਡੀਓ ਸ਼ੁਰੂ ਕਰੋ</string>
+    <string name="play_next">ਅਗਲਾ ਚਲਾਓ</string>
+    <string name="downloading">ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ</string>
+    <string name="remove_from_history">ਅਤੀਤ ਵਿੱਚੋਂ ਹਟਾਓ</string>
+    <string name="volume">ਆਵਾਜ਼</string>
+    <string name="create_playlist">ਪਲੇਲਿਸਟ ਬਣਾਓ</string>
+    <plurals name="n_song">
+        <item quantity="one">%d ਗੀਤ</item>
+        <item quantity="other">%d ਗੀਤ</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d ਕਲਾਕਾਰ</item>
+        <item quantity="other">%d ਕਲਾਕਾਰ</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d ਐਲਬਮ</item>
+        <item quantity="other">%d ਐਲਬਮ</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d ਪਲੇਲਿਸਟ</item>
+        <item quantity="other">%d ਪਲੇਲਿਸਟਾਂ</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d ਹਫ਼ਤਾ</item>
+        <item quantity="other">%d ਹਫ਼ਤੇ</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d ਮਹੀਨਾ</item>
+        <item quantity="other">%d ਮਹੀਨੇ</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d ਸਾਲ</item>
+        <item quantity="other">%d ਸਾਲ</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">%d ਮਿੰਟ</item>
+        <item quantity="other">%d ਮਿੰਟ</item>
+    </plurals>
+    <string name="error_no_internet">ਕੋਈ ਨੈੱਟਵਰਕ ਕਨੈਕਸ਼ਨ ਨਹੀਂ</string>
+    <string name="error_timeout">ਸਮਾਂ ਸਮਾਪਤ</string>
+    <string name="error_unknown">ਅਗਿਆਤ ਤਰੁੱਟੀ</string>
+    <string name="action_like">ਪਸੰਦ ਕਰੋ</string>
+    <string name="action_remove_like">ਪਸੰਦ ਹਟਾਓ</string>
+    <string name="action_shuffle_on">ਸ਼ਫ਼ਲ ਆਨ</string>
+    <string name="action_shuffle_off">ਸ਼ਫ਼ਲ ਆਫ</string>
+    <string name="repeat_mode_off">ਰਿਪੀਟ ਮੋਡ ਆਫ</string>
+    <string name="repeat_mode_one">ਮੌਜੂਦਾ ਗੀਤ ਦੁਹਰਾਓ</string>
+    <string name="repeat_mode_all">ਕਤਾਰ ਨੂੰ ਦੁਹਰਾਓ</string>
+    <string name="music_player">ਸੰਗੀਤ ਪਲੇਅਰ</string>
+    <string name="proxy_type">ਪ੍ਰੌਕਸੀ ਕਿਸਮ</string>
+    <string name="clear_search_history">ਖੋਜ ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰੋ</string>
+</resources>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="seconds">
+        <item quantity="one">%d секунда</item>
+        <item quantity="few">%d секунды</item>
+        <item quantity="many">%d секунд</item>
+        <item quantity="other">%d секунд</item>
+    </plurals>
+    <string name="cancel">Отмена</string>
+    <plurals name="n_element">
+        <item quantity="one">%d элемент</item>
+        <item quantity="few">%d элемента</item>
+        <item quantity="many">%d элементов</item>
+        <item quantity="other">%d элементов</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d раз</item>
+        <item quantity="few">%d раза</item>
+        <item quantity="many">%d раз</item>
+        <item quantity="other">%d раз</item>
+    </plurals>
+    <string name="check_for_updates">Автоматически проверять наличие обновлений</string>
+    <string name="update_available_title">Доступно обновление</string>
+    <string name="update_channel_name">Обновления приложения</string>
+    <string name="update_channel_desc">Уведомления о новых версиях</string>
+    Добавлять/убирать отметку «любимая» на Last.fm, когда ставится/снимается отметка «Нравится» в Convx
+    Convx
+    Спасибо, что слушали с Convx!
+    Логотип Convx
+    Особая благодарность MO Agamy за создание Convx
+    Вы слушаете Convx
+    Посетить Convx
+    <string name="failed_to_parse_proxy">Не удалось разобрать url-адрес прокси.</string>
+    <plurals name="profiles_count">
+        <item quantity="one">%d профиль</item>
+        <item quantity="few">%d профиля</item>
+        <item quantity="many">%d профилей</item>
+        <item quantity="other">%d профилей</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d полоса</item>
+        <item quantity="few">%d полосы</item>
+        <item quantity="many">%d полос</item>
+        <item quantity="other">%d полос</item>
+    </plurals>
+    Нажмите, чтобы открыть Convx
+    <string name="listen_together">Совместное прослушивание</string>
+    <string name="listen_together_suggestion_received">%1$s предложил(а): %2$s</string>
+    <string name="listen_together_suggestion_sent">Предложение отправлено хосту!</string>
+    <string name="listen_together_join_request_notification">%1$s хочет присоединиться к комнате</string>
+    <string name="listen_together_notification_channel_name">Совместное прослушивание</string>
+    <string name="listen_together_notification_channel_desc">Уведомления о событиях совместного прослушивания</string>
+    <string name="listen_together_room_created">Комната создана: %s</string>
+    <string name="approve">Одобрить</string>
+    <string name="reject">Отклонить</string>
+    Отчет о сбое Convx
+    Нажмите, чтобы открыть Convx
+    Играть в Convx
+    <string name="enable">Включить</string>
+    Играет в Convx
+    Смотрит Convx
+    Соревнуется в Convx
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TUBIO:SETTINGS -->
+    <string name="tubio_settings_playback">Playback</string>
+    <string name="tubio_settings_subtitles_audio">Subtitles &amp; Audio</string>
+    <string name="tubio_settings_appearance">Appearance</string>
+    <string name="tubio_settings_link_phone">Cast &amp; link phone</string>
+    <string name="tubio_settings_advanced">Advanced</string>
+    <string name="tubio_settings_advanced_more">Advanced…</string>
+    <string name="tubio_settings_home_screen">Home screen</string>
+    <string name="tubio_settings_title_every_row">Big title on every row</string>
+    <string name="tubio_settings_tab_bar">Tab bar at the top</string>
+    <string name="tubio_settings_link_code">Link with TV code</string>
+    <string name="tubio_settings_link_code_hint">Shows a code. In YouTube or YouTube Music on your phone, open Settings, Connect to TV, and enter it. Works on any network.</string>
+    <string name="tubio_settings_show_logo">Show the Tubio logo</string>
+    <string name="tubio_settings_card_size">Card size</string>
+    <string name="tubio_remote_vpn_title">A VPN is active on this TV</string>
+    <string name="tubio_remote_vpn_hint">Phones may not find this TV in their cast menu while a VPN is on. In the VPN app, exclude Tubio (split tunneling) or allow LAN connections. Linking with a TV code always works.</string>
+</resources>

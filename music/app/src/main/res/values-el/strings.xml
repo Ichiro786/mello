@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">Τραγούδια</string>
+    <string name="artists">Καλλιτέχνες</string>
+    <string name="albums">Άλμπουμ</string>
+    <string name="playlists">Λίστες</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d επιλεγμένο</item>
+        <item quantity="other">%d επιλεγμένα</item>
+    </plurals>
+    <string name="liked_songs">Αγαπημένα τραγούδια</string>
+    <string name="downloaded_songs">Κατεβασμένα τραγούδια</string>
+    <string name="shuffle">Ανακάτεμα</string>
+    <string name="start_radio">Έναρξη ραδιοφώνου</string>
+    <string name="play_next">Αναπαραγωγή επόμενου</string>
+    <string name="downloading">Γίνεται λήψη</string>
+    <string name="remove_from_history">Αφαίρεση από το ιστορικό</string>
+    <string name="volume">Τόμος</string>
+    <string name="create_playlist">Δημιουργία λίστας</string>
+    <plurals name="n_song">
+        <item quantity="one">%d τραγούδι</item>
+        <item quantity="other">%d τραγούδια</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d καλλιτέχνης</item>
+        <item quantity="other">%d καλλιτέχνες</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d άλμπουμ</item>
+        <item quantity="other">%d άλμπουμς</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d λίστα</item>
+        <item quantity="other">%d λίστες</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d εβδομάδα</item>
+        <item quantity="other">%d εβδομάδες</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d μήνας</item>
+        <item quantity="other">%d μήνες</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d έτος</item>
+        <item quantity="other">%d χρόνια</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">1 λεπτό</item>
+        <item quantity="other">%d λεπτά</item>
+    </plurals>
+    <string name="error_no_internet">Δεν υπάρχει σύνδεση δικτύου</string>
+    <string name="error_timeout">Τέλος χρονικού ορίου</string>
+    <string name="error_unknown">Άγνωστο σφάλμα</string>
+    <string name="action_like">Αγαπημένο</string>
+    <string name="action_remove_like">Αφαίρεση αγαπημένο</string>
+    <string name="action_shuffle_on">Ανακάτεμα ενεργό</string>
+    <string name="action_shuffle_off">Ανακάτεμα ανενεργό</string>
+    <string name="repeat_mode_off">Λειτουργία επανάληψης ανενεργό</string>
+    <string name="repeat_mode_one">Επανάληψη τρέχοντος τραγουδιού</string>
+    <string name="repeat_mode_all">Επανάληψη ουράς</string>
+    <string name="music_player">Αναπαραγωγέας Μουσικής</string>
+    <string name="proxy_type">Τύπος μεσολάβησης</string>
+    <string name="clear_search_history">Εκκαθάριση ιστορικού αναζήτησης</string>
+    Το Convx χρησιμοποιεί τη βιβλιοθήκη KizzyRPC για να ρυθμίσει την κατάσταση του λογαριασμού σας στο Discord. Αυτό περιλαμβάνει τη χρήση της σύνδεσης Discord Gateway, η οποία μπορεί να θεωρηθεί παραβίαση των TOS του Discord. Ωστόσο, δεν υπάρχουν γνωστές περιπτώσεις αναστολής λογαριασμών χρηστών για αυτόν τον λόγο. Η χρήση γίνεται με δική σας ευθύνη.\n\nΤο Convx θα εξάγει μόνο το token σας και όλα τα υπόλοιπα αποθηκεύονται τοπικά.
+</resources>

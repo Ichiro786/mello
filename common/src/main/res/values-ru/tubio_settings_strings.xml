@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Воспроизведение</string>
+    <string name="tubio_settings_subtitles_audio">Субтитры и звук</string>
+    <string name="tubio_settings_appearance">Оформление</string>
+    <string name="tubio_settings_link_phone">Привязка телефона и пульта</string>
+    <string name="tubio_settings_advanced">Дополнительно</string>
+    <string name="tubio_settings_advanced_more">Дополнительно…</string>
+    <string name="tubio_settings_home_screen">Главный экран</string>
+    <string name="tubio_settings_title_every_row">Крупный заголовок в каждом ряду</string>
+    <string name="tubio_settings_tab_bar">Панель вкладок сверху</string>
+    <string name="tubio_settings_card_size">Размер карточек</string>
+    <string name="tubio_remote_vpn_title">На этом телевизоре включён VPN</string>
+    <string name="tubio_remote_vpn_hint">Пока работает VPN, телефоны могут не находить этот телевизор в меню трансляции. В приложении VPN исключите Tubio (раздельное туннелирование) или разрешите подключения в локальной сети. Привязка по коду с телевизора работает всегда.</string>
+</resources>

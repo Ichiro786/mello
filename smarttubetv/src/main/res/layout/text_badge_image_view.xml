@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO CARDS: rounded thumbnail (clipped in ComplexImageView), focus ring (shown by ComplexImageCardView on focus), glass duration badge, thin progress -->
+<merge xmlns:tools="http://schemas.android.com/tools"
+       xmlns:android="http://schemas.android.com/apk/res/android"
+       xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Changes to original image style: style="?attr/imageCardViewImageStyle" -->
+    <!-- Change 1: width and height set to match_parent to fix image black borders -->
+    <!-- Change 2: layout_viewType attr is moved out to parent container -->
+    <ImageView
+        android:id="@+id/main_image"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:scaleType="centerCrop"
+        android:adjustViewBounds="true"
+        android:background="@color/tubio_card_placeholder"
+        tools:ignore="ContentDescription"/>
+    <FrameLayout
+        android:visibility="gone"
+        android:id="@+id/preview_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+    <LinearLayout
+                    android:id="@+id/clip_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentBottom="true"
+                    android:layoutDirection="ltr"
+                    android:orientation="vertical"
+                    tools:ignore="RtlHardcoded" >
+        <TextView android:visibility="invisible"
+                  android:id="@+id/extra_text_badge"
+                  android:layout_marginEnd="@dimen/tubio_space_s"
+                  android:layout_marginBottom="@dimen/tubio_space_s"
+                  android:background="@drawable/tubio_card_badge_bg"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:maxLines="1"
+                  android:ellipsize="end"
+                  android:includeFontPadding="false"
+                  android:layout_gravity="end"
+                  android:paddingStart="@dimen/tubio_space_s"
+                  android:paddingEnd="@dimen/tubio_space_s"
+                  android:paddingTop="@dimen/tubio_space_xxs"
+                  android:paddingBottom="@dimen/tubio_space_xxs"
+                  android:fontFamily="sans-serif-medium"
+                  android:gravity="center_vertical"
+                  android:drawablePadding="@dimen/tubio_space_xs"
+                  android:textColor="@color/tubio_text_primary"
+                  android:textSize="@dimen/tubio_text_footnote" />
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.styled.CardProgressBar
+            android:id="@+id/clip_progress"
+            android:visibility="gone"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:layout_marginStart="@dimen/tubio_space_s"
+            android:layout_marginEnd="@dimen/tubio_space_s"
+            android:layout_marginBottom="@dimen/tubio_space_s"
+            android:max="100"
+            android:progress="45"/>
+    </LinearLayout>
+    <!-- Focus ring: sized to the main image (RelativeLayout rules), state mirrored from the card -->
+    <View
+        android:id="@+id/tubio_card_ring"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignLeft="@id/main_image"
+        android:layout_alignRight="@id/main_image"
+        android:layout_alignTop="@id/main_image"
+        android:layout_alignBottom="@id/main_image"
+        android:visibility="invisible"
+        android:background="@drawable/tubio_card_ring"
+        tools:ignore="RtlHardcoded" />
+</merge>

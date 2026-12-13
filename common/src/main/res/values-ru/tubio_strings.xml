@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Гость</string>
+    <string name="tubio_header_more">Ещё</string>
+    <string name="tubio_header_live">Прямые эфиры</string>
+    <string name="tubio_browse_search">Поиск</string>
+    <string name="tubio_browse_group_pinned">Каналы и плейлисты</string>
+    <string name="tubio_player_popover_off">Выкл.</string>
+    <string name="tubio_player_popover_audio">Аудио</string>
+    <string name="tubio_player_popover_speed">Скорость</string>
+    <string name="tubio_player_popover_subtitle_style">Стиль субтитров…</string>
+    <string name="tubio_player_popover_more_speeds">Другие скорости…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (автоматически)</string>
+    <string name="tubio_player_popover_original">%1$s (оригинал)</string>
+</resources>

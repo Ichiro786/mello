@@ -1,0 +1,8 @@
+<resources>
+    <string name="mello_profiles_title">Who’s watching?</string>
+    <string name="mello_profiles_hint">Choose a profile for this TV.</string>
+    <string name="mello_profiles_current">Current</string>
+    <string name="mello_profiles_unnamed">Profile %1$d</string>
+    <string name="mello_profiles_guest_hint">Watch without signing in</string>
+    <string name="mello_profiles_add_hint">Sign in with YouTube</string>
+</resources>

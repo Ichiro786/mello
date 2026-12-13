@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">再生</string>
+    <string name="tubio_settings_subtitles_audio">字幕と音声</string>
+    <string name="tubio_settings_appearance">外観</string>
+    <string name="tubio_settings_link_phone">スマートフォンとリモコンをリンク</string>
+    <string name="tubio_settings_advanced">詳細設定</string>
+    <string name="tubio_settings_advanced_more">詳細設定…</string>
+    <string name="tubio_settings_home_screen">ホーム画面</string>
+    <string name="tubio_settings_title_every_row">すべての列に大きなタイトル</string>
+    <string name="tubio_settings_tab_bar">上部のタブバー</string>
+    <string name="tubio_settings_card_size">カードのサイズ</string>
+    <string name="tubio_remote_vpn_title">このテレビでVPNが有効です</string>
+    <string name="tubio_remote_vpn_hint">VPNがオンの間、スマートフォンのキャストメニューにこのテレビが表示されないことがあります。VPNアプリでTubioを除外する（スプリットトンネリング）か、LAN接続を許可してください。テレビコードでのリンクはいつでも使えます。</string>
+</resources>

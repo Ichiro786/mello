@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Oxutma</string>
+    <string name="tubio_settings_subtitles_audio">Subtitrlər və audio</string>
+    <string name="tubio_settings_appearance">Görünüş</string>
+    <string name="tubio_settings_link_phone">Telefon və pultu bağla</string>
+    <string name="tubio_settings_advanced">Əlavə</string>
+    <string name="tubio_settings_advanced_more">Əlavə…</string>
+    <string name="tubio_settings_home_screen">Ana ekran</string>
+    <string name="tubio_settings_title_every_row">Hər sətirdə böyük başlıq</string>
+    <string name="tubio_settings_tab_bar">Yuxarıda tab paneli</string>
+    <string name="tubio_settings_card_size">Kart ölçüsü</string>
+    <string name="tubio_remote_vpn_title">Bu televizorda VPN aktivdir</string>
+    <string name="tubio_remote_vpn_hint">VPN açıq olanda telefonlar bu televizoru yayım menyusunda tapmaya bilər. VPN tətbiqində Tubio-nu istisna edin (split tunneling) və ya LAN bağlantılarına icazə verin. TV kodu ilə qoşulma həmişə işləyir.</string>
+</resources>

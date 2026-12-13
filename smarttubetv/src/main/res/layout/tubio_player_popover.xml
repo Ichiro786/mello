@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: popover (subtitles / audio / speed). Lives inside the playback fragment's view tree (no extra window).
+     TubioPopover positions the panel above the anchor button. Rows may overhang the panel (focused pill is slightly wider). -->
+<com.liskovsoft.smartyoutubetv2.tv.ui.playback.tubio.TubioPopover
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/tubio_popover_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:visibility="gone" >
+
+    <LinearLayout
+        android:id="@+id/tubio_popover_panel"
+        android:layout_width="@dimen/tubio_player_popover_width"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|right"
+        android:orientation="vertical"
+        android:background="@drawable/tubio_glass_panel_dense"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingTop="14dp"
+        android:paddingBottom="12dp" >
+
+        <TextView
+            android:id="@+id/tubio_popover_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="6dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textAllCaps="true"
+            android:letterSpacing="0.08"
+            android:textAppearance="@style/Tubio.Text.Footnote"
+            android:textSize="12sp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false" >
+
+            <androidx.leanback.widget.VerticalGridView
+                android:id="@+id/tubio_popover_list"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tubio_player_popover_row_height"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:focusable="true"
+                android:descendantFocusability="afterDescendants"
+                app:focusOutFront="false"
+                app:focusOutEnd="false"
+                app:focusOutSideStart="false"
+                app:focusOutSideEnd="false" />
+
+            <View
+                android:id="@+id/tubio_popover_fade"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tubio_player_popover_fade_height"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/tubio_player_popover_fade"
+                android:focusable="false"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+</com.liskovsoft.smartyoutubetv2.tv.ui.playback.tubio.TubioPopover>

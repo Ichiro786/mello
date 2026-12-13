@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Vendég</string>
+    <string name="tubio_header_more">Továbbiak</string>
+    <string name="tubio_header_live">Élő</string>
+    <string name="tubio_browse_search">Keresés</string>
+    <string name="tubio_browse_group_pinned">Csatornák és lejátszási listák</string>
+    <string name="tubio_player_popover_off">Ki</string>
+    <string name="tubio_player_popover_audio">Hang</string>
+    <string name="tubio_player_popover_speed">Sebesség</string>
+    <string name="tubio_player_popover_subtitle_style">Feliratstílus…</string>
+    <string name="tubio_player_popover_more_speeds">További sebességek…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (automatikusan létrehozott)</string>
+    <string name="tubio_player_popover_original">%1$s (eredeti)</string>
+</resources>

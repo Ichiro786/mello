@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: pill buttons (player tabs like Info / Up Next, title bar buttons). Focused: white pill. Idle: glass pill. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="160"
+    android:exitFadeDuration="160">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle"><corners android:radius="@dimen/tubio_radius_pill"/><solid android:color="@color/tubio_focus_fill"/></shape>
+    </item>
+    <item android:drawable="@drawable/tubio_glass_pill"/>
+</selector>

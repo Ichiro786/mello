@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matches MotionTokens.PageExitMillis (220ms) + MotionTokens.PushBezier. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@interpolator/convx_push"
+    android:shareInterpolator="true">
+    <alpha
+        android:duration="220"
+        android:fromAlpha="0.85"
+        android:toAlpha="1.0" />
+</set>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Host</string>
+    <string name="tubio_header_more">Více</string>
+    <string name="tubio_header_live">Živě</string>
+    <string name="tubio_browse_search">Hledat</string>
+    <string name="tubio_browse_group_pinned">Kanály a playlisty</string>
+    <string name="tubio_player_popover_off">Vypnuto</string>
+    <string name="tubio_player_popover_audio">Zvuk</string>
+    <string name="tubio_player_popover_speed">Rychlost</string>
+    <string name="tubio_player_popover_subtitle_style">Styl titulků…</string>
+    <string name="tubio_player_popover_more_speeds">Další rychlosti…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (automaticky vytvořeno)</string>
+    <string name="tubio_player_popover_original">%1$s (originál)</string>
+</resources>

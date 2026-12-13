@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_element">
+        <item quantity="one">%d prvek</item>
+        <item quantity="few">%d prvky</item>
+        <item quantity="many">%d prvků</item>
+        <item quantity="other">%d prvků</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%dkrát</item>
+        <item quantity="few">%dkrát</item>
+        <item quantity="many">%dkrát</item>
+        <item quantity="other">%dkrát</item>
+    </plurals>
+    <string name="cancel">Zrušit</string>
+    <plurals name="seconds">
+        <item quantity="one">1 sekunda</item>
+        <item quantity="few">%d sekundy</item>
+        <item quantity="many">%d sekund</item>
+        <item quantity="other">%d sekund</item>
+    </plurals>
+    <string name="check_for_updates">Automaticky kontrolovat aktualizace</string>
+    <string name="update_available_title">Je dostupná aktualizace</string>
+    <string name="update_channel_name">Aktualizace aplikací</string>
+    <string name="update_channel_desc">Oznámení o nových verzích</string>
+    Přidat/odebrat srdíčko u skladby v Last.fm, když ji přidáte/odeberete z oblíbených v Convxu
+    Convx
+    Děkujeme, že posloucháte s aplikací Convx!
+    Logo Convx
+    Zvláštní poděkování patří MO Agamy za vytvoření Convxu
+    Poslouchá Convx
+    Navštívit Convx
+    <string name="failed_to_parse_proxy">Nepodařilo se zpracovat adresu proxy.</string>
+    <plurals name="profiles_count">
+        <item quantity="one">%d profil</item>
+        <item quantity="few">%d profily</item>
+        <item quantity="many">%d profilů</item>
+        <item quantity="other">%d profilů</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d pásmo</item>
+        <item quantity="few">%d pásma</item>
+        <item quantity="many">%d pásem</item>
+        <item quantity="other">%d pásem</item>
+    </plurals>
+    Klepnutím otevřete Convx
+    <string name="listen_together">Společný poslech</string>
+    <string name="listen_together_join_request_notification">%1$s se chce připojit do místnosti</string>
+    <string name="listen_together_room_created">Místnost vytvořena: %s</string>
+    <string name="listen_together_notification_channel_name">Společný poslech</string>
+    <string name="listen_together_notification_channel_desc">Oznámení pro události funkce Společný poslech</string>
+    <string name="approve">Schválit</string>
+    <string name="reject">Zamítnout</string>
+    <string name="listen_together_suggestion_received">%1$s navrhl %2$s</string>
+    <string name="listen_together_suggestion_sent">Návrh byl odeslán hostiteli!</string>
+    Convx hlášení o chybě
+    Klepněte pro otevření Convxu
+    Přehrát v Convxu
+    <string name="enable">Povolit</string>
+    Hraje Convx
+    Sleduje Convx
+    Soupeří v Convx
+</resources>

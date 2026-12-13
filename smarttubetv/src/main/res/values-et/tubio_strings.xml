@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Logi YouTube\'i sisse</string>
+    <string name="tubio_signin_steps">1. Skanni kood telefoniga või ava %1$s mis tahes seadmes.\n2. Sisesta allpool kuvatud kood.\n3. Tule siia tagasi ja vali Valmis.</string>
+    <string name="tubio_signin_subtitle">Kasuta telefoni. See ekraan uueneb ise.</string>
+    <string name="tubio_signin_scan">Skanni telefoni kaameraga</string>
+    <string name="tubio_signin_or">või</string>
+    <string name="tubio_signin_goto">Ava mis tahes telefonis või arvutis</string>
+    <string name="tubio_signin_enter_code">ja sisesta see kood</string>
+    <string name="tubio_signin_waiting">Ootame sisselogimist…</string>
+    <string name="tubio_signin_loading">Koodi hankimine…</string>
+    <string name="tubio_signin_cancel">Tühista</string>
+    <string name="tubio_signin_tv_browser">Kasuta teleri brauserit</string>
+    <string name="tubio_profiles_title">Kes vaatab?</string>
+    <string name="tubio_profiles_guest">Külaline</string>
+    <string name="tubio_profiles_add">Lisa profiil</string>
+    <string name="tubio_adddevice_title">Seo telefon</string>
+    <string name="tubio_adddevice_subtitle">Ava telefonis YouTube\'i rakendus ja mine valikule Seaded &gt; Vaata teleris &gt; Sisesta teleri kood.</string>
+    <string name="tubio_adddevice_enter_code">Sisesta see teleri kood</string>
+    <string name="tubio_adddevice_loading">Koodi hankimine…</string>
+    <string name="tubio_adddevice_waiting">Ootame telefoni…</string>
+    <string name="tubio_player_more">Veel</string>
+    <string name="lb_search_bar_hint">Otsi YouTube\'ist</string>
+</resources>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     TUBIO: override of leanback's lb_headers_fragment.xml.
+     The sidebar is a floating grey-glass panel (inset from the screen edges):
+       [profile row: avatar + name + clock]  [Search row]  [sections list (browse_headers)]
+     The profile and search rows are plain focusable views; ExtendedHeadersSupportFragment wires them
+     (TubioSidebarHeader) and links them with the section list (DPAD up/down).
+
+     Notes:
+     - the glass lives on the inner panel, NEVER on browse_headers: BrowseSupportFragment.setBrandColor()
+       calls VerticalGridView.setBackgroundColor() which would wipe a drawable on the grid.
+     - fade_out_edge must stay: HeadersSupportFragment.updateFadingEdgeToBrandColor() dereferences it.
+     - the root has no margin of its own: BrowseSupportFragment overwrites its marginStart to hide/show it.
+     - no elevation: shadows on large translucent panels are expensive on weak TVs.
+-->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/browse_headers_root"
+    android:transitionGroup="true"
+    android:layout_width="@dimen/lb_browse_headers_width"
+    android:layout_height="match_parent">
+
+    <!-- RelativeLayout on purpose: the list is the FIRST child so requestFocus() on the headers root lands on the
+         selected section, not on the profile row (children are visually ordered with layout_below). -->
+    <RelativeLayout
+        android:id="@+id/tubio_browse_panel"
+        android:layout_width="@dimen/tubio_sidebar_width"
+        android:layout_height="match_parent"
+        android:layout_margin="@dimen/tubio_sidebar_margin"
+        android:paddingTop="@dimen/tubio_browse_panel_top_padding"
+        android:paddingBottom="@dimen/tubio_browse_sidebar_padding"
+        android:background="@drawable/tubio_browse_panel">
+
+        <androidx.leanback.widget.VerticalGridView
+            android:id="@+id/browse_headers"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@+id/tubio_browse_search_row"
+            android:layout_marginTop="@dimen/tubio_space_xs"
+            style="?attr/headersVerticalGridStyle"/>
+
+        <!-- Profile row: avatar + name, clock right aligned. Click = "Who's watching" -->
+        <LinearLayout
+            android:id="@+id/tubio_browse_profile_row"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tubio_browse_profile_height"
+            android:layout_alignParentTop="true"
+            android:layout_marginStart="@dimen/tubio_browse_sidebar_padding"
+            android:layout_marginEnd="@dimen/tubio_browse_sidebar_padding"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:focusable="true"
+            android:paddingStart="5dp"
+            android:paddingEnd="@dimen/tubio_space_m"
+            android:background="@drawable/tubio_pill_selector">
+
+            <ImageView
+                android:id="@+id/tubio_browse_profile_avatar"
+                android:layout_width="@dimen/tubio_browse_profile_avatar"
+                android:layout_height="@dimen/tubio_browse_profile_avatar"
+                android:background="@drawable/tubio_glass_circle"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/tubio_browse_ic_account_light"
+                android:contentDescription="@string/settings_accounts"/>
+
+            <TextView
+                android:id="@+id/tubio_browse_profile_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="@dimen/tubio_space_s"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:duplicateParentState="true"
+                android:textColor="@color/tubio_icon_on_pill"
+                style="@style/Tubio.Text.OnPill"/>
+
+            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+                android:id="@+id/tubio_browse_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/tubio_space_xs"
+                android:alpha="0.7"
+                android:singleLine="true"
+                android:duplicateParentState="true"
+                android:textColor="@color/tubio_text_on_pill"
+                android:textSize="@dimen/tubio_text_caption"
+                android:fontFamily="sans-serif"/>
+        </LinearLayout>
+
+        <!-- Search row -->
+        <androidx.leanback.widget.NonOverlappingLinearLayout
+            android:id="@+id/tubio_browse_search_row"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tubio_browse_header_height"
+            android:layout_below="@+id/tubio_browse_profile_row"
+            android:layout_marginTop="@dimen/tubio_space_xs"
+            android:layout_marginStart="@dimen/tubio_browse_sidebar_padding"
+            android:layout_marginEnd="@dimen/tubio_browse_sidebar_padding"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:focusable="true"
+            android:paddingStart="5dp"
+            android:paddingEnd="@dimen/tubio_space_m"
+            android:background="@drawable/tubio_pill_selector">
+
+            <FrameLayout
+                android:layout_width="@dimen/tubio_browse_header_bubble"
+                android:layout_height="@dimen/tubio_browse_header_bubble"
+                android:background="@drawable/tubio_browse_header_bubble"
+                android:duplicateParentState="true">
+
+                <ImageView
+                    android:layout_width="@dimen/tubio_browse_header_icon"
+                    android:layout_height="@dimen/tubio_browse_header_icon"
+                    android:layout_gravity="center"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/tubio_browse_ic_search_light"
+                    android:tint="@color/tubio_icon_on_pill"
+                    android:duplicateParentState="true"
+                    android:importantForAccessibility="no"/>
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="@dimen/tubio_space_s"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:text="@string/tubio_browse_search"
+                android:duplicateParentState="true"
+                android:textColor="@color/tubio_icon_on_pill"
+                style="@style/Tubio.Text.OnPill"/>
+        </androidx.leanback.widget.NonOverlappingLinearLayout>
+
+    </RelativeLayout>
+
+    <!-- Kept only because leanback looks it up by id. Hidden and without background. -->
+    <View
+        android:id="@+id/fade_out_edge"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:background="@null"
+        android:visibility="gone"/>
+</FrameLayout>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">பாடல்கள்</string>
+    <string name="artists">கலைஞர்கள்</string>
+    <string name="volume">தொகுதி</string>
+    <plurals name="n_song">
+        <item quantity="one">%d பாடல்</item>
+        <item quantity="other">%d பாடல்கள்</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d கலைஞர்</item>
+        <item quantity="other">%d கலைஞர்கள்</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d ஆல்பம்</item>
+        <item quantity="other">%d ஆல்பங்கள்</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d பிளேலிச்ட்</item>
+        <item quantity="other">%d பிளேலிச்ட்கள்</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d வாரம்</item>
+        <item quantity="other">%d வாரங்கள்</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d மாதம்</item>
+        <item quantity="other">%d மாதங்கள்</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d ஆண்டு</item>
+        <item quantity="other">%d ஆண்டுகள்</item>
+    </plurals>
+    <string name="error_timeout">நேரம் முடிந்தது</string>
+    <string name="error_unknown">தெரியாத பிழை</string>
+    <string name="action_like">போன்ற</string>
+    <string name="action_remove_like">அகற்றவும்</string>
+    <string name="action_shuffle_on">கலக்கு</string>
+    <string name="action_shuffle_off">கலக்கவும்</string>
+    <string name="proxy_type">பதிலாள் வகை</string>
+    <string name="albums">ஆல்பம்</string>
+    <string name="playlists">பிளேலிச்ட்கள்</string>
+    <string name="liked_songs">பாடல்கள் விரும்பின</string>
+    <string name="downloaded_songs">பதிவிறக்கம் செய்யப்பட்ட பாடல்கள்</string>
+    <string name="shuffle">கலக்கு</string>
+    <string name="start_radio">வானொலியைத் தொடங்கவும்</string>
+    <string name="play_next">அடுத்து விளையாடுங்கள்</string>
+    <string name="downloading">பதிவிறக்குகிறது</string>
+    <string name="remove_from_history">வரலாற்றிலிருந்து அகற்று</string>
+    <string name="create_playlist">பிளேலிச்ட்டை உருவாக்கவும்</string>
+    <plurals name="minute">
+        <item quantity="one">1 மணித்துளி</item>
+        <item quantity="other">%d நிமிடங்கள்</item>
+    </plurals>
+    <string name="error_no_internet">பிணைய இணைப்பு இல்லை</string>
+    <string name="repeat_mode_off">பயன்முறையை மீண்டும் செய்யவும்</string>
+    <string name="repeat_mode_one">தற்போதைய பாடலை மீண்டும் செய்யவும்</string>
+    <string name="repeat_mode_all">வரிசையை மீண்டும் செய்யவும்</string>
+    <string name="music_player">மியூசிக் பிளேயர்</string>
+    <string name="clear_search_history">தேடல் வரலாற்றை அழிக்கவும்</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%d தேர்ந்தெடுக்கப்பட்டன</item>
+    </plurals>
+</resources>

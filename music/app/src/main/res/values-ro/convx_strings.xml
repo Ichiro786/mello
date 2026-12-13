@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Anulează</string>
+    <plurals name="n_element">
+        <item quantity="one">%d element</item>
+        <item quantity="few">%d elemente</item>
+        <item quantity="other">%d de elemente</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d dată</item>
+        <item quantity="few">%d ori</item>
+        <item quantity="other">%d de ori</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">o secundă</item>
+        <item quantity="few">%d secunde</item>
+        <item quantity="other">%d de secunde</item>
+    </plurals>
+    <string name="check_for_updates">Verifică automat pentru actualizări</string>
+    <string name="update_available_title">Actualizare disponibilă</string>
+    <string name="update_channel_name">Actualizări ale aplicației</string>
+    <string name="update_channel_desc">Notificări despre versiuni noi</string>
+    Apreciază/dezapreciază melodiile în Last.fm atunci când sunt apreciate/dezapreciate în Convx
+    Convx
+    Mulțumim că asculți folosind Convx!
+    Logo-ul Convx
+    Mulțumire speciale lui MO Agamy pentru crearea Convx
+    Ascultă pe Convx
+    Vizitează Convx
+    <string name="failed_to_parse_proxy">Nu s-a putut analiza URL-ul proxy-ului.</string>
+    <plurals name="profiles_count">
+        <item quantity="one">Un profil</item>
+        <item quantity="few">%d profile</item>
+        <item quantity="other">%d de profile</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">O bandă</item>
+        <item quantity="few">%d benzi</item>
+        <item quantity="other">%d de benzi</item>
+    </plurals>
+    Atinge pentru a deschide Convx
+    <string name="listen_together">Ascultă împreună</string>
+    <string name="listen_together_suggestion_received">%1$s a cerut %2$s</string>
+    <string name="listen_together_suggestion_sent">Sugestie trimisă gazdei!</string>
+    <string name="listen_together_join_request_notification">%1$s vrea să se alăture camerei</string>
+    <string name="listen_together_notification_channel_name">Ascultă împreună</string>
+    <string name="listen_together_notification_channel_desc">Notificări pentru evenimentele funcției Ascultă împreună</string>
+    <string name="listen_together_room_created">Cameră creată: %s</string>
+    <string name="approve">Aprobă</string>
+    <string name="reject">Respinge</string>
+    Raport de eroare Convx
+    Atinge pentru a deschide Convx
+    Redă pe Convx
+    <string name="enable">Activează</string>
+    Se joacă Convx
+    Vizionează Convx
+    Concurează pe Convx
+</resources>

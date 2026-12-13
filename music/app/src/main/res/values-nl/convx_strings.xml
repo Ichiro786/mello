@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Annuleren</string>
+    <plurals name="n_time">
+        <item quantity="one">%d keer</item>
+        <item quantity="other">%d keren</item>
+    </plurals>
+    <plurals name="n_element">
+        <item quantity="one">%d element</item>
+        <item quantity="other">%d elementen</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">1 seconde</item>
+        <item quantity="other">%d seconden</item>
+    </plurals>
+    <string name="check_for_updates">Automatisch voor updates controleren</string>
+    <string name="update_available_title">Update beschikbaar</string>
+    Bezoek Convx
+    <string name="update_channel_desc">Meldingen over nieuwe versies</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DIALOGS: toggle rows show a small glass switch (CheckBox keeps id/checkbox so CheckBoxPreference works). -->
+<CheckBox
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/checkbox"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:button="@drawable/tubio_dialog_switch"
+    android:duplicateParentState="true"
+    android:focusable="false"
+    android:clickable="false"
+    android:background="@null"
+    android:paddingStart="0dp"
+    android:minWidth="0dp"
+    android:minHeight="0dp"/>

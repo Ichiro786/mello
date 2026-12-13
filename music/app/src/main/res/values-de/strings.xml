@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="songs">Songs</string>
+    <string name="artists">Künstler</string>
+    <string name="albums">Alben</string>
+    <string name="playlists">Playlists</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d ausgewählt</item>
+        <item quantity="other">%d ausgewählt</item>
+    </plurals>
+    <string name="liked_songs">Songs, die ich mag</string>
+    <string name="downloaded_songs">Heruntergeladene Songs</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="start_radio">Radio starten</string>
+    <string name="play_next">Als nächstes abspielen</string>
+    <string name="downloading">Wird heruntergeladen</string>
+    <string name="remove_from_history">Aus Verlauf entfernen</string>
+    <string name="volume">Lautstärke</string>
+    <string name="create_playlist">Playlist erstellen</string>
+    <plurals name="n_song">
+        <item quantity="one">%d Song</item>
+        <item quantity="other">%d Songs</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d Künstler</item>
+        <item quantity="other">%d Künstler</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d Album</item>
+        <item quantity="other">%d Alben</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d Playlist</item>
+        <item quantity="other">%d Playlists</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d Woche</item>
+        <item quantity="other">%d Wochen</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d Monat</item>
+        <item quantity="other">%d Monate</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d Jahr</item>
+        <item quantity="other">%d Jahre</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">1 Minute</item>
+        <item quantity="other">%d Minuten</item>
+    </plurals>
+    <string name="error_no_internet">Keine Netzwerkverbindung</string>
+    <string name="error_timeout">Zeitüberschreitung</string>
+    <string name="error_unknown">Unbekannter Fehler</string>
+    <string name="action_like">Mag ich</string>
+    <string name="action_remove_like">„Mag ich“ entfernen</string>
+    <string name="action_shuffle_on">Shuffle an</string>
+    <string name="action_shuffle_off">Shuffle aus</string>
+    <string name="repeat_mode_off">Wiederholungsmodus aus</string>
+    <string name="repeat_mode_one">Aktuellen Song wiederholen</string>
+    <string name="repeat_mode_all">Warteschlange wiederholen</string>
+    <string name="music_player">Musik-Player</string>
+    <string name="proxy_type">Proxy-Typ</string>
+    <string name="clear_search_history">Suchverlauf löschen</string>
+    Convx verwendet die KizzyRPC-Bibliothek, um den Status deines Discord-Kontos zu setzen. Dazu wird die Discord-Gateway-Verbindung verwendet, was als Verstoß gegen die AGB von Discord angesehen werden kann. Es sind jedoch keine Fälle bekannt, in denen Benutzerkonten aus diesem Grund gesperrt wurden. Die Verwendung erfolgt auf eigene Gefahr.\n\nConvx extrahiert nur dein Token, alles andere wird lokal gespeichert.
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Prisijunkite prie „YouTube“</string>
+    <string name="tubio_signin_steps">1. Nuskaitykite kodą telefonu arba atidarykite %1$s bet kuriame įrenginyje.\n2. Įveskite žemiau rodomą kodą.\n3. Grįžkite čia ir pasirinkite Atlikta.</string>
+    <string name="tubio_signin_subtitle">Naudokite telefoną. Šis ekranas atsinaujina pats.</string>
+    <string name="tubio_signin_scan">Nuskaitykite telefono kamera</string>
+    <string name="tubio_signin_or">arba</string>
+    <string name="tubio_signin_goto">Bet kuriame telefone ar kompiuteryje eikite į</string>
+    <string name="tubio_signin_enter_code">ir įveskite šį kodą</string>
+    <string name="tubio_signin_waiting">Laukiama, kol prisijungsite…</string>
+    <string name="tubio_signin_loading">Gaunamas kodas…</string>
+    <string name="tubio_signin_cancel">Atšaukti</string>
+    <string name="tubio_signin_tv_browser">Naudoti TV naršyklę</string>
+    <string name="tubio_profiles_title">Kas žiūri?</string>
+    <string name="tubio_profiles_guest">Svečias</string>
+    <string name="tubio_profiles_add">Pridėti profilį</string>
+    <string name="tubio_adddevice_title">Susieti telefoną</string>
+    <string name="tubio_adddevice_subtitle">Telefone atidarykite „YouTube“ programą ir eikite į Nustatymai &gt; Žiūrėti per TV &gt; Įvesti TV kodą.</string>
+    <string name="tubio_adddevice_enter_code">Įveskite šį TV kodą</string>
+    <string name="tubio_adddevice_loading">Gaunamas kodas…</string>
+    <string name="tubio_adddevice_waiting">Laukiama telefono…</string>
+    <string name="tubio_player_more">Daugiau</string>
+    <string name="lb_search_bar_hint">Ieškoti „YouTube“</string>
+</resources>

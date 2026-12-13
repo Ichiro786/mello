@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">تسجيل الدخول إلى YouTube</string>
+    <string name="tubio_signin_steps">1. امسح الرمز بهاتفك أو افتح %1$s على أي جهاز.\n2. أدخل الرمز الظاهر أدناه.\n3. عد إلى هنا واختر تم.</string>
+    <string name="tubio_signin_subtitle">استخدم هاتفك. تتحدّث هذه الشاشة تلقائيًا.</string>
+    <string name="tubio_signin_scan">امسح الرمز بكاميرا هاتفك</string>
+    <string name="tubio_signin_or">أو</string>
+    <string name="tubio_signin_goto">على أي هاتف أو كمبيوتر، انتقل إلى</string>
+    <string name="tubio_signin_enter_code">وأدخل هذا الرمز</string>
+    <string name="tubio_signin_waiting">في انتظار تسجيل دخولك…</string>
+    <string name="tubio_signin_loading">جارٍ الحصول على رمز…</string>
+    <string name="tubio_signin_cancel">إلغاء</string>
+    <string name="tubio_signin_tv_browser">استخدام متصفح التلفزيون</string>
+    <string name="tubio_profiles_title">من يشاهد؟</string>
+    <string name="tubio_profiles_guest">ضيف</string>
+    <string name="tubio_profiles_add">إضافة ملف شخصي</string>
+    <string name="tubio_adddevice_title">ربط هاتفك</string>
+    <string name="tubio_adddevice_subtitle">افتح تطبيق YouTube على هاتفك، ثم انتقل إلى الإعدادات &gt; المشاهدة على التلفزيون &gt; إدخال رمز التلفزيون.</string>
+    <string name="tubio_adddevice_enter_code">أدخل رمز التلفزيون هذا</string>
+    <string name="tubio_adddevice_loading">جارٍ الحصول على رمز…</string>
+    <string name="tubio_adddevice_waiting">في انتظار هاتفك…</string>
+    <string name="tubio_player_more">المزيد</string>
+    <string name="lb_search_bar_hint">البحث في YouTube</string>
+</resources>

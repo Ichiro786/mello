@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soft dark gradient with a warm and a cool blob. Static, no blur. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tubio_signin_bg_base"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.12" android:centerY="0.1"
+                android:gradientRadius="60%p"
+                android:startColor="@color/tubio_signin_blob_warm"
+                android:endColor="@color/tubio_signin_blob_none"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.95" android:centerY="0.9"
+                android:gradientRadius="70%p"
+                android:startColor="@color/tubio_signin_blob_cool"
+                android:endColor="@color/tubio_signin_blob_none"/>
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Bryt av</string>
+    <plurals name="n_element">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songar</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d gong</item>
+        <item quantity="other">%d gonger</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">1 sekund</item>
+        <item quantity="other">%d sekund</item>
+    </plurals>
+    <string name="check_for_updates">Sjekka etter oppdateringar sjølvverkande</string>
+    <string name="update_available_title">Oppdatering tilgjengeleg</string>
+    <string name="update_channel_name">Appoppdateringar</string>
+    <string name="update_channel_desc">Varsel om nye utgåver</string>
+    <plurals name="profiles_count">
+        <item quantity="one">%d profil</item>
+        <item quantity="other">%d profilar</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d band</item>
+        <item quantity="other">%d band</item>
+    </plurals>
+    <string name="failed_to_parse_proxy">Mislukkast i å tolka mellomtenar-URL</string>
+</resources>

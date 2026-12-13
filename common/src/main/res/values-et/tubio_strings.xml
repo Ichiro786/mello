@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Külaline</string>
+    <string name="tubio_header_more">Veel</string>
+    <string name="tubio_header_live">Otse</string>
+    <string name="tubio_browse_search">Otsing</string>
+    <string name="tubio_browse_group_pinned">Kanalid ja esitusloendid</string>
+    <string name="tubio_player_popover_off">Väljas</string>
+    <string name="tubio_player_popover_audio">Heli</string>
+    <string name="tubio_player_popover_speed">Kiirus</string>
+    <string name="tubio_player_popover_subtitle_style">Subtiitrite stiil…</string>
+    <string name="tubio_player_popover_more_speeds">Rohkem kiirusi…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (automaatselt loodud)</string>
+    <string name="tubio_player_popover_original">%1$s (originaal)</string>
+</resources>

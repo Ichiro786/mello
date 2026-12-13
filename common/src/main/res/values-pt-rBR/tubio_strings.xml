@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Convidado</string>
+    <string name="tubio_header_more">Mais</string>
+    <string name="tubio_header_live">Ao vivo</string>
+    <string name="tubio_browse_search">Pesquisar</string>
+    <string name="tubio_browse_group_pinned">Canais e playlists</string>
+    <string name="tubio_player_popover_off">Desativado</string>
+    <string name="tubio_player_popover_audio">Áudio</string>
+    <string name="tubio_player_popover_speed">Velocidade</string>
+    <string name="tubio_player_popover_subtitle_style">Estilo da legenda…</string>
+    <string name="tubio_player_popover_more_speeds">Mais velocidades…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (geradas automaticamente)</string>
+    <string name="tubio_player_popover_original">%1$s (original)</string>
+</resources>

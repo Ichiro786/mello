@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="artists">Изпълнители</string>
+    <string name="albums">Албуми</string>
+    <string name="playlists">Плейлисти</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d избран</item>
+        <item quantity="other">%d избрани</item>
+    </plurals>
+    <string name="songs">Песни</string>
+    <string name="start_radio">Стартирай радио</string>
+    <string name="downloaded_songs">Изтеглени песни</string>
+    <string name="liked_songs">Харесвани песни</string>
+    <string name="shuffle">Разбъркай</string>
+    <string name="play_next">Изпълни следващ</string>
+    <string name="remove_from_history">Премахни от историята</string>
+    <string name="volume">Увеличаване</string>
+    <string name="downloading">Изтегля се</string>
+    <plurals name="n_song">
+        <item quantity="one">%d песен</item>
+        <item quantity="other">%d песни</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d месец</item>
+        <item quantity="other">%d месеци</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d година</item>
+        <item quantity="other">%d години</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">1 минута</item>
+        <item quantity="other">%d минути</item>
+    </plurals>
+    <string name="error_timeout">Време за изчакване</string>
+    <string name="create_playlist">Създаване на плейлист</string>
+    <string name="error_no_internet">Няма мрежова връзка</string>
+    <string name="action_shuffle_on">Разбъркване включено</string>
+    <plurals name="n_artist">
+        <item quantity="one">%d изпълнител</item>
+        <item quantity="other">%d изпълнители</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d албум</item>
+        <item quantity="other">%d албуми</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d плейлист</item>
+        <item quantity="other">%d плейлисти</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d седмица</item>
+        <item quantity="other">%d седмици</item>
+    </plurals>
+    <string name="error_unknown">Неизвестна грешка</string>
+    <string name="action_remove_like">Премахни харесвания</string>
+    <string name="action_like">Харесвания</string>
+    <string name="action_shuffle_off">Разбъркване изключено</string>
+    <string name="repeat_mode_off">Режим на повторение е изключен</string>
+    <string name="repeat_mode_one">Повтори текущата песен</string>
+    <string name="repeat_mode_all">Повтори опашката</string>
+    Convx използва библиотеката KizzyRPC, за да зададе състоянието на профила ви в Discord. Това включва използването на връзката Discord Gateway, което може да се счита за нарушение на TOS на Discord. Въпреки това няма известни случаи на спиране на потребителски профили поради тази причина. Използвайте на свой собствен риск. \n \nConvx ще извлече само вашия токен, а всичко останало се съхранява локално.
+    <string name="music_player">Музикален плейър</string>
+    <string name="proxy_type">Тип прокси</string>
+    <string name="clear_search_history">Изчисти историята на търсене</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO sidebar icon bubble: glass disc when idle, soft dark disc on the white focused pill. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="160"
+    android:exitFadeDuration="160">
+    <item android:state_focused="true"><shape android:shape="oval"><solid android:color="#14000000"/></shape></item>
+    <item android:state_selected="true"><shape android:shape="oval"><solid android:color="#14000000"/></shape></item>
+    <item android:drawable="@drawable/tubio_glass_circle"/>
+</selector>

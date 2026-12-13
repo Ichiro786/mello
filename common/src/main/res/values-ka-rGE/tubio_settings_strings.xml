@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">დაკვრა</string>
+    <string name="tubio_settings_subtitles_audio">სუბტიტრები და აუდიო</string>
+    <string name="tubio_settings_appearance">გარეგნობა</string>
+    <string name="tubio_settings_link_phone">ტელეფონისა და პულტის დაკავშირება</string>
+    <string name="tubio_settings_advanced">დამატებითი</string>
+    <string name="tubio_settings_advanced_more">დამატებითი…</string>
+    <string name="tubio_settings_home_screen">მთავარი ეკრანი</string>
+    <string name="tubio_settings_title_every_row">დიდი სათაური ყველა რიგში</string>
+    <string name="tubio_settings_tab_bar">ჩანართების ზოლი ზემოთ</string>
+    <string name="tubio_settings_card_size">ბარათების ზომა</string>
+    <string name="tubio_remote_vpn_title">ამ ტელევიზორზე VPN აქტიურია</string>
+    <string name="tubio_remote_vpn_hint">სანამ VPN ჩართულია, ტელეფონებმა შეიძლება ვერ იპოვონ ეს ტელევიზორი გადაცემის მენიუში. VPN აპში გამორიცხეთ Tubio (split tunneling) ან დაუშვით LAN კავშირები. ტელევიზორის კოდით დაკავშირება ყოველთვის მუშაობს.</string>
+</resources>

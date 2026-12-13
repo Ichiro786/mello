@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO:BROWSE tokens. Floating glass sidebar (profile + search + sections), spotlight hero, logo bar. -->
+<resources>
+    <!-- Headers root = sidebar_margin (14) + sidebar_width (190) + 10dp slack.
+         MUST stay <= lb_browse_rows_margin_start (dimens.xml), otherwise a sliver of the sidebar
+         remains visible when it collapses (leanback slides it out by exactly rows_margin_start). -->
+    <dimen name="lb_browse_headers_width">214dp</dimen>
+    <!-- Sidebar rows must not "pop" out of the panel when focused: the white pill is the highlight -->
+    <item format="float" name="lb_browse_header_select_scale" type="dimen">1.0</item>
+
+    <!-- Snappy browse transitions (leanback defaults: 150 / 250 / 250 ms) -->
+    <integer name="lb_browse_headers_transition_delay">0</integer>
+    <integer name="lb_browse_headers_transition_duration">170</integer>
+    <integer name="lb_browse_rows_anim_duration">170</integer>
+
+    <!-- Sidebar panel -->
+    <dimen name="tubio_browse_panel_radius">28dp</dimen>
+    <dimen name="tubio_browse_sidebar_padding">8dp</dimen>
+    <!-- Profile / search rows live above the section list inside the panel -->
+    <dimen name="tubio_browse_panel_top_padding">8dp</dimen>
+    <dimen name="tubio_browse_profile_height">48dp</dimen>
+    <dimen name="tubio_browse_profile_avatar">32dp</dimen>
+
+    <!-- Sidebar rows -->
+    <!-- Leanback wraps each header row in a wrap_content frame, so the row's match_parent collapses.
+         Rows use this as minWidth instead: panel width (tubio_sidebar_width 190) - grid padding (2 x 8). -->
+    <dimen name="tubio_browse_header_row_width">174dp</dimen>
+    <!-- row width - bubble 32 - paddings/margins (6 + 12 + 10) -->
+    <dimen name="tubio_browse_header_label_max">114dp</dimen>
+    <dimen name="tubio_browse_header_height">44dp</dimen>
+    <dimen name="tubio_browse_header_bubble">32dp</dimen>
+    <dimen name="tubio_browse_header_icon">18dp</dimen>
+    <dimen name="tubio_browse_header_spacing">2dp</dimen>
+    <dimen name="tubio_browse_group_height">30dp</dimen>
+
+    <!-- Title bar (logo, language / PiP buttons): top right, over the hero -->
+    <dimen name="tubio_browse_title_padding_start">0dp</dimen>
+    <dimen name="tubio_browse_title_padding_top">22dp</dimen>
+    <dimen name="tubio_browse_title_padding_end">40dp</dimen>
+    <dimen name="tubio_browse_orb_size">34dp</dimen>
+    <dimen name="tubio_browse_orb_gap">6dp</dimen>
+    <dimen name="tubio_browse_badge_height">58dp</dimen>
+    <dimen name="tubio_browse_badge_max_width">240dp</dimen>
+
+    <!-- Spotlight hero -->
+    <dimen name="tubio_browse_spotlight_text_start">56dp</dimen>
+    <dimen name="tubio_browse_spotlight_text_width">520dp</dimen>
+    <dimen name="tubio_browse_spotlight_text_bottom">40dp</dimen>
+    <dimen name="tubio_browse_spotlight_title_size">38sp</dimen>
+    <dimen name="tubio_browse_spotlight_meta_size">16sp</dimen>
+    <dimen name="tubio_browse_spotlight_desc_size">15sp</dimen>
+
+    <!-- Top glass tab capsule (Home / Subscriptions / ... / search) -->
+    <dimen name="tubio_browse_capsule_radius">22dp</dimen>
+    <dimen name="tubio_browse_capsule_tab_height">36dp</dimen>
+    <dimen name="tubio_browse_capsule_tab_padding">18dp</dimen>
+    <dimen name="tubio_browse_capsule_text">15sp</dimen>
+    <dimen name="tubio_browse_capsule_icon">18dp</dimen>
+    <color name="tubio_browse_capsule_fill">#8C3A3A40</color>
+
+    <!-- Empty / sign-in state (lb_error_fragment override) -->
+    <dimen name="tubio_browse_empty_icon_disc">96dp</dimen>
+    <dimen name="tubio_browse_empty_text_width">460dp</dimen>
+    <dimen name="tubio_browse_empty_button_height">44dp</dimen>
+    <dimen name="tubio_browse_empty_button_min_width">180dp</dimen>
+
+    <!-- Panel fill: lighter grey frosted glass -->
+    <color name="tubio_browse_panel_fill">#B3585A62</color>
+    <color name="tubio_browse_group_text">#8CFFFFFF</color>
+    <color name="tubio_browse_spotlight_bg">#FF0B0B0D</color>
+    <color name="tubio_browse_spotlight_bg_clear">#000B0B0D</color>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">प्लेबैक</string>
+    <string name="tubio_settings_subtitles_audio">सबटाइटल और ऑडियो</string>
+    <string name="tubio_settings_appearance">दिखावट</string>
+    <string name="tubio_settings_link_phone">फ़ोन और रिमोट लिंक करें</string>
+    <string name="tubio_settings_advanced">उन्नत</string>
+    <string name="tubio_settings_advanced_more">उन्नत…</string>
+    <string name="tubio_settings_home_screen">होम स्क्रीन</string>
+    <string name="tubio_settings_title_every_row">हर पंक्ति में बड़ा शीर्षक</string>
+    <string name="tubio_settings_tab_bar">ऊपर टैब बार</string>
+    <string name="tubio_settings_card_size">कार्ड का आकार</string>
+    <string name="tubio_remote_vpn_title">इस टीवी पर VPN चालू है</string>
+    <string name="tubio_remote_vpn_hint">VPN चालू रहने पर फ़ोन इस टीवी को कास्ट मेन्यू में शायद न ढूंढ पाएं। VPN ऐप में Tubio को बाहर रखें (स्प्लिट टनलिंग) या LAN कनेक्शन की अनुमति दें। टीवी कोड से लिंक करना हमेशा काम करता है।</string>
+</resources>

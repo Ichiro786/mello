@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: one popover row. Negative horizontal margins make the focused pill a little wider than the panel . -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/tubio_player_popover_row_height"
+    android:layout_marginStart="-6dp"
+    android:layout_marginEnd="-6dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="22dp"
+    android:paddingEnd="20dp"
+    android:focusable="true"
+    android:clickable="true"
+    android:background="@drawable/tubio_player_popover_row" >
+
+    <TextView
+        android:id="@+id/tubio_popover_row_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:duplicateParentState="true"
+        android:textAppearance="@style/Tubio.Text.Callout"
+        android:textColor="@color/tubio_player_popover_text"
+        android:textSize="15sp" />
+
+    <ImageView
+        android:id="@+id/tubio_popover_row_check"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="8dp"
+        android:duplicateParentState="true"
+        android:src="@drawable/tubio_player_ic_check"
+        android:tint="@color/tubio_player_popover_text"
+        android:visibility="gone"
+        tools:ignore="ContentDescription"
+        xmlns:tools="http://schemas.android.com/tools" />
+</LinearLayout>

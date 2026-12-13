@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO sidebar panel: lighter grey frosted glass + top sheen + hairline rim (no blur, no shadow). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/tubio_browse_panel_radius"/>
+            <solid android:color="?attr/tubioPanelFill"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/tubio_browse_panel_radius"/>
+            <gradient android:angle="270" android:type="linear"
+                android:startColor="@color/tubio_glass_sheen_top"
+                android:centerColor="@color/tubio_glass_sheen_mid"
+                android:endColor="@color/tubio_scrim_none"
+                android:centerY="0.35"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/tubio_browse_panel_radius"/>
+            <solid android:color="@android:color/transparent"/>
+            <stroke android:width="@dimen/tubio_stroke" android:color="@color/tubio_glass_stroke"/>
+        </shape>
+    </item>
+</layer-list>

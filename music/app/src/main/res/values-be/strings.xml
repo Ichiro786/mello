@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="songs">Песні</string>
+    <string name="artists">Выканаўцы</string>
+    <string name="albums">Альбомы</string>
+    <string name="playlists">Плэй-лісты</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d абрана</item>
+        <item quantity="few">%d абраны</item>
+        <item quantity="many">%d абрана</item>
+        <item quantity="other">%d абрана</item>
+    </plurals>
+    <string name="liked_songs">Упадабаныя кампазіцыi</string>
+    <string name="downloaded_songs">Спампаваныя кампазіцыі</string>
+    <string name="shuffle">Перамяшаць</string>
+    <string name="start_radio">Уключыць радыё</string>
+    <string name="play_next">Прайграць наступным</string>
+    <string name="downloading">Спампоўка</string>
+    <string name="remove_from_history">Выдаліць з гісторыі</string>
+    <string name="volume">Узровень гучнасці</string>
+    <string name="create_playlist">Стварыць плей-ліст</string>
+    <plurals name="n_song">
+        <item quantity="one">%d песня</item>
+        <item quantity="few">%d песні</item>
+        <item quantity="many">%d песен</item>
+        <item quantity="other">%d песен</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d выканаўца</item>
+        <item quantity="few">%d выканаўцы</item>
+        <item quantity="many">%d выканаўцаў</item>
+        <item quantity="other">%d выканаўцаў</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d альбом</item>
+        <item quantity="few">%d альбомы</item>
+        <item quantity="many">%d альбомаў</item>
+        <item quantity="other">%d альбомаў</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d плей-ліст</item>
+        <item quantity="few">%d плей-ліста</item>
+        <item quantity="many">%d плей-лістоў</item>
+        <item quantity="other">%d плей-лістоў</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d тыдзень</item>
+        <item quantity="few">%d тыдні</item>
+        <item quantity="many">%d тыдняў</item>
+        <item quantity="other">%d тыдняў</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d месяц</item>
+        <item quantity="few">%d месяцы</item>
+        <item quantity="many">%d месяцаў</item>
+        <item quantity="other">%d месяцаў</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d год</item>
+        <item quantity="few">%d гады</item>
+        <item quantity="many">%d raдоў</item>
+        <item quantity="other">%d raдоў</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">%d хвіліна</item>
+        <item quantity="few">%d хвіліны</item>
+        <item quantity="many">%d хвілін</item>
+        <item quantity="other">%d хвілін</item>
+    </plurals>
+    <string name="error_no_internet">Няма падлучэння да сеткі</string>
+    <string name="error_timeout">Час чакання</string>
+    <string name="error_unknown">Невядомая памылка</string>
+    <string name="action_like">Упадабаць</string>
+    <string name="action_remove_like">Выдаліць з упадабаных</string>
+    <string name="action_shuffle_on">Уключыць перамешванне</string>
+    <string name="action_shuffle_off">Выключыць перамешванне</string>
+    <string name="repeat_mode_off">Рэжым паўтору выключаны</string>
+    <string name="repeat_mode_one">Паўтарыць бягучую песню</string>
+    <string name="repeat_mode_all">Паўтарыць чаргу</string>
+    <string name="music_player">Музычны прайгравальнік</string>
+    <string name="proxy_type">Тып проксі</string>
+    <string name="clear_search_history">Ачысціць гісторыю пошуку</string>
+</resources>

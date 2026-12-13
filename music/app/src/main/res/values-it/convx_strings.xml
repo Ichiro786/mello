@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_element">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementi</item>
+        <item quantity="other">%d elementi</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d volta</item>
+        <item quantity="many">%d volte</item>
+        <item quantity="other">%d volte</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">1 secondo</item>
+        <item quantity="many">%d secondi</item>
+        <item quantity="other">%d secondi</item>
+    </plurals>
+    <string name="cancel">Annulla</string>
+    <string name="check_for_updates">Controlla automaticamente se ci sono aggiornamenti</string>
+    <string name="update_available_title">Un aggiornamento è disponibile</string>
+    <string name="update_channel_name">Aggiornamenti dell\'app</string>
+    <string name="update_channel_desc">Notifiche sulle nuove versioni</string>
+    Ama/non amare brani su Last.fm quando (non) vengono apprezzati su Convx
+    Convx
+    Grazie per aver ascoltato con Convx!
+    Logo di Convx
+    Un ringraziamento speciale a MO Agami per aver creato Convx
+    Ascoltando Convx
+    Visita Convx
+    <string name="failed_to_parse_proxy">Impossibile eseguire il parsing dell\'URL proxy.</string>
+    <plurals name="profiles_count">
+        <item quantity="one">Interfaccia Equalizzatore</item>
+        <item quantity="many">%d profilo</item>
+        <item quantity="other">%d profili</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d banda</item>
+        <item quantity="many">%d bande</item>
+        <item quantity="other">%d bande</item>
+    </plurals>
+    Premi per aprire Convx
+    <string name="listen_together">Ascolta insieme</string>
+    <string name="listen_together_suggestion_received">%1$s ha richiesto %2$s</string>
+    <string name="listen_together_suggestion_sent">Il suggerimento è stato inviato all\'ospitante!</string>
+    <string name="listen_together_join_request_notification">%1$s vuole entrare nella stanza</string>
+    <string name="listen_together_notification_channel_name">Ascolta insieme</string>
+    <string name="listen_together_notification_channel_desc">Notifiche per Ascolta insieme</string>
+    <string name="listen_together_room_created">Stanza creata: %s</string>
+    <string name="approve">Approva</string>
+    <string name="reject">Rifiuta</string>
+    Rapporto di Errore Convx
+    Premi per aprire Convx
+    Riproduci su Convx
+    <string name="enable">Attiva</string>
+    Competendo su Convx
+    Guardando video su Convx
+    Riproducendo musica su Convx
+</resources>

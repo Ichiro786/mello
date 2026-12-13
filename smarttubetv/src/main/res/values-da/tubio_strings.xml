@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Log ind på YouTube</string>
+    <string name="tubio_signin_steps">1. Scan koden med din telefon, eller åbn %1$s på en vilken som helst enhed.\n2. Indtast koden, der vises nedenfor.\n3. Kom tilbage hertil, og vælg Udført.</string>
+    <string name="tubio_signin_subtitle">Brug din telefon. Denne skærm opdaterer sig selv.</string>
+    <string name="tubio_signin_scan">Scan med telefonens kamera</string>
+    <string name="tubio_signin_or">eller</string>
+    <string name="tubio_signin_goto">Gå til</string>
+    <string name="tubio_signin_enter_code">og indtast denne kode</string>
+    <string name="tubio_signin_waiting">Venter på, at du logger ind…</string>
+    <string name="tubio_signin_loading">Henter en kode…</string>
+    <string name="tubio_signin_cancel">Annuller</string>
+    <string name="tubio_signin_tv_browser">Brug tv-browser</string>
+    <string name="tubio_profiles_title">Hvem ser med?</string>
+    <string name="tubio_profiles_guest">Gæst</string>
+    <string name="tubio_profiles_add">Tilføj profil</string>
+    <string name="tubio_adddevice_title">Forbind din telefon</string>
+    <string name="tubio_adddevice_subtitle">Åbn YouTube-appen på din telefon, og gå til Indstillinger &gt; Se på tv &gt; Indtast tv-kode.</string>
+    <string name="tubio_adddevice_enter_code">Indtast denne tv-kode</string>
+    <string name="tubio_adddevice_loading">Henter en kode…</string>
+    <string name="tubio_adddevice_waiting">Venter på din telefon…</string>
+    <string name="tubio_player_more">Mere</string>
+    <string name="lb_search_bar_hint">Søg på YouTube</string>
+</resources>

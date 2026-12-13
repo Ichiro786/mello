@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DIALOGS: option row. Chosen option shows a checkmark at the end (the Checkable widget keeps id/button). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/container"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/tubio_dialog_row_height"
+    android:layout_marginStart="@dimen/tubio_dialog_row_margin_h"
+    android:layout_marginEnd="@dimen/tubio_dialog_row_margin_h"
+    android:layout_marginTop="1dp"
+    android:layout_marginBottom="1dp"
+    android:background="@drawable/tubio_dialog_row"
+    android:clickable="true"
+    android:focusable="true"
+    android:descendantFocusability="blocksDescendants"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/tubio_dialog_row_padding_start"
+    android:paddingEnd="@dimen/tubio_dialog_row_padding_end"
+    android:paddingTop="@dimen/tubio_dialog_row_padding_v"
+    android:paddingBottom="@dimen/tubio_dialog_row_padding_v">
+
+    <TextView
+        android:id="@android:id/title"
+        style="@style/Tubio.Dialog.RowTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1" />
+
+    <RadioButton
+        android:id="@+id/button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:button="@drawable/tubio_dialog_check"
+        android:background="@null"
+        android:duplicateParentState="true"
+        android:focusable="false"
+        android:clickable="false"
+        android:paddingStart="0dp"
+        android:minWidth="0dp"
+        android:minHeight="0dp" />
+
+</LinearLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Gost</string>
+    <string name="tubio_header_more">Več</string>
+    <string name="tubio_header_live">V živo</string>
+    <string name="tubio_browse_search">Iskanje</string>
+    <string name="tubio_browse_group_pinned">Kanali in seznami predvajanja</string>
+    <string name="tubio_player_popover_off">Izklopljeno</string>
+    <string name="tubio_player_popover_audio">Zvok</string>
+    <string name="tubio_player_popover_speed">Hitrost</string>
+    <string name="tubio_player_popover_subtitle_style">Slog podnapisov…</string>
+    <string name="tubio_player_popover_more_speeds">Več hitrosti…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (samodejno ustvarjeno)</string>
+    <string name="tubio_player_popover_original">%1$s (izvirnik)</string>
+</resources>

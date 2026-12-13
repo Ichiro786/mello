@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Upstream the reference app strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "the reference app" is replaced with "Convx" -->
+<!-- Translators: Do not modify this file for translations, use the reference app's Weblate instead. -->
+
+<resources>
+    <!-- Bottom navigation -->
+    <string name="songs">Şarkılar</string>
+    <string name="artists">Sanatçılar</string>
+    <string name="albums">Albümler</string>
+    <string name="playlists">Çalma Listeleri</string>
+
+    <!-- Top bar -->
+    <plurals name="n_selected">
+        <item quantity="one">%d seçildi</item>
+        <item quantity="other">%d seçililer</item>
+    </plurals>
+
+    <!-- Home -->
+
+    <!-- History -->
+
+    <!-- Stats -->
+
+    <!-- Search -->
+
+    <!-- Library -->
+
+    <!-- Artist screen -->
+
+    <!-- Album screen -->
+
+    <!-- Playlist -->
+    <string name="liked_songs">Beğenilen şarkılar</string>
+    <string name="downloaded_songs">İndirilen şarkılar</string>
+
+    <!-- Button -->
+    <string name="shuffle">Karıştır</string>
+
+    <!-- Menu -->
+    <string name="start_radio">Radyo başlat</string>
+    <string name="play_next">Bir sonra çal</string>
+    <string name="downloading">İndiriliyor</string>
+    <string name="remove_from_history">Geçmişten kaldır</string>
+
+    <!-- Sort menu -->
+
+    <!-- Dialog -->
+    <string name="volume">Ses yüksekliği</string>
+
+
+
+    <string name="create_playlist">Çalma listesi oluştur</string>
+
+
+
+    <!-- Noun -->
+    <plurals name="n_song">
+        <item quantity="one">%d şarkı</item>
+        <item quantity="other">%d şarkılar</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d sanatçı</item>
+        <item quantity="other">%d sanatçılar</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d albüm</item>
+        <item quantity="other">%d albümler</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d çalma listesi</item>
+        <item quantity="other">%d çalma listeleri</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d hafta</item>
+        <item quantity="other">%d haftalar</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d ay</item>
+        <item quantity="other">%d aylar</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d yıl</item>
+        <item quantity="other">%d yıllar</item>
+    </plurals>
+
+    <!-- Snackbar -->
+
+    <!-- Player -->
+    <plurals name="minute">
+        <item quantity="one">1 dakika</item>
+        <item quantity="other">%d dakika</item>
+    </plurals>
+    <string name="error_no_internet">Ağ bağlantısı yok</string>
+    <string name="error_timeout">Zaman aşımı</string>
+    <string name="error_unknown">Bilinmeyen hata</string>
+
+    <!-- Player action -->
+    <string name="action_like">Beğen</string>
+    <string name="action_remove_like">Beğeniyi kaldır</string>
+    <string name="action_shuffle_on">Karıştırma açık</string>
+    <string name="action_shuffle_off">Karıştırma kapalı</string>
+    <string name="repeat_mode_off">Tekrarlama modu kapalı</string>
+    <string name="repeat_mode_one">Şu anki şarkıyı tekrarla</string>
+    <string name="repeat_mode_all">Sırayı tekrarla</string>
+
+    <!-- Queue Title -->
+
+    <!-- Notification name -->
+    <string name="music_player">Müzik Çalar</string>
+
+    <!-- Settings -->
+
+
+    <string name="proxy_type">Proxy türü</string>
+
+
+
+    <string name="clear_search_history">Arama geçmişini temizle</string>
+
+
+    Convx, Discord hesabınızın durumunu ayarlamak için KizzyRPC kütüphanesini kullanır. Bu, Discord\'un Hizmet Şartları\'nın ihlali olarak kabul edilebilecek Discord Geçit bağlantısının kullanılmasını gerektirir. Fakat kullanıcı hesaplarının bu nedenle askıya alındığı bilinen bir örnek yoktur. Riski size ait olmak üzere kullanın. \n \nConvx yalnızca belirtecinizi çıkarır ve diğer her şey yerel olarak saklanır.
+
+
+</resources>
