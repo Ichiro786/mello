@@ -536,7 +536,7 @@ jobs:
           [[ "$QA_REVIEWED" =~ ^[0-9a-f]{40}$ && "$QA_REVIEWED" == "$GITHUB_SHA" ]]
           test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git -C harness status --porcelain --untracked-files=all --ignored)"
-          printf '%s  %s\n' 6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 harness/mello-rc-tools.tar.gz d7be8d42952e9705e049fbfed64500a0485e482d82815d3eac570582ef416f73 harness/mello-native-diagnostic.tar.gz | sha256sum -c -
+          printf '%s  %s\n' 6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 harness/mello-rc-tools.tar.gz 507f8d802bf78fb23bfef107454657097e07df4cbc29100f830396fe0de062b2 harness/mello-native-diagnostic.tar.gz | sha256sum -c -
           stage="$(mktemp -d "$RUNNER_TEMP/mello-native.XXXXXXXX")"
           for pack in mello-rc-tools mello-native-diagnostic; do
             tar -xzf "harness/$pack.tar.gz" -C "$stage" --no-same-owner --no-same-permissions
@@ -547,10 +547,10 @@ jobs:
             HOME="$stage/home" ANDROID_HOME="$ANDROID_HOME" ANDROID_SDK_ROOT="$ANDROID_HOME" \
             ANDROID_USER_HOME="$stage/android" GRADLE_USER_HOME="$stage/gradle" TMPDIR="$stage/tmp" \
             LANG=C.UTF-8 TZ=UTC CI=true RC_COMMIT="$GITHUB_SHA" RC_RUN="$GITHUB_RUN_ID" \
-            RC_BUNDLE=6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 QA_BUNDLE=d7be8d42952e9705e049fbfed64500a0485e482d82815d3eac570582ef416f73 RC_ROOT="$GITHUB_WORKSPACE" \
+            RC_BUNDLE=6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 QA_BUNDLE=507f8d802bf78fb23bfef107454657097e07df4cbc29100f830396fe0de062b2 RC_ROOT="$GITHUB_WORKSPACE" \
             bash "$stage/diagnose.sh"
           (cd "$stage" && sha256sum -c SHA256SUMS DIAGNOSTIC.sha256)
-          printf '%s  %s\n' 6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 harness/mello-rc-tools.tar.gz d7be8d42952e9705e049fbfed64500a0485e482d82815d3eac570582ef416f73 harness/mello-native-diagnostic.tar.gz | sha256sum -c -
+          printf '%s  %s\n' 6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 harness/mello-rc-tools.tar.gz 507f8d802bf78fb23bfef107454657097e07df4cbc29100f830396fe0de062b2 harness/mello-native-diagnostic.tar.gz | sha256sum -c -
           cd native-evidence
           test "$(ls -A | wc -l)" = 3
           for asset in native-review.json release.armv7.elf SHA256SUMS; do
