@@ -1,0 +1,184 @@
+diff --git a/smarttubetv/build.gradle b/smarttubetv/build.gradle
+index ef8754f..debe8f1 100644
+--- a/smarttubetv/build.gradle
++++ b/smarttubetv/build.gradle
+@@ -14,12 +14,18 @@ if (selkaPerf && (!enableExpressive.get() || !armv7Only)) {
+     throw new GradleException("selkaPerf requires expressiveTv and tubioArmv7")
+ }
+ 
+-def keystorePropertiesFile = rootProject.file("keystore.properties")
+-def keystoreProperties = new Properties()
+-if (keystorePropertiesFile.exists()) {
+-    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
++// Private Selka tree: never read Tubio credentials or generate a signed release here.
++def selkaUnsigned = providers.gradleProperty("selkaUnsignedRelease").orNull == "true"
++if (selkaUnsigned && (!enableExpressive.get() || providers.gradleProperty("tubioArmv7").orNull != "true" ||
++        selkaPerf || enableExpressiveWatch.get() ||
++        providers.gradleProperty("android.injected.signing.store.file").isPresent())) {
++    throw new GradleException("Unsigned Selka requires expressiveTv + tubioArmv7, no preview/Watch or injected signer")
++}
++androidComponents {
++    beforeVariants(selector().all()) { variant ->
++        variant.enable = variant.buildType == (selkaUnsigned ? "release" : "debug")
++    }
+ }
+-
+ 
+ android {
+     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
+@@ -40,12 +46,12 @@ android {
+         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
+         // Tubio ships as ONE build (no beta/stable/fdroid flavors). Library modules still declare
+         // SmartTube's flavors, so always consume their "stfdroid" variant (no Google services).
+-        applicationId "app.tubio"
++        applicationId(selkaUnsigned ? "io.github.ichiro786.selka" : "app.tubio")
+         minSdkVersion 26 // Android 8.0+ (required by embedded Tubio Music Compose/Media3 modules)
+         targetSdkVersion project.properties.compileSdkVersion
+         missingDimensionStrategy 'default', 'stfdroid'
+-        versionCode 2483
+-        versionName "1.0.6"
++        versionCode(selkaUnsigned ? 2484 : 2483)
++        versionName(selkaUnsigned ? "1.0.0-rc1" : "1.0.6")
+         manifestPlaceholders = [
+             tubioPhoneLauncherCategory: "android.intent.category.LAUNCHER",
+             tubioTvLauncherCategory: "android.intent.category.LEANBACK_LAUNCHER",
+@@ -82,43 +88,20 @@ android {
+         }
+     }
+ 
+-    // TUBIO signing. Official releases are signed with the private Tubio key, supplied either by
+-    // keystore.properties (local, gitignored) or by TUBIO_* environment variables (GitHub Actions secrets).
+-    // Contributors don't need it: debug builds use their own debug key and install as app.tubio.debug.
+-    def releaseKey = [
+-            storeFile    : System.getenv("TUBIO_KEYSTORE_FILE") ?: keystoreProperties['storeFile'],
+-            storePassword: System.getenv("TUBIO_KEYSTORE_PASSWORD") ?: keystoreProperties['storePassword'],
+-            keyAlias     : System.getenv("TUBIO_KEY_ALIAS") ?: keystoreProperties['keyAlias'],
+-            keyPassword  : System.getenv("TUBIO_KEY_PASSWORD") ?: keystoreProperties['keyPassword'],
+-    ]
+-    def hasReleaseKey = releaseKey.storeFile && releaseKey.storePassword && releaseKey.keyAlias && releaseKey.keyPassword
+-
+-    signingConfigs {
+-        release {
+-            if (hasReleaseKey) {
+-                storeFile = rootProject.file(releaseKey.storeFile)
+-                storePassword = releaseKey.storePassword
+-                keyAlias = releaseKey.keyAlias
+-                keyPassword = releaseKey.keyPassword
+-            }
+-        }
+-    }
+-
+     buildTypes {
+         release {
+-            // Enable minification
+-            // shrinkResources true
+-            // minifyEnabled true
+-
++            // For an isolated, trusted external signing step only. No debug-key fallback.
++            signingConfig = null
++            debuggable false
++            jniDebuggable false
++            buildConfigField "boolean", "EXPRESSIVE_TV", "true"
++            buildConfigField "boolean", "EXPRESSIVE_WATCH", "false"
++            manifestPlaceholders = [
++                tubioPhoneLauncherCategory: "io.github.ichiro786.selka.category.LEGACY_LAUNCHER",
++                tubioTvLauncherCategory: "io.github.ichiro786.selka.category.LEGACY_LEANBACK_LAUNCHER",
++                selkaLauncherEnabled: "true"
++            ]
+             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+-
+-            if (hasReleaseKey) {
+-                signingConfig signingConfigs.release
+-            } else {
+-                // No Tubio key: sign with the local debug key so the APK still installs for testing.
+-                // Such an APK can't update an official Tubio install (different signature).
+-                signingConfig signingConfigs.debug
+-            }
+         }
+         debug {
+             // Installs next to the official app instead of clashing with it
+@@ -146,7 +129,7 @@ android {
+     // https://stackoverflow.com/questions/18332474/how-to-set-versionname-in-apk-filename-using-gradle
+     applicationVariants.all { variant ->
+         variant.outputs.all { output ->
+-            def project = enableExpressive.get() && variant.buildType.name == "debug" ? "Selka" : "Tubio"
++            def project = selkaUnsigned ? "Selka-UNSIGNED" : (enableExpressive.get() ? "Selka" : "Tubio")
+             def buildType = variant.buildType.name.take(1)
+             def version = variant.versionName
+             def arch = output.getFilter(com.android.build.OutputFile.ABI)
+diff --git a/smarttubetv/src/release/AndroidManifest.xml b/smarttubetv/src/release/AndroidManifest.xml
+new file mode 100644
+index 0000000..7f1be74
+--- /dev/null
++++ b/smarttubetv/src/release/AndroidManifest.xml
+@@ -0,0 +1,9 @@
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools">
++    <application
++        android:banner="@drawable/selka_preview_banner"
++        android:logo="@drawable/ic_selka_preview"
++        android:icon="@drawable/ic_selka_preview"
++        android:label="@string/expressive_selka_name"
++        tools:replace="android:banner,android:logo,android:icon,android:label" />
++</manifest>
+diff --git a/smarttubetv/src/release/res/values/selka_identity.xml b/smarttubetv/src/release/res/values/selka_identity.xml
+new file mode 100644
+index 0000000..486c027
+--- /dev/null
++++ b/smarttubetv/src/release/res/values/selka_identity.xml
+@@ -0,0 +1,7 @@
++<resources>
++    <string name="app_name" translatable="false">Selka</string>
++    <string name="search_label" translatable="false">Selka</string>
++    <string name="settings_description" translatable="false">Selka videos</string>
++    <string name="search_authority" translatable="false">io.github.ichiro786.selka.search_provider</string>
++    <string name="tubio_music_package_id" translatable="false">io.github.ichiro786.selka</string>
++</resources>
+diff --git a/smarttubetv/src/release/res/xml/searchable.xml b/smarttubetv/src/release/res/xml/searchable.xml
+new file mode 100644
+index 0000000..5c1e4ff
+--- /dev/null
++++ b/smarttubetv/src/release/res/xml/searchable.xml
+@@ -0,0 +1,42 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  ~ Copyright (c) 2017 The Android Open Source Project
++  ~
++  ~ Licensed under the Apache License, Version 2.0 (the "License");
++  ~ you may not use this file except in compliance with the License.
++  ~ You may obtain a copy of the License at
++  ~
++  ~      http://www.apache.org/licenses/LICENSE-2.0
++  ~
++  ~ Unless required by applicable law or agreed to in writing, software
++  ~ distributed under the License is distributed on an "AS IS" BASIS,
++  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++  ~ See the License for the specific language governing permissions and
++  ~ limitations under the License.
++  -->
++
++<!-- The attributes below configure the Android search box appearance
++     and the search suggestions settings.
++     See the Developer Guide for more information
++     http://developer.android.com/guide/topics/search/
++
++     The Assistant's priority order for intent actions are as follows:
++         1) Intent specified in cursor(SUGGEST_COLUMN_INTENT_ACTION)
++         2) Intent specific in this file (searchSuggestIntentAction)
++         3) ACTION_SEARCH(default)
++
++    It is recommended to set it to ACTION_VIEW in searchable.xml and only override in code if you
++    want to handle certain pieces of content differently.
++ -->
++<searchable xmlns:android="http://schemas.android.com/apk/res/android"
++    android:hint="@string/search_hint"
++    android:includeInGlobalSearch="true"
++    android:label="@string/search_label"
++    android:icon="@drawable/lb_ic_in_app_search"
++    android:searchSettingsDescription="@string/settings_description"
++    android:searchSuggestAuthority="io.github.ichiro786.selka.search_provider"
++    android:searchSuggestIntentAction="android.intent.action.VIEW"
++    android:searchSuggestIntentData="content://io.github.ichiro786.selka.search_provider/video"
++    android:queryAfterZeroResults="true"
++    android:searchSuggestPath="search"
++    android:searchSuggestThreshold="0" />

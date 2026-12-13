@@ -1,0 +1,5 @@
+# Selka internal validation inputs
+
+These files are not included in app or preview APK workflows. The optional offline playback helper stages into a throwaway Watch-on guest instrumentation build only, must pass all normal attachment checks, and needs a supported hardware-accelerated Android TV runner. Run `python3 validation/watch-offline/stage.py tv-smoke <empty-output>`; require positive JUnit and the separate decoded/paused/sought/resumed marker. The clip is synthetic, not YouTube media. This path does not establish ARMv7 TV performance, account flows, or network playback.
+
+The separate release ID overlay is only for a clean candidate packaging workspace after applying the worktree patch. Apply it explicitly, build unsigned with `-PselkaUnsignedRelease=true -PexpressiveTv=true -PtubioArmv7=true`, and never distribute the unsigned artifact. A future signed release requires independently pinned signatory verification via `validation/release-id/verify_signed.py`, a stable signing identity, and device co-install/upgrade tests. Preview app identity and branding are unchanged.
