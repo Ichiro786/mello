@@ -620,7 +620,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C exporter rev-parse HEAD)" = "$GITHUB_SHA"
-          printf '%s  %s\n' 6b0b47ed559a2a656d1f9d4172d10117b5bda8485f96756deeef9c47166f84b1 exporter/mello-source-import-tools.tar.gz | sha256sum -c -
+          printf '%s  %s\n' bbc3dac8d1cae2c3ecc85e07dd0b659c11f14e3707f9dd0cc192c2542ffd8da8 exporter/mello-source-import-tools.tar.gz | sha256sum -c -
           stage="$(mktemp -d "$RUNNER_TEMP/mello-source.XXXXXXXX")"
           tar -xzf exporter/mello-source-import-tools.tar.gz -C "$stage" --no-same-owner --no-same-permissions
           (cd "$stage" && sha256sum -c SHA256SUMS)
@@ -694,7 +694,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C exporter rev-parse HEAD)" = "$GITHUB_SHA"
-          printf '%s  %s\n' 6b0b47ed559a2a656d1f9d4172d10117b5bda8485f96756deeef9c47166f84b1 exporter/mello-source-import-tools.tar.gz | sha256sum -c -
+          printf '%s  %s\n' bbc3dac8d1cae2c3ecc85e07dd0b659c11f14e3707f9dd0cc192c2542ffd8da8 exporter/mello-source-import-tools.tar.gz | sha256sum -c -
           stage="$(mktemp -d "$RUNNER_TEMP/mello-source.XXXXXXXX")"
           tar -xzf exporter/mello-source-import-tools.tar.gz -C "$stage" --no-same-owner --no-same-permissions
           (cd "$stage" && sha256sum -c SHA256SUMS)
