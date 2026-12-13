@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Tab-Leiste oben</string>
     <string name="tubio_settings_card_size">Kartengröße</string>
     <string name="tubio_remote_vpn_title">Auf diesem Fernseher ist ein VPN aktiv</string>
-    <string name="tubio_remote_vpn_hint">Solange ein VPN läuft, finden Handys diesen Fernseher eventuell nicht im Cast-Menü. Nimm Tubio in der VPN-App aus (Split-Tunneling) oder erlaube LAN-Verbindungen. Die Verknüpfung per TV-Code funktioniert immer.</string>
+    <string name="tubio_remote_vpn_hint">Solange ein VPN läuft, finden Handys diesen Fernseher eventuell nicht im Cast-Menü. Nimm Mello in der VPN-App aus (Split-Tunneling) oder erlaube LAN-Verbindungen. Die Verknüpfung per TV-Code funktioniert immer.</string>
 </resources>

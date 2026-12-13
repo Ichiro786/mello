@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Vrstica zavihkov zgoraj</string>
     <string name="tubio_settings_card_size">Velikost kartic</string>
     <string name="tubio_remote_vpn_title">Na tem televizorju je aktiven VPN</string>
-    <string name="tubio_remote_vpn_hint">Ko je VPN vklopljen, telefoni tega televizorja morda ne najdejo v meniju za predvajanje. V aplikaciji VPN izključite Tubio (split tunneling) ali dovolite povezave LAN. Povezovanje s kodo televizorja deluje vedno.</string>
+    <string name="tubio_remote_vpn_hint">Ko je VPN vklopljen, telefoni tega televizorja morda ne najdejo v meniju za predvajanje. V aplikaciji VPN izključite Mello (split tunneling) ali dovolite povezave LAN. Povezovanje s kodo televizorja deluje vedno.</string>
 </resources>

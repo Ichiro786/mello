@@ -104,6 +104,7 @@ import java.util.Map;
 public class PlaybackFragment extends SeekModePlaybackFragment implements PlaybackView {
     private static final String TAG = PlaybackFragment.class.getSimpleName();
     private static final int UPDATE_DELAY_MS = 100;
+    private app.tubio.expressive.MelloPerf.FrameMonitor mFrameMonitor;
     private static final int SUGGESTIONS_START_INDEX = 1;
     private VideoPlayerGlue mPlayerGlue;
     private SimpleExoPlayer mPlayer;
@@ -264,6 +265,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // NOTE: don't move this into another place! Multiple components rely on it.
         mPlaybackPresenter.onViewResumed();
 
+        if (mFrameMonitor == null && getActivity() != null) {
+            mFrameMonitor = app.tubio.expressive.MelloPerf.frameMonitor(getActivity(), "player");
+        }
+
         showHideWidgets(true); // PIP mode fix
         blockEngine(false); // reset bg mode
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, true); // Restore focus after PIP
@@ -279,6 +284,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // NOTE: don't move this into another place! Multiple components rely on it.
         mPlaybackPresenter.onViewPaused();
+
+        if (mFrameMonitor != null) {
+            mFrameMonitor.stop();
+            mFrameMonitor = null;
+        }
 
         if (Util.SDK_INT <= 23) {
             maybeReleasePlayer();
@@ -521,6 +531,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         DefaultRenderersFactory renderersFactory = new CustomOverridesRenderersFactory(getContext());
         mPlayer = mPlayerInitializer.createPlayer(getContext(), renderersFactory, trackSelector);
+        // Counters only (TTFF, rebuffers, dropped frames, seek time, decoder): adb logcat -s MelloPerf
+        mPlayer.addAnalyticsListener(app.tubio.expressive.MelloPerf.playbackListener());
 
         mExoPlayerController.setPlayer(mPlayer);
     }

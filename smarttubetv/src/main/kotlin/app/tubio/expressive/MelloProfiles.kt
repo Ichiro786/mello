@@ -204,7 +204,7 @@ private fun ProfileChoices(accounts: List<ProfileCard>, selectedIndex: Int, onCh
     val last = accounts.size + 1
     val targets = remember(last) { List(last + 1) { FocusRequester() } }
     val scroll = rememberScrollState()
-    val move = remember { ValueAnimator.areAnimatorsEnabled() }
+    val move = remember { MelloMotion.animate() }
     Column(Modifier.verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (slot in 0..last) {
             val item = accounts.getOrNull(slot - 1)

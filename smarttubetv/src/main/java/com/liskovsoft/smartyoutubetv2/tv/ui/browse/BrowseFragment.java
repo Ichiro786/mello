@@ -724,6 +724,6 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
         }
 
         // Top right corner logo. TUBIO: big wordmark on every theme (some color schemes have no logo attr)
-        setBadgeDrawable(bridgeIcon != null ? bridgeIcon : ContextCompat.getDrawable(getContext(), appLogoRes > 0 ? appLogoRes : R.mipmap.app_logo));
+        setBadgeDrawable(bridgeIcon != null ? bridgeIcon : ContextCompat.getDrawable(getContext(), appLogoRes > 0 ? appLogoRes : R.drawable.selka_mark));
     }
 }

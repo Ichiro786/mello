@@ -160,8 +160,8 @@ fun ExpressiveLibrary(state: TvUiState, dispatch: (TvAction) -> Unit) {
                                 "Settings", focus, "lib:settings", sidebar) { dispatch(TvAction.Navigate(TvPage.Settings)) }
                             tab == LIB_PLAYLISTS -> PlaylistGrid(playlists, focus, index, sidebar, dispatch) { tab = it }
                             collection?.loading == true || (selection == null && tab !in libraryTabs && index?.loading == true) ->
-                                Text("Loading…", color=TvColors.Secondary, fontSize=14.sp)
-                            collection?.failed == true -> CollectionNotice("Couldn’t load $heading.", "Retry", focus,
+                                MelloLoadingRow("Loading…")
+                            collection?.failed == true -> CollectionNotice(if (isOnline(state.activity)) "Couldn’t load $heading." else "You’re offline. Check the TV’s connection.", "Retry", focus,
                                 "lib:retry", sidebar, collection::reload)
                             collection?.canContinue == true -> CollectionNotice("No videos on this page.",
                                 "Load more", focus, "lib:more", sidebar, collection::more)
@@ -227,7 +227,7 @@ private fun PlaylistGrid(
 ) {
     if (lists.isEmpty()) {
         when {
-            source?.loading == true -> Text("Loading…", color=TvColors.Secondary, fontSize=14.sp)
+            source?.loading == true -> MelloLoadingRow("Loading…")
             source?.failed == true -> CollectionNotice("Couldn’t load playlists.", "Retry", focus,
                 "lib:playlists:retry", sidebar, source::reload)
             else -> CollectionNotice("No playlists here yet.", "Open in classic view", focus, "lib:classic", sidebar) {

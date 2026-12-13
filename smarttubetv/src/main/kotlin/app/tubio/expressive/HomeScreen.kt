@@ -138,7 +138,7 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
     }
     val requester = remember { FocusRequester() }
     var active by remember { mutableStateOf(false) }
-    val reduced = remember(state.restoreEpoch) { !ValueAnimator.areAnimatorsEnabled() }
+    val reduced = remember(state.restoreEpoch) { !MelloMotion.animate() }
     // The ARMv7 preview has a 32-bit process even on some 64-bit chipsets. Favor
     // smaller redraws there and on TVs the OS classifies as low-RAM.
     val lean = remember(state.activity) {
@@ -216,17 +216,23 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
         Column(Modifier.fillMaxSize()) {
             HomeTopics(state, chips, topic, chipIndex, active && cursor.inChips, reduced, ::selectTopic)
             if (rows.isEmpty()) {
-                val prompt = when {
-                    feed.loading -> "Loading " + (if (topic == "All") "Home" else topic) + "…"
-                    feed.locked -> "Open classic Home to continue"
-                    else -> "No videos available  ·  Retry"
-                }
+                val subject = if (topic == "All") "Home" else topic
+                // Connectivity is read once per load result or retry, never per frame.
+                val online = remember(feed.loading, retry) { isOnline(state.activity) }
+                val status = melloStatus(feed.loading, failed = !feed.loading, locked = feed.locked, online = online)
+                val (message, action) = melloStatusCopy(status, subject)
                 Box(Modifier.fillMaxSize().padding(end = 88.dp), contentAlignment = Alignment.Center) {
-                    Text(prompt, fontSize = 14.sp, color = TvColors.Text,
-                        modifier = Modifier.homeAction(prompt, onShelf, ::confirm)
-                            .homeRing(onShelf && !feed.loading, 18.dp)
-                            .background(TvColors.Surface2, CircleShape)
-                            .padding(horizontal = 18.dp, vertical = 8.dp))
+                    if (status == MelloStatus.Loading) MelloLoadingRow(message)
+                    else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(message, fontSize = 17.sp, color = TvColors.Text, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(14.dp))
+                        Text(action ?: "Retry", fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                            color = if (onShelf) TvColors.Background else TvColors.Text,
+                            modifier = Modifier.homeAction("$message ${action ?: ""}", onShelf, ::confirm)
+                                .homeRing(onShelf, 20.dp)
+                                .background(if (onShelf) TvColors.Ring else TvColors.Surface2, CircleShape)
+                                .padding(horizontal = 22.dp, vertical = 9.dp))
+                    }
                 }
             } else key(topic, state.dataEpoch) {
                 val list = rememberLazyListState()

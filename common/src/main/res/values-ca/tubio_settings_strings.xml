@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Barra de pestanyes a dalt</string>
     <string name="tubio_settings_card_size">Mida de les targetes</string>
     <string name="tubio_remote_vpn_title">Hi ha una VPN activa en aquest televisor</string>
-    <string name="tubio_remote_vpn_hint">Mentre la VPN està activa, els telèfons potser no troben aquest televisor al menú d\'emissió. A l\'app de VPN, exclou Tubio (split tunneling) o permet les connexions LAN. Enllaçar amb un codi de TV sempre funciona.</string>
+    <string name="tubio_remote_vpn_hint">Mentre la VPN està activa, els telèfons potser no troben aquest televisor al menú d\'emissió. A l\'app de VPN, exclou Mello (split tunneling) o permet les connexions LAN. Enllaçar amb un codi de TV sempre funciona.</string>
 </resources>

@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Barra de abas no topo</string>
     <string name="tubio_settings_card_size">Tamanho dos cards</string>
     <string name="tubio_remote_vpn_title">Há uma VPN ativa nesta TV</string>
-    <string name="tubio_remote_vpn_hint">Com a VPN ligada, os celulares podem não encontrar esta TV no menu de transmissão. No app de VPN, exclua o Tubio (túnel dividido) ou permita conexões LAN. Vincular com um código da TV sempre funciona.</string>
+    <string name="tubio_remote_vpn_hint">Com a VPN ligada, os celulares podem não encontrar esta TV no menu de transmissão. No app de VPN, exclua o Mello (túnel dividido) ou permita conexões LAN. Vincular com um código da TV sempre funciona.</string>
 </resources>

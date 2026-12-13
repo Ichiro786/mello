@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Cilņu josla augšā</string>
     <string name="tubio_settings_card_size">Karšu izmērs</string>
     <string name="tubio_remote_vpn_title">Šajā televizorā ir aktīvs VPN</string>
-    <string name="tubio_remote_vpn_hint">Kamēr VPN ir ieslēgts, tālruņi var neatrast šo televizoru apraides izvēlnē. VPN lietotnē izslēdziet Tubio (split tunneling) vai atļaujiet LAN savienojumus. Savienošana ar TV kodu darbojas vienmēr.</string>
+    <string name="tubio_remote_vpn_hint">Kamēr VPN ir ieslēgts, tālruņi var neatrast šo televizoru apraides izvēlnē. VPN lietotnē izslēdziet Mello (split tunneling) vai atļaujiet LAN savienojumus. Savienošana ar TV kodu darbojas vienmēr.</string>
 </resources>

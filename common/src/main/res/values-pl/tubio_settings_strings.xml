@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Pasek kart na górze</string>
     <string name="tubio_settings_card_size">Rozmiar kart</string>
     <string name="tubio_remote_vpn_title">Na tym telewizorze działa VPN</string>
-    <string name="tubio_remote_vpn_hint">Gdy VPN jest włączony, telefony mogą nie znaleźć tego telewizora w menu przesyłania. W aplikacji VPN wyklucz Tubio (split tunneling) lub zezwól na połączenia LAN. Łączenie kodem z telewizora działa zawsze.</string>
+    <string name="tubio_remote_vpn_hint">Gdy VPN jest włączony, telefony mogą nie znaleźć tego telewizora w menu przesyłania. W aplikacji VPN wyklucz Mello (split tunneling) lub zezwól na połączenia LAN. Łączenie kodem z telewizora działa zawsze.</string>
 </resources>

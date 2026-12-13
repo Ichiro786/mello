@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Tabbalk bovenaan</string>
     <string name="tubio_settings_card_size">Kaartgrootte</string>
     <string name="tubio_remote_vpn_title">Er is een VPN actief op deze tv</string>
-    <string name="tubio_remote_vpn_hint">Zolang een VPN aanstaat, vinden telefoons deze tv mogelijk niet in het cast-menu. Sluit Tubio uit in de VPN-app (split tunneling) of sta LAN-verbindingen toe. Koppelen met een tv-code werkt altijd.</string>
+    <string name="tubio_remote_vpn_hint">Zolang een VPN aanstaat, vinden telefoons deze tv mogelijk niet in het cast-menu. Sluit Mello uit in de VPN-app (split tunneling) of sta LAN-verbindingen toe. Koppelen met een tv-code werkt altijd.</string>
 </resources>

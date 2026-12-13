@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Bar tab di atas</string>
     <string name="tubio_settings_card_size">Saiz kad</string>
     <string name="tubio_remote_vpn_title">VPN aktif pada TV ini</string>
-    <string name="tubio_remote_vpn_hint">Semasa VPN aktif, telefon mungkin tidak menemui TV ini dalam menu hantar. Dalam apl VPN, kecualikan Tubio (split tunneling) atau benarkan sambungan LAN. Memaut dengan kod TV sentiasa berfungsi.</string>
+    <string name="tubio_remote_vpn_hint">Semasa VPN aktif, telefon mungkin tidak menemui TV ini dalam menu hantar. Dalam apl VPN, kecualikan Mello (split tunneling) atau benarkan sambungan LAN. Memaut dengan kod TV sentiasa berfungsi.</string>
 </resources>

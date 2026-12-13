@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Skirtukų juosta viršuje</string>
     <string name="tubio_settings_card_size">Kortelių dydis</string>
     <string name="tubio_remote_vpn_title">Šiame televizoriuje veikia VPN</string>
-    <string name="tubio_remote_vpn_hint">Kol įjungtas VPN, telefonai gali nerasti šio televizoriaus perdavimo meniu. VPN programoje išskirkite Tubio (split tunneling) arba leiskite vietinio tinklo ryšius. Susiejimas televizoriaus kodu veikia visada.</string>
+    <string name="tubio_remote_vpn_hint">Kol įjungtas VPN, telefonai gali nerasti šio televizoriaus perdavimo meniu. VPN programoje išskirkite Mello (split tunneling) arba leiskite vietinio tinklo ryšius. Susiejimas televizoriaus kodu veikia visada.</string>
 </resources>

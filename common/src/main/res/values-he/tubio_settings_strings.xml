@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">סרגל לשוניות למעלה</string>
     <string name="tubio_settings_card_size">גודל הכרטיסים</string>
     <string name="tubio_remote_vpn_title">VPN פעיל בטלוויזיה הזו</string>
-    <string name="tubio_remote_vpn_hint">כש-VPN פועל, ייתכן שטלפונים לא ימצאו את הטלוויזיה בתפריט ההעברה. באפליקציית ה-VPN החריגו את Tubio (פיצול מנהרה) או אפשרו חיבורי LAN. קישור עם קוד טלוויזיה תמיד עובד.</string>
+    <string name="tubio_remote_vpn_hint">כש-VPN פועל, ייתכן שטלפונים לא ימצאו את הטלוויזיה בתפריט ההעברה. באפליקציית ה-VPN החריגו את Mello (פיצול מנהרה) או אפשרו חיבורי LAN. קישור עם קוד טלוויזיה תמיד עובד.</string>
 </resources>

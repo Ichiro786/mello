@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Shiriti i skedave lart</string>
     <string name="tubio_settings_card_size">Madhësia e kartave</string>
     <string name="tubio_remote_vpn_title">Në këtë televizor është aktiv një VPN</string>
-    <string name="tubio_remote_vpn_hint">Sa kohë që VPN është i ndezur, telefonat mund të mos e gjejnë këtë televizor në menynë e transmetimit. Në aplikacionin VPN përjashtoni Tubio (split tunneling) ose lejoni lidhjet LAN. Lidhja me kod televizori funksionon gjithmonë.</string>
+    <string name="tubio_remote_vpn_hint">Sa kohë që VPN është i ndezur, telefonat mund të mos e gjejnë këtë televizor në menynë e transmetimit. Në aplikacionin VPN përjashtoni Mello (split tunneling) ose lejoni lidhjet LAN. Lidhja me kod televizori funksionon gjithmonë.</string>
 </resources>

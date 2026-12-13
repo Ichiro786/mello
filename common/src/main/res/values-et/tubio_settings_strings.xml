@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Vahekaartide riba üleval</string>
     <string name="tubio_settings_card_size">Kaartide suurus</string>
     <string name="tubio_remote_vpn_title">Selles teleris on VPN aktiivne</string>
-    <string name="tubio_remote_vpn_hint">Kui VPN on sees, ei pruugi telefonid seda telerit ülekandemenüüs leida. Jäta VPN-i rakenduses Tubio välja (split tunneling) või luba kohtvõrgu ühendused. Teleri koodiga sidumine töötab alati.</string>
+    <string name="tubio_remote_vpn_hint">Kui VPN on sees, ei pruugi telefonid seda telerit ülekandemenüüs leida. Jäta VPN-i rakenduses Mello välja (split tunneling) või luba kohtvõrgu ühendused. Teleri koodiga sidumine töötab alati.</string>
 </resources>

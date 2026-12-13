@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Yuxarıda tab paneli</string>
     <string name="tubio_settings_card_size">Kart ölçüsü</string>
     <string name="tubio_remote_vpn_title">Bu televizorda VPN aktivdir</string>
-    <string name="tubio_remote_vpn_hint">VPN açıq olanda telefonlar bu televizoru yayım menyusunda tapmaya bilər. VPN tətbiqində Tubio-nu istisna edin (split tunneling) və ya LAN bağlantılarına icazə verin. TV kodu ilə qoşulma həmişə işləyir.</string>
+    <string name="tubio_remote_vpn_hint">VPN açıq olanda telefonlar bu televizoru yayım menyusunda tapmaya bilər. VPN tətbiqində Mello-nu istisna edin (split tunneling) və ya LAN bağlantılarına icazə verin. TV kodu ilə qoşulma həmişə işləyir.</string>
 </resources>

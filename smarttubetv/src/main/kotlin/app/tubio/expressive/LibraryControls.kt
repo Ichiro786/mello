@@ -115,7 +115,7 @@ internal fun Modifier.browseArtworkFocus(
     ring: Color? = if (active) TvColors.Ring else null,
     avatar: Boolean = false,
 ): Modifier {
-    val motion = ValueAnimator.areAnimatorsEnabled()
+    val motion = MelloMotion.animate()
     val transition = animateFloatAsState(
         if (active) 1f else 0f,
         tween(if (motion) 150 else 0, easing = FastOutSlowInEasing),

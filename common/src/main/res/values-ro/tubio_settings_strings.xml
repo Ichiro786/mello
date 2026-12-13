@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Bară de file sus</string>
     <string name="tubio_settings_card_size">Dimensiunea cardurilor</string>
     <string name="tubio_remote_vpn_title">Un VPN este activ pe acest televizor</string>
-    <string name="tubio_remote_vpn_hint">Cât timp VPN-ul este activ, telefoanele s-ar putea să nu găsească acest televizor în meniul de proiectare. În aplicația VPN, excludeți Tubio (split tunneling) sau permiteți conexiunile LAN. Asocierea cu un cod TV funcționează întotdeauna.</string>
+    <string name="tubio_remote_vpn_hint">Cât timp VPN-ul este activ, telefoanele s-ar putea să nu găsească acest televizor în meniul de proiectare. În aplicația VPN, excludeți Mello (split tunneling) sau permiteți conexiunile LAN. Asocierea cu un cod TV funcționează întotdeauna.</string>
 </resources>

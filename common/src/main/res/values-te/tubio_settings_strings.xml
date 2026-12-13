@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">పైన ట్యాబ్ బార్</string>
     <string name="tubio_settings_card_size">కార్డ్ పరిమాణం</string>
     <string name="tubio_remote_vpn_title">ఈ టీవీలో VPN ఆన్‌లో ఉంది</string>
-    <string name="tubio_remote_vpn_hint">VPN ఆన్‌లో ఉన్నప్పుడు ఫోన్‌లు కాస్ట్ మెనూలో ఈ టీవీని కనుగొనకపోవచ్చు. VPN యాప్‌లో Tubioను మినహాయించండి (స్ప్లిట్ టన్నెలింగ్) లేదా LAN కనెక్షన్‌లను అనుమతించండి. టీవీ కోడ్‌తో లింక్ చేయడం ఎప్పుడూ పని చేస్తుంది.</string>
+    <string name="tubio_remote_vpn_hint">VPN ఆన్‌లో ఉన్నప్పుడు ఫోన్‌లు కాస్ట్ మెనూలో ఈ టీవీని కనుగొనకపోవచ్చు. VPN యాప్‌లో Melloను మినహాయించండి (స్ప్లిట్ టన్నెలింగ్) లేదా LAN కనెక్షన్‌లను అనుమతించండి. టీవీ కోడ్‌తో లింక్ చేయడం ఎప్పుడూ పని చేస్తుంది.</string>
 </resources>

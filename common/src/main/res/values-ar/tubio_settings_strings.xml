@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">شريط التبويب في الأعلى</string>
     <string name="tubio_settings_card_size">حجم البطاقات</string>
     <string name="tubio_remote_vpn_title">شبكة VPN نشطة على هذا التلفاز</string>
-    <string name="tubio_remote_vpn_hint">قد لا تجد الهواتف هذا التلفاز في قائمة البث أثناء تشغيل VPN. في تطبيق VPN، استثنِ Tubio (تقسيم النفق) أو اسمح باتصالات الشبكة المحلية. الربط برمز التلفاز يعمل دائمًا.</string>
+    <string name="tubio_remote_vpn_hint">قد لا تجد الهواتف هذا التلفاز في قائمة البث أثناء تشغيل VPN. في تطبيق VPN، استثنِ Mello (تقسيم النفق) أو اسمح باتصالات الشبكة المحلية. الربط برمز التلفاز يعمل دائمًا.</string>
 </resources>

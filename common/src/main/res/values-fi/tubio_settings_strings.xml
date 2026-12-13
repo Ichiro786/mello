@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Välilehtipalkki ylhäällä</string>
     <string name="tubio_settings_card_size">Korttien koko</string>
     <string name="tubio_remote_vpn_title">Tässä televisiossa on VPN käytössä</string>
-    <string name="tubio_remote_vpn_hint">Kun VPN on päällä, puhelimet eivät välttämättä löydä tätä televisiota suoratoistovalikosta. Sulje Tubio pois VPN-sovelluksessa (split tunneling) tai salli lähiverkkoyhteydet. Yhdistäminen TV-koodilla toimii aina.</string>
+    <string name="tubio_remote_vpn_hint">Kun VPN on päällä, puhelimet eivät välttämättä löydä tätä televisiota suoratoistovalikosta. Sulje Mello pois VPN-sovelluksessa (split tunneling) tai salli lähiverkkoyhteydet. Yhdistäminen TV-koodilla toimii aina.</string>
 </resources>

@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Traka kartica na vrhu</string>
     <string name="tubio_settings_card_size">Veličina kartica</string>
     <string name="tubio_remote_vpn_title">Na ovom televizoru aktivan je VPN</string>
-    <string name="tubio_remote_vpn_hint">Dok je VPN uključen, telefoni možda neće pronaći ovaj televizor u izborniku za emitiranje. U VPN aplikaciji izuzmite Tubio (split tunneling) ili dopustite LAN veze. Povezivanje kodom s televizora uvijek radi.</string>
+    <string name="tubio_remote_vpn_hint">Dok je VPN uključen, telefoni možda neće pronaći ovaj televizor u izborniku za emitiranje. U VPN aplikaciji izuzmite Mello (split tunneling) ili dopustite LAN veze. Povezivanje kodom s televizora uvijek radi.</string>
 </resources>

@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">頂部分頁列</string>
     <string name="tubio_settings_card_size">卡片大小</string>
     <string name="tubio_remote_vpn_title">這台電視正在使用 VPN</string>
-    <string name="tubio_remote_vpn_hint">VPN 開啟時，手機的投放選單中可能找不到這台電視。請在 VPN 應用程式中排除 Tubio（分割通道）或允許區域網路連線。使用電視代碼連結一律可用。</string>
+    <string name="tubio_remote_vpn_hint">VPN 開啟時，手機的投放選單中可能找不到這台電視。請在 VPN 應用程式中排除 Mello（分割通道）或允許區域網路連線。使用電視代碼連結一律可用。</string>
 </resources>

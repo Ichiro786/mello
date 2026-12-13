@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">ऊपर टैब बार</string>
     <string name="tubio_settings_card_size">कार्ड का आकार</string>
     <string name="tubio_remote_vpn_title">इस टीवी पर VPN चालू है</string>
-    <string name="tubio_remote_vpn_hint">VPN चालू रहने पर फ़ोन इस टीवी को कास्ट मेन्यू में शायद न ढूंढ पाएं। VPN ऐप में Tubio को बाहर रखें (स्प्लिट टनलिंग) या LAN कनेक्शन की अनुमति दें। टीवी कोड से लिंक करना हमेशा काम करता है।</string>
+    <string name="tubio_remote_vpn_hint">VPN चालू रहने पर फ़ोन इस टीवी को कास्ट मेन्यू में शायद न ढूंढ पाएं। VPN ऐप में Mello को बाहर रखें (स्प्लिट टनलिंग) या LAN कनेक्शन की अनुमति दें। टीवी कोड से लिंक करना हमेशा काम करता है।</string>
 </resources>

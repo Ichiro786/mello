@@ -217,7 +217,7 @@ private fun DetailContent(
     val anchor = remember { FocusRequester() }
     val counts = visit.rows.map { it.count }
     val cursor = visit.cursor.clamp(actions.size, counts)
-    val motion = remember(restore) { ValueAnimator.areAnimatorsEnabled() }
+    val motion = remember(restore) { MelloMotion.animate() }
     var held by remember { mutableStateOf(false) }
     LaunchedEffect(restore, covered) {
         if (!covered) {
@@ -285,7 +285,8 @@ private fun DetailContent(
                         visit.origin.query != null -> "No matches in this channel."
                         else -> "No videos are available here."
                     }
-                    Text(message, color = TvColors.Secondary, fontSize = 17.sp)
+                    if (visit.loading) MelloLoadingRow(message, fontSize = 17.sp)
+                    else Text(message, color = TvColors.Secondary, fontSize = 17.sp)
                 }
             } else {
                 LazyColumn(

@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -104,6 +105,7 @@ object ExpressiveBranding {
 
     @JvmStatic fun markPreview(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean("expressive_enabled", enabled).apply()
+        MelloMotion.load(context)
     }
 
     fun setYoutubeStyle(context: Context, enabled: Boolean): Boolean {
@@ -161,9 +163,11 @@ internal class ExpressiveBrowse(
     private var oldAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     private var presentation by mutableStateOf<BrowsePresentation?>(null)
     private var resumed = false
+    private var frames: MelloPerf.FrameMonitor? = null
 
     fun onResume() {
         resumed = true
+        if (frames == null) frames = MelloPerf.frameMonitor(activity, "browse")
         val next = session.resume(
             allowed = isBrowseAllowed(),
             selectedProfile = { AccountSelectionPresenter.instance(activity).selectedAccount },
@@ -179,6 +183,8 @@ internal class ExpressiveBrowse(
 
     fun onPause() {
         resumed = false
+        frames?.stop()
+        frames = null
         session.pause()
     }
 
@@ -371,6 +377,10 @@ private fun ExpressiveShell(
     LaunchedEffect(page, dataEpoch, externalRestore) {
         if (page == TvPage.Settings && !settingsAllowed()) legacy(TvAction.LegacySettings)
     }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        MelloPerf.firstFrame()
+    }
     MaterialTheme(
         colorScheme = darkColorScheme(
             background = TvColors.Background, surface = TvColors.Surface1,
@@ -382,6 +392,7 @@ private fun ExpressiveShell(
         )
     ) {
         BackHandler { back() }
+        TvDesignViewport {
         Box(Modifier.fillMaxSize().background(TvColors.Background)) {
             val state = TvUiState(activity, page, externalRestore + localRestore, dataEpoch, youtubeStyle,
                 ownsProfile, acceptsAction)
@@ -405,6 +416,7 @@ private fun ExpressiveShell(
             }
             // The originating page remains mounted, with the same card and scroll position.
             DetailHost(state, details, legacy) { localRestore++ }
+        }
         }
     }
 }
@@ -440,7 +452,7 @@ private fun TvRail(
             return@LaunchedEffect
         }
         current.requestFocus()
-        if (ValueAnimator.areAnimatorsEnabled()) reveal.animateTo(1f, tween(300))
+        if (MelloMotion.animate()) reveal.animateTo(1f, tween(300))
         else reveal.snapTo(1f)
     }
     if (expanded) {
@@ -460,16 +472,16 @@ private fun TvRail(
         }
         CompositionLocalProvider(LocalDensity provides railDensity) {
             val panel = if (expanded) {
-                Modifier.width(186.dp)
+                Modifier.width(200.dp)
                     // Read animation in draw, not measurement: no per-frame text reflow.
                     .drawWithContent {
-                        val edge = 72.dp.toPx()
+                        val edge = 80.dp.toPx()
                         clipRect(right = edge + (size.width - edge) * reveal.value) {
                             this@drawWithContent.drawContent()
                         }
                     }
                     .background(TvColors.Surface1, RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
-            } else Modifier.width(72.dp).background(TvColors.Background)
+            } else Modifier.width(80.dp).background(TvColors.Background)
             Column(
                 panel.fillMaxHeight().padding(top = 24.dp, bottom = 32.dp)
                     .onPreviewKeyEvent { event ->
@@ -486,13 +498,13 @@ private fun TvRail(
                     .focusGroup(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(Modifier.width(if (expanded) 138.dp else 24.dp).height(34.dp),
+                Box(Modifier.width(if (expanded) 150.dp else 28.dp).height(34.dp),
                     contentAlignment = Alignment.CenterStart) {
                     BrandMark(state.youtubeBranding, expanded)
                 }
-                Spacer(Modifier.height(30.dp))
+                Spacer(Modifier.height(26.dp))
                 mainDestinations.forEachIndexed { index, (page, icon) ->
-                    if (index > 0) Spacer(Modifier.height(10.dp))
+                    if (index > 0) Spacer(Modifier.height(8.dp))
                     RailDestination(
                         page.name, icon, expanded, railPage == page,
                         modifier = if (railPage == page) Modifier.focusRequester(current) else Modifier,
@@ -539,7 +551,7 @@ private fun RailDestination(
         else -> Color.Transparent
     }
     Row(
-        modifier.width(if (expanded) 162.dp else 32.dp).height(32.dp)
+        modifier.width(if (expanded) 176.dp else 40.dp).height(40.dp)
             .focusProperties {
                 if (first) up = FocusRequester.Cancel
                 if (isProfile) down = FocusRequester.Cancel
@@ -548,7 +560,7 @@ private fun RailDestination(
                 focused = it.isFocused
                 if (it.isFocused && !expanded) onEnter()
             }
-            .background(plate, if (focused) RoundedCornerShape(12.dp) else CircleShape)
+            .background(plate, if (focused) RoundedCornerShape(14.dp) else CircleShape)
             .semantics {
                 selected = active
                 if (!expanded) contentDescription = if (isProfile) "Switch profile: $label" else label
@@ -557,32 +569,32 @@ private fun RailDestination(
                 indication = null, onClick = click),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(if (expanded) 40.dp else 32.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.width(if (expanded) 46.dp else 40.dp), contentAlignment = Alignment.Center) {
             if (isProfile) {
-                Box(Modifier.size(24.dp).background(TvColors.Surface4, CircleShape),
+                Box(Modifier.size(30.dp).background(TvColors.Surface4, CircleShape),
                     contentAlignment = Alignment.Center) {
-                    TubioGlyph(icon, 16.dp, TvColors.Text)
+                    TubioGlyph(icon, 18.dp, TvColors.Text)
                 }
-            } else TubioGlyph(icon, 18.dp, fg)
+            } else TubioGlyph(icon, 22.dp, fg)
         }
         if (expanded) {
             Column(Modifier.weight(1f)) {
-                Text(label, color = fg, fontSize = 13.sp, lineHeight = 15.sp,
+                Text(label, color = fg, fontSize = 15.sp, lineHeight = 18.sp,
                     fontWeight = if (active || focused) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (isProfile) Text("Switch profile", color = fg, fontSize = 10.sp, lineHeight = 12.sp,
+                if (isProfile) Text("Switch profile", color = fg, fontSize = 11.5.sp, lineHeight = 14.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (active) Box(Modifier.size(4.dp).background(fg, CircleShape))
+            if (active) Box(Modifier.size(5.dp).background(fg, CircleShape))
             Spacer(Modifier.width(12.dp))
         }
     }
 }
 
 @Composable
-private fun BrandMark(youtube: Boolean, showName: Boolean, large: Boolean = false) {
+internal fun BrandMark(youtube: Boolean, showName: Boolean, large: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (large) 13.dp else 8.dp)) {
-        val side = if (large) 71.dp else 24.dp
+        val side = if (large) 71.dp else 28.dp
         if (youtube) {
             Canvas(Modifier.size(side, if (large) 49.dp else 17.dp)) {
                 drawRoundRect(Color(0xffff0033), cornerRadius = CornerRadius(size.height * .22f))

@@ -169,7 +169,6 @@ private fun RailItem(
 internal fun musicBrand(context: Context): String {
     val appearance = context.getSharedPreferences("selka_appearance", Context.MODE_PRIVATE)
     return when {
-        !appearance.getBoolean("expressive_enabled", false) -> "Tubio"
         appearance.getBoolean("youtube_style", false) -> "YouTube"
         else -> "Mello"
     }

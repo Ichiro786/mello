@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Лента с раздели отгоре</string>
     <string name="tubio_settings_card_size">Размер на картите</string>
     <string name="tubio_remote_vpn_title">На този телевизор е активен VPN</string>
-    <string name="tubio_remote_vpn_hint">Докато VPN е включен, телефоните може да не намерят този телевизор в менюто за предаване. В приложението за VPN изключете Tubio (split tunneling) или разрешете LAN връзки. Свързването с код от телевизора винаги работи.</string>
+    <string name="tubio_remote_vpn_hint">Докато VPN е включен, телефоните може да не намерят този телевизор в менюто за предаване. В приложението за VPN изключете Mello (split tunneling) или разрешете LAN връзки. Свързването с код от телевизора винаги работи.</string>
 </resources>

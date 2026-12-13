@@ -1,0 +1,74 @@
+name: Mello Lite ARMv7 (unsigned)
+on:
+  push:
+    branches: ['claude/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mello-lite-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lite:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install required SDK packages
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then
+            manager="$(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f -executable | sort -V | tail -n1)"
+          fi
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          "$manager" --sdk_root="$sdk" 'platforms;android-37.0' 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;37.0.0' 'ndk;21.0.6113669' 'ndk;27.0.12077973' 'cmake;3.22.1' </dev/null >/dev/null
+      - name: Checksum-verified Gradle 9.8.2
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/gradle.zip" https://services.gradle.org/distributions/gradle-9.8.2-bin.zip
+          echo "21bd5da2de49b642904077f38c0efdc7778e92b3ed0889392dca61b97e389607  $RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-9.8.2/bin" >> "$GITHUB_PATH"
+      - name: Restore checksum-pinned fallback artwork
+        run: bash tools/mello-assets.sh
+      - name: Unit tests and unsigned Lite release assembly
+        run: |
+          set -euo pipefail
+          gradle --console=plain --no-configuration-cache --max-workers=2 \
+            '-Dorg.gradle.jvmargs=-Xmx5g -XX:+UseParallelGC' -Pkotlin.compiler.execution.strategy=in-process \
+            -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000 \
+            -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false -PmelloUnsignedRelease=true \
+            -PexpressiveTv=true -PexpressiveWatch=true -PtubioArmv7=true \
+            :smarttubetv:testReleaseUnitTest --tests 'app.tubio.expressive.*Test' \
+            :music:testReleaseUnitTest --tests 'com.convx.music.ui.tubio.MusicHandoffTest' \
+              --tests 'com.convx.music.playback.PlaybackSnapshotOwnerTest' --tests 'com.convx.music.playback.MusicLifetimeTest' \
+              --tests 'com.convx.music.di.MusicStoreRegistryTest' --tests 'com.convx.music.OwnedTvAccountTest' \
+              --tests 'com.convx.music.OwnedCatalogTest' --tests 'com.convx.music.playback.MusicDownloadLeaseTest' \
+              --tests 'com.convx.music.eq.data.EqPresetLedgerTest' --tests 'com.convx.music.playback.smart.MusicMlPolicyTest' \
+            :smarttubetv:assembleRelease
+      - name: Test counts and APK inspection (no signing)
+        run: |
+          set -euo pipefail
+          python3 tools/count-tests.py smarttubetv/build/test-results/testReleaseUnitTest music/build/test-results/testReleaseUnitTest | tee -a "$GITHUB_STEP_SUMMARY"
+          apk="$(find smarttubetv/build/outputs/apk -name 'Mello-UNSIGNED_*_armeabi-v7a.apk' | head -n1)"
+          test -n "$apk"
+          mkdir -p out && cp "$apk" out/
+          python3 tools/verify-lite-apk.py "out/$(basename "$apk")" "$ANDROID_HOME/build-tools/36.0.0" | tee out/apk.json
+          printf '\nAPK: `%s` %s bytes (%.1f MB), unsigned\n' "$(basename "$apk")" "$(stat -c%s "$apk")" "$(echo "$(stat -c%s "$apk")/1000000" | bc -l)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mello-lite-armv7-UNSIGNED
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

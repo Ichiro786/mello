@@ -75,11 +75,9 @@ public class OAuth2Service {
         if (tokenResult != null && tokenResult.getRefreshToken() != null) {
             return tokenResult;
         } else {
-            String msg = String.format("Error. Refresh token is empty!\nDebug data: device code: %s, client id: %s, client secret: %s\nError msg: %s",
-                    deviceCode,
-                    null, // mAppService.getClientId()
-                    null, // mAppService.getClientSecret()
-                    tokenResult != null ? tokenResult.getError() : "");
+            // Never put the device code or client credentials in logs or exception text.
+            String msg = "Sign-in did not return a usable account" +
+                    (tokenResult != null && tokenResult.getError() != null ? " (" + tokenResult.getError() + ")" : "");
 
             Log.e(TAG, msg);
             throw new IllegalStateException(msg);
