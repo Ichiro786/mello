@@ -404,7 +404,7 @@ jobs:
           [[ "$RC_REVIEWED" =~ ^[0-9a-f]{40}$ && "$RC_REVIEWED" == "$GITHUB_SHA" ]]
           test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git -C harness status --porcelain --untracked-files=all --ignored)"
-          printf '%s  %s\n' d1eda6d641ebf12a149d2c56131468e05cd73bf1be42fa15827738f1d6133d67 harness/mello-rc-tools.tar.gz | sha256sum -c -
+          printf '%s  %s\n' 6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 harness/mello-rc-tools.tar.gz | sha256sum -c -
           stage="$(mktemp -d "$RUNNER_TEMP/mello-rc.XXXXXXXX")"
           tar -xzf harness/mello-rc-tools.tar.gz -C "$stage" --no-same-owner --no-same-permissions
           (cd "$stage" && sha256sum -c SHA256SUMS)
@@ -413,10 +413,10 @@ jobs:
             HOME="$stage/home" ANDROID_HOME="$ANDROID_HOME" ANDROID_SDK_ROOT="$ANDROID_HOME" \
             ANDROID_USER_HOME="$stage/android" GRADLE_USER_HOME="$stage/gradle" TMPDIR="$stage/tmp" \
             LANG=C.UTF-8 TZ=UTC CI=true RC_COMMIT="$GITHUB_SHA" RC_RUN="$GITHUB_RUN_ID" \
-            RC_BUNDLE=d1eda6d641ebf12a149d2c56131468e05cd73bf1be42fa15827738f1d6133d67 RC_ROOT="$GITHUB_WORKSPACE" \
+            RC_BUNDLE=6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 RC_ROOT="$GITHUB_WORKSPACE" \
             bash "$stage/assemble.sh"
           (cd "$stage" && sha256sum -c SHA256SUMS)
-          printf '%s  %s\n' d1eda6d641ebf12a149d2c56131468e05cd73bf1be42fa15827738f1d6133d67 harness/mello-rc-tools.tar.gz | sha256sum -c -
+          printf '%s  %s\n' 6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 harness/mello-rc-tools.tar.gz | sha256sum -c -
           (cd rc-unsigned && sha256sum -c SHA256SUMS && sha256sum -c EVIDENCE.sha256)
       - name: Save private unsigned review input only
         id: rc_zip
