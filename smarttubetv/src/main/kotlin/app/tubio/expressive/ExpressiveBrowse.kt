@@ -394,8 +394,12 @@ private fun ExpressiveShell(
         BackHandler { back() }
         TvDesignViewport {
         Box(Modifier.fillMaxSize().background(TvColors.Background)) {
-            val state = TvUiState(activity, page, externalRestore + localRestore, dataEpoch, youtubeStyle,
-                ownsProfile, acceptsAction)
+            // One instance per real input change: a fresh object every shell frame (rail,
+            // detail overlay) would make every page recompose instead of skipping.
+            val restore = externalRestore + localRestore
+            val state = remember(activity, page, restore, dataEpoch, youtubeStyle, ownsProfile, acceptsAction) {
+                TvUiState(activity, page, restore, dataEpoch, youtubeStyle, ownsProfile, acceptsAction)
+            }
             Box(Modifier.fillMaxSize().padding(start = 88.dp)) {
                 saved.SaveableStateProvider(page.name) {
                     when (page) {

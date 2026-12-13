@@ -123,6 +123,10 @@ object MelloPerf {
 
         override fun onRenderedFirstFrame(eventTime: EventTime, surface: Surface?) = session.firstFrame(eventTime.realtimeMs)
         override fun onSeekStarted(eventTime: EventTime) = session.seekStarted(eventTime.realtimeMs)
+        // A seek inside the buffer never leaves READY, so close it when the player reports it.
+        override fun onSeekProcessed(eventTime: EventTime) {
+            if (lastState == Player.STATE_READY) session.ready(eventTime.realtimeMs)
+        }
         override fun onDroppedVideoFrames(eventTime: EventTime, droppedFrames: Int, elapsedMs: Long) = session.dropped(droppedFrames)
         override fun onDecoderInitialized(eventTime: EventTime, trackType: Int, decoderName: String, initializationDurationMs: Long) {
             if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO) session.decoder(decoderName, initializationDurationMs)

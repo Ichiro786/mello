@@ -18,6 +18,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 
 enum class TvPage { Home, Search, Subscriptions, Library, Music, More, Settings, Shorts }
 
+/** Immutable per frame; the Activity is only a context handle, never mutated by pages. */
+@androidx.compose.runtime.Immutable
 data class TvUiState(
     val activity: Activity,
     val page: TvPage,
