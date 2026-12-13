@@ -620,7 +620,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C exporter rev-parse HEAD)" = "$GITHUB_SHA"
-          printf '%s  %s\n' 52e0f45e3f234f11104451f8502994f19c609b224a3c361eb9b44d0a6b721633 exporter/mello-source-import-tools.tar.gz | sha256sum -c -
+          printf '%s  %s\n' 37bd2b56800a93ee8a29b72ac37f625d3542bf22e1e0b27f1c821c9a3e27a631 exporter/mello-source-import-tools.tar.gz | sha256sum -c -
           stage="$(mktemp -d "$RUNNER_TEMP/mello-source.XXXXXXXX")"
           tar -xzf exporter/mello-source-import-tools.tar.gz -C "$stage" --no-same-owner --no-same-permissions
           (cd "$stage" && sha256sum -c SHA256SUMS)
@@ -628,7 +628,7 @@ jobs:
             bash "$stage/reconstruct.sh" "$GITHUB_WORKSPACE/upstream" "$GITHUB_WORKSPACE/product" \
               "$GITHUB_WORKSPACE/exporter" "$GITHUB_WORKSPACE/reviewed-source"
           (cd "$stage" && sha256sum -c SHA256SUMS)
-          test "$(git -C reviewed-source write-tree)" = 72c8e7e2a00acf6b8e882d2e75ed7173fc9c38eb
+          test "$(git -C reviewed-source write-tree)" = 8d76468724d30ad907a21270f6ba2a21a5a73d2e
           printf 'stage=%s\n' "$stage" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
@@ -694,7 +694,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C exporter rev-parse HEAD)" = "$GITHUB_SHA"
-          printf '%s  %s\n' 52e0f45e3f234f11104451f8502994f19c609b224a3c361eb9b44d0a6b721633 exporter/mello-source-import-tools.tar.gz | sha256sum -c -
+          printf '%s  %s\n' 37bd2b56800a93ee8a29b72ac37f625d3542bf22e1e0b27f1c821c9a3e27a631 exporter/mello-source-import-tools.tar.gz | sha256sum -c -
           stage="$(mktemp -d "$RUNNER_TEMP/mello-source.XXXXXXXX")"
           tar -xzf exporter/mello-source-import-tools.tar.gz -C "$stage" --no-same-owner --no-same-permissions
           (cd "$stage" && sha256sum -c SHA256SUMS)
@@ -702,13 +702,13 @@ jobs:
             bash "$stage/reconstruct.sh" "$GITHUB_WORKSPACE/upstream" "$GITHUB_WORKSPACE/product" \
               "$GITHUB_WORKSPACE/exporter" "$GITHUB_WORKSPACE/reviewed-source"
           (cd "$stage" && sha256sum -c SHA256SUMS)
-          test "$(git -C reviewed-source write-tree)" = 72c8e7e2a00acf6b8e882d2e75ed7173fc9c38eb
+          test "$(git -C reviewed-source write-tree)" = 8d76468724d30ad907a21270f6ba2a21a5a73d2e
           install -m 500 "$stage/publish-gate.sh" "$RUNNER_TEMP/mello-publish-gate.sh"
           printf '%s  %s\n' d21ac58213ed182e1a4b563871fd9aa6910e896249bdbb011c745227736d8bdf "$RUNNER_TEMP/mello-publish-gate.sh" | sha256sum -c -
       - name: Create the new private source branch
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          REVIEWED_TREE: 72c8e7e2a00acf6b8e882d2e75ed7173fc9c38eb
+          REVIEWED_TREE: 8d76468724d30ad907a21270f6ba2a21a5a73d2e
           MELLO_INDEX: ${{ github.workspace }}/reviewed-source
         run: |
           set -euo pipefail
