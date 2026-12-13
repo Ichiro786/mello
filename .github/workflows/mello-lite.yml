@@ -75,7 +75,7 @@ jobs:
           set -euo pipefail
           mkdir -p out
           echo "### ${{ matrix.build }}" >> "$GITHUB_STEP_SUMMARY"
-          python3 ../ci/tools/count-tests.py smarttubetv/build/test-results/testReleaseUnitTest music/build/test-results/testReleaseUnitTest | tee out/tests.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 ../ci/tools/count-tests.py smarttubetv/build/test-results/testReleaseUnitTest music/app/build/test-results/testReleaseUnitTest | tee out/tests.txt | tee -a "$GITHUB_STEP_SUMMARY"
           apk="$(find smarttubetv/build/outputs/apk -name 'Mello-UNSIGNED_*_armeabi-v7a.apk' | head -n1)"
           test -n "$apk"
           cp "$apk" out/

@@ -5,6 +5,8 @@ from pathlib import Path
 
 total = failed = 0
 for root in map(Path, sys.argv[1:]):
+    if not any(root.glob('*.xml')):
+        print(f'No results in {root}'); sys.exit(1)
     for f in sorted(root.glob('*.xml')):
         s = ET.parse(f).getroot()
         n, bad = int(s.get('tests')), int(s.get('failures')) + int(s.get('errors'))
