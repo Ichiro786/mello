@@ -12,11 +12,20 @@ on:
           - tv-watch
           - music-read-test
           - music-linked-likes-test
+          - mello-rc-unsigned
         default: armv7
       covered:
         description: 'TV smoke only: included allowance and no Actions overages verified'
         type: boolean
         default: false
+      rc_included:
+        description: 'RC only: private, included compute/storage and zero paid usage independently confirmed'
+        type: boolean
+        default: false
+      rc_reviewed_commit:
+        description: 'RC only: full independently reviewed workflow commit, not the product revision'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -329,3 +338,119 @@ jobs:
           (cd "$stage/linked" && sha256sum -c SHA256SUMS)
           export GRADLE_USER_HOME="$(mktemp -d "$RUNNER_TEMP/linked-likes-gradle.XXXXXXXX")"
           python3 -B "$stage/linked/run_linked.py" --r1 "$stage/r1" --preview "$GITHUB_WORKSPACE/preview" --tubio "$GITHUB_WORKSPACE/tubio" --prime
+  mello_rc_unsigned:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'Ichiro786/selka-tv' &&
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/kotlin-cutover' &&
+      github.event.repository.default_branch != '' &&
+      github.ref_name != github.event.repository.default_branch &&
+      github.run_attempt == '1' &&
+      inputs.verification == 'mello-rc-unsigned' &&
+      inputs.rc_included == true &&
+      inputs.rc_reviewed_commit == github.sha
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: harness
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: product
+          ref: 23a529ec96a582ac5b0d4f4eb06af85dab3acb19
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: abdoatsss/tubio
+          ref: 9d45601c912789c869003fd33ae770594657e635
+          submodules: recursive
+          path: tubio
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install required SDK packages
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then
+            manager="$(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f -executable | sort -V | tail -n1)"
+          fi
+          test -x "$manager"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          "$manager" --sdk_root="$sdk" --version
+          "$manager" --sdk_root="$sdk" 'platforms;android-37.0' 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;37.0.0' 'ndk;21.0.6113669' 'ndk;27.0.12077973' 'cmake;3.22.1' </dev/null
+          test -r "$sdk/platforms/android-37.0/android.jar"
+          test -x "$sdk/build-tools/36.0.0/apksigner"
+          test -d "$sdk/ndk/21.0.6113669"
+          test -d "$sdk/ndk/27.0.12077973"
+          test -d "$sdk/cmake/3.22.1"
+      - name: Isolated Mello release unit tests, assembly and inspection (unsigned only)
+        shell: bash
+        env:
+          RC_REVIEWED: ${{ inputs.rc_reviewed_commit }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$RC_REVIEWED" =~ ^[0-9a-f]{40}$ && "$RC_REVIEWED" == "$GITHUB_SHA" ]]
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git -C harness status --porcelain --untracked-files=all --ignored)"
+          printf '%s  %s\n' 4a7a775d75c38501668278ace2d81efd86c8db3c7d7b9268c6eddaad881bdbf8 harness/mello-rc-tools.tar.gz | sha256sum -c -
+          stage="$(mktemp -d "$RUNNER_TEMP/mello-rc.XXXXXXXX")"
+          tar -xzf harness/mello-rc-tools.tar.gz -C "$stage" --no-same-owner --no-same-permissions
+          (cd "$stage" && sha256sum -c SHA256SUMS)
+          mkdir "$stage"/{home,android,gradle,tmp} "$GITHUB_WORKSPACE/rc-unsigned"
+          env -i PATH="$JAVA_HOME/bin:/usr/bin:/bin" JAVA_HOME="$JAVA_HOME" \
+            HOME="$stage/home" ANDROID_HOME="$ANDROID_HOME" ANDROID_SDK_ROOT="$ANDROID_HOME" \
+            ANDROID_USER_HOME="$stage/android" GRADLE_USER_HOME="$stage/gradle" TMPDIR="$stage/tmp" \
+            LANG=C.UTF-8 TZ=UTC CI=true RC_COMMIT="$GITHUB_SHA" RC_RUN="$GITHUB_RUN_ID" \
+            RC_BUNDLE=4a7a775d75c38501668278ace2d81efd86c8db3c7d7b9268c6eddaad881bdbf8 RC_ROOT="$GITHUB_WORKSPACE" \
+            bash "$stage/assemble.sh"
+          (cd "$stage" && sha256sum -c SHA256SUMS)
+          printf '%s  %s\n' 4a7a775d75c38501668278ace2d81efd86c8db3c7d7b9268c6eddaad881bdbf8 harness/mello-rc-tools.tar.gz | sha256sum -c -
+          (cd rc-unsigned && sha256sum -c SHA256SUMS && sha256sum -c EVIDENCE.sha256)
+      - name: Save private unsigned review input only
+        id: rc_zip
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mello-rc1-armv7-UNSIGNED-do-not-install
+          path: |
+            rc-unsigned/APK-SIZE
+            rc-unsigned/BuildConfig.java
+            rc-unsigned/EVIDENCE.sha256
+            rc-unsigned/SHA256SUMS
+            rc-unsigned/dependencies.json
+            rc-unsigned/source.json
+            rc-unsigned/tests.json
+            rc-unsigned/tools.json
+            rc-unsigned/unsigned-manifest.txt
+            rc-unsigned/unsigned-routes.json
+            rc-unsigned/unsigned.apk
+            rc-unsigned/unsigned.json
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Bind run, workflow, artifact ID, ZIP and APK digests
+        shell: bash
+        env:
+          RC_ARTIFACT: ${{ steps.rc_zip.outputs.artifact-id }}
+          RC_DIGEST: ${{ steps.rc_zip.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$RC_ARTIFACT" =~ ^[1-9][0-9]*$ && "$RC_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          {
+            printf 'Private UNSIGNED input only. Not installable. No TV or live Music test.\n\n'
+            printf 'run=%s  workflow=%s  artifact=%s\n\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "$RC_ARTIFACT"
+            printf 'ZIP SHA-256: %s\n\n' "$RC_DIGEST"
+            printf 'Unsigned APK SHA-256: %s\n\n' "$(sha256sum rc-unsigned/unsigned.apk | cut -d' ' -f1)"
+            printf 'Evidence manifest SHA-256: %s\n' "$(sha256sum rc-unsigned/EVIDENCE.sha256 | cut -d' ' -f1)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
