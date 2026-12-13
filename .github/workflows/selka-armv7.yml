@@ -13,6 +13,7 @@ on:
           - music-read-test
           - music-linked-likes-test
           - mello-rc-unsigned
+          - mello-native-qa
         default: armv7
       covered:
         description: 'TV smoke only: included allowance and no Actions overages verified'
@@ -24,6 +25,14 @@ on:
         default: false
       rc_reviewed_commit:
         description: 'RC only: full independently reviewed workflow commit, not the product revision'
+        type: string
+        required: false
+      qa_included:
+        description: 'Native diagnostic only: private and included runner/storage independently verified, no paid usage'
+        type: boolean
+        default: false
+      qa_reviewed_commit:
+        description: 'Native diagnostic only: full independently reviewed workflow commit'
         type: string
         required: false
 
@@ -453,4 +462,125 @@ jobs:
             printf 'ZIP SHA-256: %s\n\n' "$RC_DIGEST"
             printf 'Unsigned APK SHA-256: %s\n\n' "$(sha256sum rc-unsigned/unsigned.apk | cut -d' ' -f1)"
             printf 'Evidence manifest SHA-256: %s\n' "$(sha256sum rc-unsigned/EVIDENCE.sha256 | cut -d' ' -f1)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+  mello_native_qa:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'Ichiro786/selka-tv' &&
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/kotlin-cutover' &&
+      github.event.repository.default_branch != '' &&
+      github.ref_name != github.event.repository.default_branch &&
+      github.run_attempt == '1' &&
+      inputs.verification == 'mello-native-qa' &&
+      inputs.covered == false &&
+      inputs.rc_included == false &&
+      inputs.qa_included == true &&
+      inputs.qa_reviewed_commit == github.sha
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: harness
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: product
+          ref: 23a529ec96a582ac5b0d4f4eb06af85dab3acb19
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: abdoatsss/tubio
+          ref: 9d45601c912789c869003fd33ae770594657e635
+          submodules: recursive
+          path: tubio
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: preview
+          ref: 6a42651b737a26ef543073a260d0fb2c32ee8ce6
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install required SDK packages
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then
+            manager="$(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f -executable | sort -V | tail -n1)"
+          fi
+          test -x "$manager"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          "$manager" --sdk_root="$sdk" --version
+          "$manager" --sdk_root="$sdk" 'platforms;android-37.0' 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;37.0.0' 'ndk;21.0.6113669' 'ndk;27.0.12077973' 'cmake;3.22.1' </dev/null
+          test -r "$sdk/platforms/android-37.0/android.jar"
+          test -x "$sdk/build-tools/36.0.0/apksigner"
+          test -d "$sdk/ndk/21.0.6113669"
+          test -d "$sdk/ndk/27.0.12077973"
+          test -d "$sdk/cmake/3.22.1"
+      - name: Compare historical and three fresh ARMv7 native samples only
+        shell: bash
+        env:
+          QA_REVIEWED: ${{ inputs.qa_reviewed_commit }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$QA_REVIEWED" =~ ^[0-9a-f]{40}$ && "$QA_REVIEWED" == "$GITHUB_SHA" ]]
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git -C harness status --porcelain --untracked-files=all --ignored)"
+          printf '%s  %s\n' 6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 harness/mello-rc-tools.tar.gz d7be8d42952e9705e049fbfed64500a0485e482d82815d3eac570582ef416f73 harness/mello-native-diagnostic.tar.gz | sha256sum -c -
+          stage="$(mktemp -d "$RUNNER_TEMP/mello-native.XXXXXXXX")"
+          for pack in mello-rc-tools mello-native-diagnostic; do
+            tar -xzf "harness/$pack.tar.gz" -C "$stage" --no-same-owner --no-same-permissions
+          done
+          (cd "$stage" && sha256sum -c SHA256SUMS DIAGNOSTIC.sha256)
+          mkdir "$stage"/{home,android,gradle,tmp,prep-empty} "$GITHUB_WORKSPACE/native-evidence"
+          env -i PATH="$JAVA_HOME/bin:/usr/bin:/bin" JAVA_HOME="$JAVA_HOME" \
+            HOME="$stage/home" ANDROID_HOME="$ANDROID_HOME" ANDROID_SDK_ROOT="$ANDROID_HOME" \
+            ANDROID_USER_HOME="$stage/android" GRADLE_USER_HOME="$stage/gradle" TMPDIR="$stage/tmp" \
+            LANG=C.UTF-8 TZ=UTC CI=true RC_COMMIT="$GITHUB_SHA" RC_RUN="$GITHUB_RUN_ID" \
+            RC_BUNDLE=6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 QA_BUNDLE=d7be8d42952e9705e049fbfed64500a0485e482d82815d3eac570582ef416f73 RC_ROOT="$GITHUB_WORKSPACE" \
+            bash "$stage/diagnose.sh"
+          (cd "$stage" && sha256sum -c SHA256SUMS DIAGNOSTIC.sha256)
+          printf '%s  %s\n' 6c77ebf1fdaa9e5f69b0141df7123822d447a5a9f4115f52460e7542a2330bb5 harness/mello-rc-tools.tar.gz d7be8d42952e9705e049fbfed64500a0485e482d82815d3eac570582ef416f73 harness/mello-native-diagnostic.tar.gz | sha256sum -c -
+          cd native-evidence
+          test "$(ls -A | wc -l)" = 3
+          for asset in native-review.json release.armv7.elf SHA256SUMS; do
+            [[ -f "$asset" && ! -L "$asset" ]]
+          done
+          sha256sum -c SHA256SUMS
+          printf '%s  %s\n' 70d6a93d7c3a793e7b053a89761f8114581dac276598e60d9267be9c9cccd70e release.armv7.elf | sha256sum -c -
+      - name: Save private native diagnostic only
+        id: native_zip
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mello-ARMv7-native-review-only
+          path: |
+            native-evidence/native-review.json
+            native-evidence/release.armv7.elf
+            native-evidence/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Bind the independent review inputs
+        shell: bash
+        env:
+          QA_ID: ${{ steps.native_zip.outputs.artifact-id }}
+          QA_SHA: ${{ steps.native_zip.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$QA_ID" =~ ^[1-9][0-9]*$ && "$QA_SHA" =~ ^[a-f0-9]{64}$ ]]
+          {
+            printf 'Native diagnostic only. No app, approval or pin change.\n\n'
+            printf 'Run %s  Workflow %s  Artifact %s\n\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "$QA_ID"
+            printf 'ZIP SHA-256 %s\n\n' "$QA_SHA"
+            sha256sum native-evidence/native-review.json native-evidence/release.armv7.elf
           } | tee -a "$GITHUB_STEP_SUMMARY"
