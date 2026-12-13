@@ -1,0 +1,33 @@
+Tubio
+Copyright (C) 2026 Tubio contributors
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See the LICENSE file.
+
+-------------------------------------------------------------------------------------------------
+This product includes software from SmartTube
+  https://github.com/yuliskov/SmartTube
+  Copyright (c) 2020-present yuliskov
+  Licensed under the MIT License. The full notice is in LICENSE-SMARTTUBE.
+
+The git submodules MediaServiceCore and SharedModules are SmartTube projects by yuliskov,
+licensed under the MIT License (see the LICENSE file inside each submodule).
+
+-------------------------------------------------------------------------------------------------
+Tubio Music (music/) is based on Convx, licensed under the GNU GPL v3.0; see music/LICENSE and
+music/NOTICE. Its icons are from Lucide (ISC License, Copyright (c) Lucide Icons and Contributors).
+
+-------------------------------------------------------------------------------------------------
+Bundled third-party components (each keeps its own license, found in its directory):
+  exoplayer-amzn-2.10.6/   ExoPlayer (Amazon port)        Apache License 2.0
+  leanback-1.0.0/          AndroidX Leanback               Apache License 2.0
+  fragment-1.1.0/          AndroidX Fragment               Apache License 2.0
+  chatkit/                 ChatKit                         Apache License 2.0
+  doubletapplayerview/     DoubleTapPlayerView             see doubletapplayerview/LICENSE
+  filepicker-lib/          FilePicker                      see filepicker-lib/LICENSE
+  slidableactivity/        SlidableActivity                see slidableactivity/LICENSE.md
+
+-------------------------------------------------------------------------------------------------
+Trademarks: YouTube and Android TV are trademarks of Google LLC. Tubio is not affiliated with or
+endorsed by Google LLC or YouTube. The Tubio name and logo are not covered by the software licenses.

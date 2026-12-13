@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_element">
+        <item quantity="one">%d στοιχείο</item>
+        <item quantity="other">%d στοιχεία</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d φορά</item>
+        <item quantity="other">%d φορές</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">1 δευτερόλεπτο</item>
+        <item quantity="other">%d δευτερόλεπτα</item>
+    </plurals>
+    <string name="cancel">Ακύρωση</string>
+    <string name="check_for_updates">Αυτόματος έλεγχος για ενημερώσεις</string>
+    <string name="update_available_title">Διαθέσιμη ενημέρωση</string>
+    <string name="update_channel_name">Ενημερώσεις εφαρμογής</string>
+    <string name="update_channel_desc">Ειδοποιήσεις για νέες εκδόσεις</string>
+    Convx
+    Ευχαριστούμε που ακούτε με το Convx!
+    Λογότυπο Convx
+    Ιδιαίτερες ευχαριστίες στον MO Agamy για τη δημιουργία του Convx
+    <plurals name="profiles_count">
+        <item quantity="one">%d Προφίλ</item>
+        <item quantity="other">%d Προφίλ</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d συγκρότημα</item>
+        <item quantity="other">%d συγκροτήματα</item>
+    </plurals>
+    Πατήστε για να ανοίξετε το Convx
+    Να γίνονται τα τραγούδια Love/Unlove όταν γίνεται Like/Unlike στο Convx
+    Ακούτε το Convx
+    Eπισκεφτείτε το Convx
+    <string name="failed_to_parse_proxy">Αποτυχία ανάλυσης του url του proxy.</string>
+</resources>

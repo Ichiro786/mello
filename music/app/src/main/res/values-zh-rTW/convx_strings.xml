@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_element">
+        <item quantity="other">%d 個項目</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="other">%d 次</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="other">%d 秒</item>
+    </plurals>
+    <string name="cancel">取消</string>
+    <string name="update_available_title">可用更新</string>
+    <string name="check_for_updates">自動檢查更新</string>
+    <string name="update_channel_name">應用程式更新</string>
+    <string name="update_channel_desc">新版本更新通知</string>
+    同步 Convx 喜歡/不喜歡歌曲到 Last.fm
+    <string name="failed_to_parse_proxy">無法解析 proxy</string>
+    <plurals name="profiles_count">
+        <item quantity="other">%d 設定檔</item>
+    </plurals>
+    訪問 Convx
+    點擊開啟 Convx
+</resources>

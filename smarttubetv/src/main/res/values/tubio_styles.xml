@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DESIGN SYSTEM: text appearances. Always use these instead of ad-hoc sizes/fonts.
+     Fonts: sans-serif (regular), sans-serif-medium. Never sans-serif-condensed. -->
+<resources>
+    <style name="Tubio.Text" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/tubio_text_primary</item>
+        <item name="android:textSize">@dimen/tubio_text_body</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="Tubio.Text.LargeTitle">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/tubio_text_large_title</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+    <style name="Tubio.Text.Title">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/tubio_text_title</item>
+    </style>
+    <style name="Tubio.Text.Headline">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/tubio_text_headline</item>
+    </style>
+    <style name="Tubio.Text.Body">
+        <item name="android:textSize">@dimen/tubio_text_body</item>
+    </style>
+    <style name="Tubio.Text.Callout">
+        <item name="android:textSize">@dimen/tubio_text_callout</item>
+    </style>
+    <style name="Tubio.Text.Caption">
+        <item name="android:textSize">@dimen/tubio_text_caption</item>
+        <item name="android:textColor">@color/tubio_text_secondary</item>
+    </style>
+    <style name="Tubio.Text.Footnote">
+        <item name="android:textSize">@dimen/tubio_text_footnote</item>
+        <item name="android:textColor">@color/tubio_text_tertiary</item>
+    </style>
+    <!-- Text placed on a tubio_pill_selector background: dark when focused, white otherwise -->
+    <style name="Tubio.Text.OnPill">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/tubio_text_body</item>
+        <item name="android:textColor">@color/tubio_text_on_pill</item>
+    </style>
+</resources>

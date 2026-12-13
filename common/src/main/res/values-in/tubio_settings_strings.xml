@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Pemutaran</string>
+    <string name="tubio_settings_subtitles_audio">Subtitel &amp; Audio</string>
+    <string name="tubio_settings_appearance">Tampilan</string>
+    <string name="tubio_settings_link_phone">Tautkan ponsel &amp; remote</string>
+    <string name="tubio_settings_advanced">Lanjutan</string>
+    <string name="tubio_settings_advanced_more">Lanjutan…</string>
+    <string name="tubio_settings_home_screen">Layar utama</string>
+    <string name="tubio_settings_title_every_row">Judul besar di setiap baris</string>
+    <string name="tubio_settings_tab_bar">Bilah tab di atas</string>
+    <string name="tubio_settings_card_size">Ukuran kartu</string>
+    <string name="tubio_remote_vpn_title">VPN aktif di TV ini</string>
+    <string name="tubio_remote_vpn_hint">Saat VPN aktif, ponsel mungkin tidak menemukan TV ini di menu transmisi. Di aplikasi VPN, kecualikan Tubio (split tunneling) atau izinkan koneksi LAN. Menautkan dengan kode TV selalu berfungsi.</string>
+</resources>

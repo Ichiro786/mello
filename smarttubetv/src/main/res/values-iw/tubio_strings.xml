@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">התחברות ל-YouTube</string>
+    <string name="tubio_signin_steps">1. סרקו את הקוד עם הטלפון או פתחו את %1$s בכל מכשיר.\n2. הזינו את הקוד שמופיע למטה.\n3. חזרו לכאן ובחרו סיום.</string>
+    <string name="tubio_signin_subtitle">השתמשו בטלפון. המסך הזה מתעדכן מעצמו.</string>
+    <string name="tubio_signin_scan">סרקו עם מצלמת הטלפון</string>
+    <string name="tubio_signin_or">או</string>
+    <string name="tubio_signin_goto">בכל טלפון או מחשב, היכנסו אל</string>
+    <string name="tubio_signin_enter_code">והזינו את הקוד הזה</string>
+    <string name="tubio_signin_waiting">ממתינים להתחברות שלכם…</string>
+    <string name="tubio_signin_loading">מקבל קוד…</string>
+    <string name="tubio_signin_cancel">ביטול</string>
+    <string name="tubio_signin_tv_browser">שימוש בדפדפן הטלוויזיה</string>
+    <string name="tubio_profiles_title">מי צופה?</string>
+    <string name="tubio_profiles_guest">אורח</string>
+    <string name="tubio_profiles_add">הוספת פרופיל</string>
+    <string name="tubio_adddevice_title">קישור הטלפון</string>
+    <string name="tubio_adddevice_subtitle">פתחו את אפליקציית YouTube בטלפון ועברו אל הגדרות &gt; צפייה בטלוויזיה &gt; הזנת קוד טלוויזיה.</string>
+    <string name="tubio_adddevice_enter_code">הזינו את קוד הטלוויזיה הזה</string>
+    <string name="tubio_adddevice_loading">מקבל קוד…</string>
+    <string name="tubio_adddevice_waiting">ממתינים לטלפון שלכם…</string>
+    <string name="tubio_player_more">עוד</string>
+    <string name="lb_search_bar_hint">חיפוש ב-YouTube</string>
+</resources>

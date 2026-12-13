@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tubio: no donation addresses. The section is hidden when this list is empty. -->
+    <string-array name="donations">
+    </string-array>
+</resources>

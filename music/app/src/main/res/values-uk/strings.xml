@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="songs">Музика</string>
+    <string name="artists">Виконавці</string>
+    <string name="albums">Альбоми</string>
+    <string name="playlists">Плейлисти</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d вибрано</item>
+        <item quantity="few">%d вибране</item>
+        <item quantity="many">%d вибрані</item>
+        <item quantity="other">%d вибрані</item>
+    </plurals>
+    <string name="liked_songs">Улюблені треки</string>
+    <string name="downloaded_songs">Завантажена музика</string>
+    <string name="shuffle">Перемішати</string>
+    <string name="start_radio">Увімкнути радіо</string>
+    <string name="play_next">Відтворити наступним</string>
+    <string name="downloading">Завантаження</string>
+    <string name="remove_from_history">Видалити з історії</string>
+    <string name="volume">Рівень гучності</string>
+    <string name="create_playlist">Створити плейлист</string>
+    <plurals name="n_song">
+        <item quantity="one">%d композиція</item>
+        <item quantity="few">%d композиції</item>
+        <item quantity="many">%d композицій</item>
+        <item quantity="other">%d композицій</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d виконавець</item>
+        <item quantity="few">%d виконавця</item>
+        <item quantity="many">%d виконавців</item>
+        <item quantity="other">%d виконавців</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d альбом</item>
+        <item quantity="few">%d альбоми</item>
+        <item quantity="many">%d альбомів</item>
+        <item quantity="other">%d альбомів</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d плейлист</item>
+        <item quantity="few">%d плейлисти</item>
+        <item quantity="many">%d плейлистів</item>
+        <item quantity="other">%d плейлистів</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d тиждень</item>
+        <item quantity="few">%d тижні</item>
+        <item quantity="many">%d тижнів</item>
+        <item quantity="other">%d тижнів</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d місяць</item>
+        <item quantity="few">%d місяці</item>
+        <item quantity="many">%d місяців</item>
+        <item quantity="other">%d місяців</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d рік</item>
+        <item quantity="few">%d роки</item>
+        <item quantity="many">%d років</item>
+        <item quantity="other">%d років</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">%d хвилина</item>
+        <item quantity="few">%d хвилини</item>
+        <item quantity="many">%d хвилин</item>
+        <item quantity="other">%d хвилин</item>
+    </plurals>
+    <string name="error_no_internet">Відсутнє підключення до мережі</string>
+    <string name="error_timeout">Тайм-аут</string>
+    <string name="error_unknown">Невідома помилка</string>
+    <string name="action_like">Поставити «Подобається»</string>
+    <string name="action_remove_like">Прибрати «Подобається»</string>
+    <string name="action_shuffle_on">Увімкнути перемішування</string>
+    <string name="action_shuffle_off">Вимкнути перемішування</string>
+    <string name="repeat_mode_off">Вимкнути повторення</string>
+    <string name="repeat_mode_one">Повторити поточну пісню</string>
+    <string name="repeat_mode_all">Повторити чергу</string>
+    <string name="music_player">Музичний плеєр</string>
+    <string name="proxy_type">Тип проксі</string>
+    <string name="clear_search_history">Очистити історію пошуку</string>
+    Convx використовує бібліотеку KizzyRPC для встановлення статусу вашого облікового запису Discord. Це передбачає використання підключення через Discord Gateway, що може вважатися порушенням умов використання Discord. Однак, наразі немає відомих випадків блокування облікових записів користувачів з цієї причини. Використовуйте на свій страх і ризик.\n\nConvx буде зчитувати тільки ваш токен, а все інше зберігається локально.
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Hyr në YouTube</string>
+    <string name="tubio_signin_steps">1. Skano kodin me telefonin ose hap %1$s në çdo pajisje.\n2. Fut kodin e shfaqur më poshtë.\n3. Kthehu këtu dhe zgjidh Kryer.</string>
+    <string name="tubio_signin_subtitle">Përdor telefonin. Ky ekran përditësohet vetë.</string>
+    <string name="tubio_signin_scan">Skano me kamerën e telefonit</string>
+    <string name="tubio_signin_or">ose</string>
+    <string name="tubio_signin_goto">Në çdo telefon ose kompjuter, shko te</string>
+    <string name="tubio_signin_enter_code">dhe fut këtë kod</string>
+    <string name="tubio_signin_waiting">Po pritet që të hysh…</string>
+    <string name="tubio_signin_loading">Po merret një kod…</string>
+    <string name="tubio_signin_cancel">Anulo</string>
+    <string name="tubio_signin_tv_browser">Përdor shfletuesin e TV-së</string>
+    <string name="tubio_profiles_title">Kush po shikon?</string>
+    <string name="tubio_profiles_guest">Mysafir</string>
+    <string name="tubio_profiles_add">Shto profil</string>
+    <string name="tubio_adddevice_title">Lidh telefonin</string>
+    <string name="tubio_adddevice_subtitle">Hap aplikacionin YouTube në telefon, pastaj shko te Cilësimet &gt; Shiko në TV &gt; Fut kodin e TV-së.</string>
+    <string name="tubio_adddevice_enter_code">Fut këtë kod të TV-së</string>
+    <string name="tubio_adddevice_loading">Po merret një kod…</string>
+    <string name="tubio_adddevice_waiting">Po pritet telefoni…</string>
+    <string name="tubio_player_more">Më shumë</string>
+    <string name="lb_search_bar_hint">Kërko në YouTube</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Logga in på YouTube</string>
+    <string name="tubio_signin_steps">1. Skanna koden med mobilen eller öppna %1$s på valfri enhet.\n2. Ange koden som visas nedan.\n3. Kom tillbaka hit och välj Klar.</string>
+    <string name="tubio_signin_subtitle">Använd mobilen. Den här skärmen uppdateras av sig själv.</string>
+    <string name="tubio_signin_scan">Skanna med mobilens kamera</string>
+    <string name="tubio_signin_or">eller</string>
+    <string name="tubio_signin_goto">Gå till</string>
+    <string name="tubio_signin_enter_code">och ange den här koden</string>
+    <string name="tubio_signin_waiting">Väntar på att du ska logga in…</string>
+    <string name="tubio_signin_loading">Hämtar en kod…</string>
+    <string name="tubio_signin_cancel">Avbryt</string>
+    <string name="tubio_signin_tv_browser">Använd TV-webbläsare</string>
+    <string name="tubio_profiles_title">Vem tittar?</string>
+    <string name="tubio_profiles_guest">Gäst</string>
+    <string name="tubio_profiles_add">Lägg till profil</string>
+    <string name="tubio_adddevice_title">Länka din mobil</string>
+    <string name="tubio_adddevice_subtitle">Öppna YouTube-appen på mobilen och gå till Inställningar &gt; Titta på TV &gt; Ange TV-kod.</string>
+    <string name="tubio_adddevice_enter_code">Ange den här TV-koden</string>
+    <string name="tubio_adddevice_loading">Hämtar en kod…</string>
+    <string name="tubio_adddevice_waiting">Väntar på mobilen…</string>
+    <string name="tubio_player_more">Mer</string>
+    <string name="lb_search_bar_hint">Sök på YouTube</string>
+</resources>

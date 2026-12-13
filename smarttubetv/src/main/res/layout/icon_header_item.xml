@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TUBIO sidebar row: [glass bubble with icon] + label.
+    Focused/selected row = white pill (tubio_pill_selector) with dark text and a dark-ish bubble.
+    The root (focus target) is transparent; the pill is the inner row, which follows the root's state
+    (duplicateParentState; leanback marks the focused header view as selected).
+    Optional dimmed group label above the row (header_group), shown for the first user-pinned channel/playlist.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minWidth="@dimen/tubio_browse_header_row_width"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/header_group"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/tubio_browse_group_height"
+        android:gravity="center_vertical|start"
+        android:paddingStart="@dimen/tubio_space_s"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:text="@string/tubio_browse_group_pinned"
+        android:textColor="@color/tubio_browse_group_text"
+        android:textSize="@dimen/tubio_text_caption"
+        android:fontFamily="sans-serif-medium"
+        android:visibility="gone"/>
+
+    <androidx.leanback.widget.NonOverlappingLinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/tubio_browse_header_height"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="6dp"
+        android:paddingEnd="@dimen/tubio_space_m"
+        android:duplicateParentState="true"
+        android:background="@drawable/tubio_pill_selector">
+
+        <FrameLayout
+            android:layout_width="@dimen/tubio_browse_header_bubble"
+            android:layout_height="@dimen/tubio_browse_header_bubble"
+            android:background="@drawable/tubio_browse_header_bubble"
+            android:duplicateParentState="true">
+
+            <ImageView
+                android:id="@+id/header_icon"
+                android:layout_width="@dimen/tubio_browse_header_icon"
+                android:layout_height="@dimen/tubio_browse_header_icon"
+                android:layout_gravity="center"
+                android:scaleType="fitCenter"
+                android:duplicateParentState="true"
+                android:contentDescription="@string/header_icon" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/header_label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/tubio_space_s"
+            android:maxWidth="@dimen/tubio_browse_header_label_max"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:duplicateParentState="true"
+            android:textColor="@color/tubio_icon_on_pill"
+            style="@style/Tubio.Text.OnPill"/>
+    </androidx.leanback.widget.NonOverlappingLinearLayout>
+</LinearLayout>

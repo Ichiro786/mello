@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">YouTube में साइन इन करें</string>
+    <string name="tubio_signin_steps">1. अपने फ़ोन से कोड स्कैन करें या किसी भी डिवाइस पर %1$s खोलें।\n2. नीचे दिखाया गया कोड डालें।\n3. यहां वापस आएं और हो गया चुनें।</string>
+    <string name="tubio_signin_subtitle">अपने फ़ोन का इस्तेमाल करें। यह स्क्रीन अपने आप अपडेट होती है।</string>
+    <string name="tubio_signin_scan">अपने फ़ोन के कैमरे से स्कैन करें</string>
+    <string name="tubio_signin_or">या</string>
+    <string name="tubio_signin_goto">किसी भी फ़ोन या कंप्यूटर पर यहां जाएं</string>
+    <string name="tubio_signin_enter_code">और यह कोड डालें</string>
+    <string name="tubio_signin_waiting">आपके साइन इन करने का इंतज़ार है…</string>
+    <string name="tubio_signin_loading">कोड लिया जा रहा है…</string>
+    <string name="tubio_signin_cancel">रद्द करें</string>
+    <string name="tubio_signin_tv_browser">टीवी ब्राउज़र इस्तेमाल करें</string>
+    <string name="tubio_profiles_title">कौन देख रहा है?</string>
+    <string name="tubio_profiles_guest">मेहमान</string>
+    <string name="tubio_profiles_add">प्रोफ़ाइल जोड़ें</string>
+    <string name="tubio_adddevice_title">अपना फ़ोन लिंक करें</string>
+    <string name="tubio_adddevice_subtitle">अपने फ़ोन पर YouTube ऐप खोलें, फिर सेटिंग &gt; टीवी पर देखें &gt; टीवी कोड डालें पर जाएं।</string>
+    <string name="tubio_adddevice_enter_code">यह टीवी कोड डालें</string>
+    <string name="tubio_adddevice_loading">कोड लिया जा रहा है…</string>
+    <string name="tubio_adddevice_waiting">आपके फ़ोन का इंतज़ार है…</string>
+    <string name="tubio_player_more">और</string>
+    <string name="lb_search_bar_hint">YouTube में खोजें</string>
+</resources>

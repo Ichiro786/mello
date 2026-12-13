@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: left-to-right scrim (hero text side) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="0" android:startColor="@color/tubio_scrim_strong"
+        android:centerColor="@color/tubio_scrim_mid" android:centerX="0.35" android:endColor="@color/tubio_scrim_none"/>
+</shape>

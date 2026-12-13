@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO CARDS: white focus ring fully inside the rounded thumbnail edge (stroke is inset so the outline clip can't cut it) -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+       android:inset="1.5dp">
+    <shape android:shape="rectangle">
+        <corners android:radius="10.5dp"/>
+        <solid android:color="@android:color/transparent"/>
+        <stroke android:width="@dimen/tubio_card_ring_width" android:color="@color/tubio_card_ring_color"/>
+    </shape>
+</inset>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: focused element = solid white pill -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="@dimen/tubio_radius_item"/>
+    <solid android:color="@color/tubio_focus_fill"/>
+</shape>

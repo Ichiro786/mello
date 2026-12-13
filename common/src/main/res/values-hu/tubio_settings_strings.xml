@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Lejátszás</string>
+    <string name="tubio_settings_subtitles_audio">Feliratok és hang</string>
+    <string name="tubio_settings_appearance">Megjelenés</string>
+    <string name="tubio_settings_link_phone">Telefon és távirányító társítása</string>
+    <string name="tubio_settings_advanced">Speciális</string>
+    <string name="tubio_settings_advanced_more">Speciális…</string>
+    <string name="tubio_settings_home_screen">Kezdőképernyő</string>
+    <string name="tubio_settings_title_every_row">Nagy cím minden sorban</string>
+    <string name="tubio_settings_tab_bar">Fülsáv felül</string>
+    <string name="tubio_settings_card_size">Kártyaméret</string>
+    <string name="tubio_remote_vpn_title">Ezen a tévén VPN aktív</string>
+    <string name="tubio_remote_vpn_hint">Amíg a VPN be van kapcsolva, a telefonok nem biztos, hogy megtalálják ezt a tévét a átküldés menüben. A VPN-alkalmazásban zárd ki a Tubiót (split tunneling), vagy engedélyezd a helyi hálózati kapcsolatokat. A tévékóddal történő párosítás mindig működik.</string>
+</resources>

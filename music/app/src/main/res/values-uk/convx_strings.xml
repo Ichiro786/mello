@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_element">
+        <item quantity="one">%d елемент</item>
+        <item quantity="few">%d елементи</item>
+        <item quantity="many">%d елементів</item>
+        <item quantity="other">%d елементів</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d раз</item>
+        <item quantity="few">%d рази</item>
+        <item quantity="many">%d разів</item>
+        <item quantity="other">%d разів</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d секунда</item>
+        <item quantity="few">%d секунди</item>
+        <item quantity="many">%d cекунд</item>
+        <item quantity="other">%d cекунд</item>
+    </plurals>
+    <string name="cancel">Скасувати</string>
+    <string name="check_for_updates">Автоматично перевіряти наявність оновлень</string>
+    <string name="update_available_title">Доступне оновлення</string>
+    <string name="update_channel_name">Оновлення програм</string>
+    <string name="update_channel_desc">Сповіщення про нові версії</string>
+    Пісні, які подобається/не подобається, на Last.fm, коли вони вподобані/зняті з Convx
+    Convx
+    Дякую, що вислухали Convx!
+    Логотип Convx
+    Особлива подяка MO Agamy за створення Convx
+    Слухаючи Convx
+    Відвідайте Convx
+    <string name="failed_to_parse_proxy">Не вдалося проаналізувати URL-адресу проксі-сервера.</string>
+    <plurals name="profiles_count">
+        <item quantity="one">%d профіль</item>
+        <item quantity="few">%d профіли</item>
+        <item quantity="many">%d профілів</item>
+        <item quantity="other">%d профілів</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d діапазон</item>
+        <item quantity="few">%d діапазони</item>
+        <item quantity="many">%d діапазонів</item>
+        <item quantity="other">%d діапазонів</item>
+    </plurals>
+    Натисніть, щоб відкрити Convx
+</resources>

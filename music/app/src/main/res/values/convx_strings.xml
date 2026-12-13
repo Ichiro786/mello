@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+	
+
+    <string name="cancel">Cancel</string>
+    <string name="enable">Enable</string>
+
+    <!-- Artist about section -->
+
+    <!-- Menu descriptions -->
+
+
+
+    <plurals name="n_element">
+        <item quantity="one">%d element</item>
+        <item quantity="other">%d elements</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+
+
+
+
+
+    
+    <!-- Playlist cover edit -->
+
+    <!-- General -->
+
+
+
+
+
+
+
+
+
+
+    <plurals name="seconds">
+        <item quantity="one">1 second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+
+    <!-- Player Settings -->
+
+
+    <!-- Romanization Settings -->
+
+    <!-- Lyrics Offset Settings -->
+
+    <!-- Material 3 Settings Sections -->
+
+    <!-- Updater -->
+    <string name="check_for_updates">Automatically check for updates</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_channel_name">App updates</string>
+    <string name="update_channel_desc">Notifications about new versions</string>
+
+    <!-- Offload -->
+
+    <!-- Bit Perfect -->
+
+    <!-- Spatial audio -->
+
+    <!-- Google Cast -->
+
+
+
+    <!-- Last.fm -->
+
+
+    <!-- ListenBrainz -->
+
+    <!-- Ringtone -->
+
+    <!-- Ambient Mode -->
+
+    <!-- AI Playlist Modify -->
+
+
+    <!-- Lyrics Animation Styles -->
+
+    <!-- Equalizer UI -->
+    <plurals name="profiles_count">
+        <item quantity="one">%d Profile</item>
+        <item quantity="other">%d Profiles</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d band</item>
+        <item quantity="other">%d bands</item>
+    </plurals>
+
+    <!-- Convx Equalizer Strings -->
+
+    <!-- Hardcoded strings -->
+    <string name="failed_to_parse_proxy">Failed to parse proxy url.</string>
+
+    <!-- Playback errors -->
+
+    <!-- Widget strings -->
+
+    <!-- Player Client Settings -->
+
+    <!-- Decryption Library Settings -->
+
+    <!-- Listen Together -->
+    <string name="listen_together">Listen Together</string>
+    <string name="listen_together_suggestion_received">%1$s requested %2$s</string>
+    <string name="listen_together_suggestion_sent">Suggestion sent to host!</string>
+    <string name="listen_together_auto_added">%1$s added %2$s</string>
+    <string name="listen_together_join_request_notification">%1$s wants to join the room</string>
+    <string name="listen_together_notification_channel_name">Listen Together</string>
+    <string name="listen_together_notification_channel_desc">Notifications for Listen Together events</string>
+    <string name="listen_together_room_created">Room created: %s</string>
+    <string name="approve">Approve</string>
+    <string name="reject">Reject</string>
+
+    <!-- AI Lyrics Translation -->
+
+    <!-- AI DJ Mix -->
+
+    <!-- Crash Handler -->
+
+    <!-- Theme Palette Names -->
+
+    <!-- Theme Content Descriptions -->
+
+    <!-- Music Recognition -->
+
+    <!-- CSV Import Strings -->
+
+    <!-- Discord Integration Redesign -->
+
+    <!-- Daily Discover -->
+<!--    //Members-->
+
+    <!-- ShowMediaInfo -->
+
+<!--    changelog-->
+
+    <!-- Onboarding -->
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="suggestions">Suggestions</string>
+
+    <!-- Playback Log -->
+
+    <!-- Lossless (TIDAL) streaming -->
+
+    <!-- Spotify Import -->
+
+    <!-- 8spine Modules -->
+
+    <!-- Album/playlist detail header -->
+    <string name="jam_controls_open_toast">You can control playback again</string>
+</resources>

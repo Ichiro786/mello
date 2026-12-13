@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_profiles_title">Who\'s watching?</string>
+    <string name="tubio_profiles_guest">Guest</string>
+    <string name="tubio_profiles_add">Add profile</string>
+</resources>

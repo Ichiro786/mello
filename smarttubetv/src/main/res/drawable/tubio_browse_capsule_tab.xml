@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO capsule tab: focused = solid white pill, active section = light glass pill, idle = clear -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/tubio_browse_capsule_radius"/>
+            <solid android:color="@color/tubio_focus_fill"/>
+        </shape>
+    </item>
+    <item android:state_activated="true">
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/tubio_browse_capsule_radius"/>
+                    <solid android:color="#4DFFFFFF"/>
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/tubio_browse_capsule_radius"/>
+                    <gradient android:angle="270" android:startColor="#26FFFFFF" android:endColor="#00FFFFFF"/>
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

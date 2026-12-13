@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">రద్దు చేయి</string>
+    <plurals name="n_element">
+        <item quantity="one">%d అంశం</item>
+        <item quantity="other">%d అంశాలు</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d సారి</item>
+        <item quantity="other">%d సార్లు</item>
+    </plurals>
+</resources>

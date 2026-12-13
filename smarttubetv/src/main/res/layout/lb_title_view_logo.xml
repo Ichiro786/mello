@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+    TUBIO title bar, top right: [background-video title] [language / PiP buttons] [big logo].
+    Search + account moved into the sidebar (profile row / Search row) and the clock lives in the sidebar profile row,
+    so the hero art stays clean. The search orb, account orb and clock views are kept (hidden, zero size) only because
+    leanback / NavigateTitleView look them up by id.
+-->
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_gravity="center_vertical|end"
+              android:gravity="center_vertical"
+              android:orientation="horizontal">
+
+    <!-- Title of the video running in the background (PiP). -->
+    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
+        android:id="@+id/pip_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/tubio_space_l"
+        android:maxWidth="@dimen/pip_title_max_width"
+        android:ellipsize="marquee"
+        android:singleLine="true"
+        android:visibility="gone"
+        style="@style/Tubio.Text.Callout" />
+
+    <!-- Optional top buttons (language, return to the background video) -->
+    <LinearLayout android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+
+        <!-- Hidden: search lives in the sidebar. Leanback TitleView looks this id up. -->
+        <androidx.leanback.widget.SearchOrbView
+            android:id="@+id/title_orb"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:focusable="false"
+            app:searchOrbIcon="@drawable/tubio_browse_ic_search"
+            android:visibility="gone" />
+
+        <!-- Hidden: account lives in the sidebar profile row -->
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
+            android:id="@+id/account_orb"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:focusable="false"
+            app:searchOrbIcon="@drawable/tubio_browse_ic_account"
+            android:visibility="gone" />
+
+        <androidx.leanback.widget.SearchOrbView
+            android:id="@+id/language_orb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:layout_marginEnd="@dimen/tubio_browse_orb_gap"
+            android:nextFocusRight="@id/exit_pip"
+            android:nextFocusLeft="@id/exit_pip"
+            app:searchOrbIcon="@drawable/tubio_browse_ic_language"
+            android:visibility="gone" />
+
+        <androidx.leanback.widget.SearchOrbView
+            android:id="@+id/exit_pip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:layout_marginEnd="@dimen/tubio_browse_orb_gap"
+            android:nextFocusLeft="@id/language_orb"
+            android:nextFocusRight="@id/language_orb"
+            app:searchOrbIcon="@drawable/tubio_browse_ic_pip"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Hidden: clock moved to the sidebar. DateTimeView ids are looked up by NavigateTitleView. -->
+    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+        android:id="@+id/global_time"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+        android:id="@+id/global_date"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+
+    <FrameLayout android:layout_width="wrap_content"
+                 android:layout_height="wrap_content"
+                 android:layout_gravity="center_vertical">
+        <!-- Big Tubio wordmark (TitleView toggles it) -->
+        <ImageView
+            android:id="@+id/title_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/tubio_browse_badge_height"
+            android:maxWidth="@dimen/tubio_browse_badge_max_width"
+            android:layout_marginStart="@dimen/tubio_space_s"
+            android:adjustViewBounds="true"
+            android:src="@null"
+            android:visibility="gone"
+            style="?attr/browseTitleIconStyle"/>
+
+        <TextView
+            android:id="@+id/title_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="?attr/browseTitleTextStyle"/>
+    </FrameLayout>
+</LinearLayout>

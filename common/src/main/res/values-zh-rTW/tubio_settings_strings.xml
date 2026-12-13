@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">播放</string>
+    <string name="tubio_settings_subtitles_audio">字幕和音訊</string>
+    <string name="tubio_settings_appearance">外觀</string>
+    <string name="tubio_settings_link_phone">連結手機和遙控器</string>
+    <string name="tubio_settings_advanced">進階</string>
+    <string name="tubio_settings_advanced_more">進階…</string>
+    <string name="tubio_settings_home_screen">主畫面</string>
+    <string name="tubio_settings_title_every_row">每一列都顯示大標題</string>
+    <string name="tubio_settings_tab_bar">頂部分頁列</string>
+    <string name="tubio_settings_card_size">卡片大小</string>
+    <string name="tubio_remote_vpn_title">這台電視正在使用 VPN</string>
+    <string name="tubio_remote_vpn_hint">VPN 開啟時，手機的投放選單中可能找不到這台電視。請在 VPN 應用程式中排除 Tubio（分割通道）或允許區域網路連線。使用電視代碼連結一律可用。</string>
+</resources>

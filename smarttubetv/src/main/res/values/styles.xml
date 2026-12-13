@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <attr name="brandColor" format="reference"/>
+    <attr name="brandAccentColor" format="reference"/>
+    <attr name="shelfBackground" format="reference"/>
+    <attr name="cardDefaultBackground" format="reference"/>
+    <attr name="cardSelectedBackground" format="reference"/>
+    <attr name="cardProgressStyle" format="reference"/>
+    <attr name="appLogo" format="reference"/>
+
+    <!-- Increase spacing between items in GridView -->
+    <style name="GridViewStyle" parent="Widget.Leanback.GridItems.VerticalGridView">
+        <item name="android:horizontalSpacing">@dimen/grid_item_horizontal_spacing</item>
+        <item name="android:verticalSpacing">@dimen/grid_item_vertical_spacing</item>
+    </style>
+
+    <!-- Increase spacing between items in RowView -->
+    <style name="RowViewStyle" parent="Widget.Leanback.Row.HorizontalGridView">
+        <item name="android:horizontalSpacing">@dimen/grid_item_horizontal_spacing</item>
+    </style>
+
+    <!-- Decrease header spacing in BrowseView -->
+    <style name="BrowseHeaderStyle" parent="Widget.Leanback.Headers.VerticalGridView">
+        <item name="android:verticalSpacing">@dimen/browse_headers_vertical_spacing</item>
+    </style>
+
+    <!-- Color scheme: Teal (Default) -->
+    <!-- TUBIO: base themes carry the Tubio palette. Every color scheme inherits from these. -->
+    <style name="App.Theme.Leanback.Player" parent="Theme.Leanback">
+        <!-- TUBIO: palette defaults (Graphite). The chosen colour scheme overlays Tubio.Palette.* at runtime. -->
+        <item name="tubioBackground">@color/tubio_palette_graphite_background</item>
+        <item name="tubioGlassFill">@color/tubio_palette_graphite_glass_fill</item>
+        <item name="tubioGlassFillLight">@color/tubio_palette_graphite_glass_fill_light</item>
+        <item name="tubioGlassFillDense">@color/tubio_palette_graphite_glass_fill_dense</item>
+        <item name="tubioPanelFill">@color/tubio_palette_graphite_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_graphite_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_graphite_accent</item>
+        <!-- <item name="android:windowBackground">@null</item> -->
+        <!-- NOTE: don't use transparency because the BackgroundManager won't work (BackgroundManager:778) -->
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="shelfBackground">?attr/tubioBackground</item>
+        <item name="cardDefaultBackground">@color/tubio_card_placeholder</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="cardProgressStyle">@style/Tubio.ProgressBar</item>
+        <item name="playbackProgressPrimaryColor">?attr/tubioAccent</item>
+        <item name="playbackProgressSecondaryColor">@color/tubio_progress_buffer</item>
+        <!-- TUBIO:PLAYER ON-state of toggle buttons (like, subscribe, repeat...) must differ from the white OFF icon -->
+        <item name="playbackControlsIconHighlightColor">@color/tubio_accent</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/tubio_text_primary</item>
+        <item name="itemsVerticalGridStyle">@style/GridViewStyle</item>
+        <item name="rowHorizontalGridStyle">@style/RowViewStyle</item>
+        <item name="imageCardViewStyle">@style/Tubio.Card.ImageCardView</item>
+        <item name="imageCardViewInfoAreaStyle">@style/Tubio.Card.InfoArea</item>
+        <item name="imageCardViewTitleStyle">@style/Tubio.Card.Title</item>
+        <item name="imageCardViewContentStyle">@style/Tubio.Card.Content</item>
+        <item name="rowHeaderStyle">@style/Tubio.Card.RowHeader</item>
+        <!-- Disable activity transition animations -->
+        <item name="android:windowAnimationStyle">@null</item>
+        <!-- Make activity fullscreen -->
+        <item name="android:windowFullscreen">true</item>
+        <!-- Overlay bottom bar (can't hide it from styles) -->
+        <item tools:targetApi="19" name="android:windowTranslucentNavigation">true</item>
+        <!-- Fix 'screen off' mode on some devices? -->
+        <item tools:targetApi="18" name="android:windowOverscan">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+    <style name="App.Theme.Leanback.Browse" parent="Theme.Leanback.Browse">
+        <!-- TUBIO: palette defaults (Graphite). The chosen colour scheme overlays Tubio.Palette.* at runtime. -->
+        <item name="tubioBackground">@color/tubio_palette_graphite_background</item>
+        <item name="tubioGlassFill">@color/tubio_palette_graphite_glass_fill</item>
+        <item name="tubioGlassFillLight">@color/tubio_palette_graphite_glass_fill_light</item>
+        <item name="tubioGlassFillDense">@color/tubio_palette_graphite_glass_fill_dense</item>
+        <item name="tubioPanelFill">@color/tubio_palette_graphite_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_graphite_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_graphite_accent</item>
+        <item name="android:windowBackground">?attr/tubioBackground</item>
+        <item name="brandColor">@color/tubio_scrim_none</item>
+        <item name="brandAccentColor">@color/tubio_glass_fill_light</item>
+        <item name="shelfBackground">?attr/tubioBackground</item>
+        <item name="cardDefaultBackground">@color/tubio_card_placeholder</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="cardProgressStyle">@style/Tubio.ProgressBar</item>
+        <item name="appLogo">@mipmap/app_logo</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/tubio_text_primary</item>
+        <item name="itemsVerticalGridStyle">@style/GridViewStyle</item>
+        <item name="rowHorizontalGridStyle">@style/RowViewStyle</item>
+        <item name="imageCardViewStyle">@style/Tubio.Card.ImageCardView</item>
+        <item name="imageCardViewInfoAreaStyle">@style/Tubio.Card.InfoArea</item>
+        <item name="imageCardViewTitleStyle">@style/Tubio.Card.Title</item>
+        <item name="imageCardViewContentStyle">@style/Tubio.Card.Content</item>
+        <item name="rowHeaderStyle">@style/Tubio.Card.RowHeader</item>
+        <item name="headersVerticalGridStyle">@style/Tubio.Browse.Headers</item>
+        <item name="browseTitleViewStyle">@style/Tubio.Browse.TitleView</item>
+        <!-- Disable activity transition animations -->
+        <item name="android:windowAnimationStyle">@null</item>
+        <!-- Make activity fullscreen -->
+        <item name="android:windowFullscreen">true</item>
+        <!-- Overlay bottom bar (can't hide it from styles) -->
+        <item tools:targetApi="19" name="android:windowTranslucentNavigation">true</item>
+        <!-- Fix 'screen off' mode on some devices? -->
+        <item tools:targetApi="18" name="android:windowOverscan">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+    <style name="App.Theme.Leanback.GuidedStep" parent="Theme.Leanback.GuidedStep">
+        <!-- TUBIO: palette defaults (Graphite). The chosen colour scheme overlays Tubio.Palette.* at runtime. -->
+        <item name="tubioBackground">@color/tubio_palette_graphite_background</item>
+        <item name="tubioGlassFill">@color/tubio_palette_graphite_glass_fill</item>
+        <item name="tubioGlassFillLight">@color/tubio_palette_graphite_glass_fill_light</item>
+        <item name="tubioGlassFillDense">@color/tubio_palette_graphite_glass_fill_dense</item>
+        <item name="tubioPanelFill">@color/tubio_palette_graphite_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_graphite_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_graphite_accent</item>
+        <item name="android:windowBackground">?attr/tubioBackground</item>
+        <item name="shelfBackground">?attr/tubioBackground</item>
+        <!-- Disable activity transition animations -->
+        <item name="android:windowAnimationStyle">@null</item>
+        <!-- Make activity fullscreen -->
+        <item name="android:windowFullscreen">true</item>
+        <!-- Overlay bottom bar (can't hide it from styles) -->
+        <item tools:targetApi="19" name="android:windowTranslucentNavigation">true</item>
+    </style>
+    <!-- AppDialogFragment style -->
+    <style name="App.Theme.Leanback.Preferences.Base" parent="Theme.Leanback">
+        <!-- TUBIO: palette defaults (Graphite). The chosen colour scheme overlays Tubio.Palette.* at runtime. -->
+        <item name="tubioBackground">@color/tubio_palette_graphite_background</item>
+        <item name="tubioGlassFill">@color/tubio_palette_graphite_glass_fill</item>
+        <item name="tubioGlassFillLight">@color/tubio_palette_graphite_glass_fill_light</item>
+        <item name="tubioGlassFillDense">@color/tubio_palette_graphite_glass_fill_dense</item>
+        <item name="tubioPanelFill">@color/tubio_palette_graphite_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_graphite_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_graphite_accent</item>
+        <item name="preferenceTheme">@style/Tubio.Dialog.PreferenceTheme</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <!-- AppDialogFragment background dimming -->
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/tubio_text_primary</item>
+        <item name="android:colorPrimary" tools:targetApi="21">@color/tubio_bg_elevated</item>
+        <!-- Disable activity transition animations -->
+        <item name="android:windowAnimationStyle">@null</item>
+        <!-- Make activity fullscreen -->
+        <item name="android:windowFullscreen">true</item>
+        <!-- Overlay bottom bar (can't hide it from styles) -->
+        <item tools:targetApi="19" name="android:windowTranslucentNavigation">true</item>
+    </style>
+    <!-- Give ability to override style for different api -->
+    <style name="App.Theme.Leanback.Preferences" parent="App.Theme.Leanback.Preferences.Base" />
+    <!-- Android 8 fallback -->
+    <style name="App.Theme.Leanback.Preferences.Opaque" parent="App.Theme.Leanback.Preferences.Base">
+        <!-- IllegalStateException: Only fullscreen opaque activities can request orientation -->
+        <item name="android:windowIsTranslucent">false</item>
+    </style>
+    <!-- End Color scheme: Teal (Default) -->
+
+    <!--  Color scheme: Dark Grey  -->
+    <!-- TUBIO: default scheme (index 1) = pure Tubio look, inherits everything from the base themes -->
+    <style name="App.Theme.DarkGrey.Player" parent="App.Theme.Leanback.Player" />
+    <style name="App.Theme.DarkGrey.Browse" parent="App.Theme.Leanback.Browse" />
+    <style name="ProgressBarHorizontal.Dark" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/progress_bar_red</item>
+    </style>
+    <style name="App.Theme.DarkGrey.Preferences" parent="App.Theme.Leanback.Preferences" />
+    <style name="App.Theme.DarkGrey.GuidedStep" parent="App.Theme.Leanback.GuidedStep" />
+    <!--  End Color scheme: Dark Grey  -->
+
+    <!--  Color scheme: Red -->
+    <style name="App.Theme.Red.Player" parent="App.Theme.Leanback.Player" />
+    <style name="App.Theme.Red.Browse" parent="App.Theme.Leanback.Browse" />
+    <style name="App.Theme.Red.Preferences" parent="App.Theme.Leanback.Preferences" />
+    <style name="App.Theme.Red.GuidedStep" parent="App.Theme.Leanback.GuidedStep" />
+    <style name="ProgressBarHorizontal.Red" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/progress_bar_semi_red</item>
+    </style>
+    <!--  End Color scheme: Red -->
+
+    <!--  Color scheme: Dark Grey (OLED)  -->
+    <style name="App.Theme.DarkGrey.OLED.Browse" parent="App.Theme.DarkGrey.Browse" />
+    <style name="App.Theme.DarkGrey.OLED.Player" parent="App.Theme.DarkGrey.Player" />
+    <!--  End Color scheme: Dark Grey (OLED)  -->
+
+    <!--  Color scheme: Teal (OLED)  -->
+    <style name="App.Theme.Leanback.OLED.Browse" parent="App.Theme.Leanback.Browse" />
+    <style name="App.Theme.Leanback.OLED.Player" parent="App.Theme.Leanback.Player" />
+    <!--  End Color scheme: Teal (OLED)  -->
+
+    <!--  Color scheme: Dark Grey (monochrome)  -->
+    <style name="App.Theme.DarkGrey2.OLED.Browse" parent="App.Theme.DarkGrey.OLED.Browse" />
+    <style name="App.Theme.DarkGrey2.OLED.Player" parent="App.Theme.DarkGrey.OLED.Player" />
+    <style name="ProgressBarHorizontal.Grey" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/progress_bar_grey</item>
+    </style>
+    <!--  End Color scheme: Dark Grey (monochrome)  -->
+
+    <!--  Color scheme: Dark Blue  -->
+    <style name="App.Theme.Leanback.Blue.Browse" parent="App.Theme.Leanback.Browse" />
+    <style name="App.Theme.Leanback.Blue.Player" parent="App.Theme.Leanback.Player" />
+    <style name="App.Theme.Leanback.Blue.Preferences" parent="App.Theme.Leanback.Preferences" />
+    <!--  End Color scheme: Dark Blue  -->
+
+    <!--  Color scheme: Dark Blue (OLED)  -->
+    <style name="App.Theme.Leanback.Blue.OLED.Browse" parent="App.Theme.Leanback.Blue.Browse" />
+    <style name="App.Theme.Leanback.Blue.OLED.Player" parent="App.Theme.Leanback.Blue.Player" />
+    <!--  End Color scheme: Dark Blue (OLED)  -->
+    <style name="Tubio.ProgressBar" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/tubio_progress_horizontal</item>
+        <item name="android:minHeight">3dp</item>
+        <item name="android:maxHeight">3dp</item>
+    </style>
+
+    <!-- TUBIO:BROWSE (owned by the browse agent; add theme-level items/styles for that area here) -->
+    <!-- Sidebar list inside the floating glass panel (the glass itself is drawn by lb_headers_fragment.xml) -->
+    <style name="Tubio.Browse.Headers" parent="Widget.Leanback.Headers.VerticalGridView">
+        <item name="android:background">@null</item>
+        <item name="android:paddingStart">@dimen/tubio_browse_sidebar_padding</item>
+        <item name="android:paddingEnd">@dimen/tubio_browse_sidebar_padding</item>
+        <item name="android:paddingTop">@dimen/tubio_space_xxs</item>
+        <item name="android:paddingBottom">@dimen/tubio_space_xxs</item>
+        <item name="android:verticalSpacing">@dimen/tubio_browse_header_spacing</item>
+    </style>
+    <!-- Title bar: orb cluster sits inside the sidebar panel (top-left), clock top-right -->
+    <style name="Tubio.Browse.TitleView" parent="Widget.Leanback.TitleView">
+        <item name="android:paddingStart">@dimen/tubio_browse_title_padding_start</item>
+        <item name="android:paddingTop">@dimen/tubio_browse_title_padding_top</item>
+        <item name="android:paddingEnd">@dimen/tubio_browse_title_padding_end</item>
+        <item name="android:paddingBottom">0dp</item>
+    </style>
+    <!-- /TUBIO:BROWSE -->
+
+    <!-- TUBIO:CARDS (owned by the cards agent; add theme-level items/styles for that area here) -->
+    <style name="Tubio.Card.TitleText" parent="@android:style/TextAppearance">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/tubio_text_primary</item>
+        <item name="android:textSize">@dimen/tubio_card_title_text</item>
+    </style>
+    <style name="Tubio.Card.ContentText" parent="@android:style/TextAppearance">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/tubio_text_secondary</item>
+        <item name="android:textSize">@dimen/tubio_card_content_text</item>
+    </style>
+    <style name="Tubio.Card.RowHeaderText" parent="@android:style/TextAppearance">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/tubio_text_primary</item>
+        <item name="android:textSize">@dimen/tubio_card_row_header_text</item>
+    </style>
+    <!-- Card: transparent info area (no box), text sits right under the rounded thumbnail -->
+    <style name="Tubio.Card.ImageCardView" parent="Widget.Leanback.ImageCardViewStyle">
+        <item name="cardBackground">@android:color/transparent</item>
+        <item name="cardForeground">@android:color/transparent</item>
+        <item name="infoAreaBackground">@android:color/transparent</item>
+        <!-- always show the text under the thumbnail, no Leanback info fade/slide animation -->
+        <item name="infoVisibility">always</item>
+    </style>
+    <style name="Tubio.Card.InfoArea" parent="Widget.Leanback.ImageCardView.InfoAreaStyle">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:paddingStart">@dimen/tubio_space_xxs</item>
+        <item name="android:paddingEnd">@dimen/tubio_space_xxs</item>
+        <item name="android:paddingTop">@dimen/tubio_space_s</item>
+        <item name="android:paddingBottom">@dimen/tubio_space_xs</item>
+    </style>
+    <style name="Tubio.Card.Title" parent="Widget.Leanback.ImageCardView.TitleStyle">
+        <item name="android:textAppearance">@style/Tubio.Card.TitleText</item>
+        <item name="android:layout_marginBottom">@dimen/tubio_space_xxs</item>
+    </style>
+    <style name="Tubio.Card.Content" parent="Widget.Leanback.ImageCardView.ContentStyle">
+        <item name="android:textAppearance">@style/Tubio.Card.ContentText</item>
+    </style>
+    <style name="Tubio.Card.RowHeader" parent="Widget.Leanback.Row.Header">
+        <item name="android:textAppearance">@style/Tubio.Card.RowHeaderText</item>
+        <item name="android:paddingBottom">@dimen/tubio_space_xs</item>
+    </style>
+    <!-- /TUBIO:CARDS -->
+
+    <!-- TUBIO:PLAYER (owned by the player agent; add theme-level items/styles for that area here) -->
+    <!-- /TUBIO:PLAYER -->
+
+    <!-- TUBIO:DIALOGS (owned by the dialogs agent; add theme-level items/styles for that area here) -->
+    <!-- /TUBIO:DIALOGS -->
+
+    <!-- TUBIO:SIGNIN_SEARCH (owned by the signin_search agent; add theme-level items/styles for that area here) -->
+    <!-- /TUBIO:SIGNIN_SEARCH -->
+</resources>

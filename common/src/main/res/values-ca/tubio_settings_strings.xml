@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Reproducció</string>
+    <string name="tubio_settings_subtitles_audio">Subtítols i àudio</string>
+    <string name="tubio_settings_appearance">Aspecte</string>
+    <string name="tubio_settings_link_phone">Vincula el telèfon i el comandament</string>
+    <string name="tubio_settings_advanced">Avançat</string>
+    <string name="tubio_settings_advanced_more">Avançat…</string>
+    <string name="tubio_settings_home_screen">Pantalla d\'inici</string>
+    <string name="tubio_settings_title_every_row">Títol gran a cada fila</string>
+    <string name="tubio_settings_tab_bar">Barra de pestanyes a dalt</string>
+    <string name="tubio_settings_card_size">Mida de les targetes</string>
+    <string name="tubio_remote_vpn_title">Hi ha una VPN activa en aquest televisor</string>
+    <string name="tubio_remote_vpn_hint">Mentre la VPN està activa, els telèfons potser no troben aquest televisor al menú d\'emissió. A l\'app de VPN, exclou Tubio (split tunneling) o permet les connexions LAN. Enllaçar amb un codi de TV sempre funciona.</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Other fullscreen params are set here: leanback-1.0.0\src\main\res\values-v19\values-v19.xml:3 -->
+    <style name="FitSystemWindows" parent="TransparentStatus">
+        <item name="android:fitsSystemWindows">true</item>
+        <item name="android:windowFullscreen">false</item>
+    </style>
+    <style name="BehindSystemWindows" parent="TransparentStatus">
+        <item name="android:fitsSystemWindows">false</item>
+        <item name="android:windowFullscreen">false</item>
+    </style>
+    <style name="TransparentStatus">
+        <!-- Make status and nav bars same color as the app -->
+        <item name="android:windowTranslucentStatus" tools:targetApi="19">true</item>
+        <item name="android:windowTranslucentNavigation" tools:targetApi="19">true</item>
+    </style>
+
+    <!-- TUBIO DIALOGS: glass AlertDialog look (SimpleEditDialog, WebProxyDialog). Overrides AppDialog from sharedutils. -->
+    <style name="AppDialog" parent="AppDialogBase">
+        <item name="android:windowBackground">@drawable/tubio_dialog_alert_bg</item>
+        <item name="android:textColorPrimary">@color/tubio_dialog_alert_text</item>
+        <item name="android:selectableItemBackground">@drawable/tubio_dialog_alert_item_bg</item>
+        <item name="buttonBarNeutralButtonStyle">@style/TubioDialogAlertButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/TubioDialogAlertButton</item>
+        <item name="buttonBarPositiveButtonStyle">@style/TubioDialogAlertButton</item>
+    </style>
+    <style name="TubioDialogAlertButton" parent="AppDialogButtonStyle">
+        <item name="android:textColor">@color/tubio_dialog_alert_text</item>
+        <item name="android:background">@drawable/tubio_dialog_alert_item_bg</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+</resources>

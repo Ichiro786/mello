@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Upstream the reference app strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "the reference app" is replaced with "Convx" -->
+<!-- Translators: Do not modify this file for translations, use the reference app's Weblate instead. -->
+
+<resources>
+    <!-- Bottom navigation -->
+    <string name="songs">Songs</string>
+    <string name="artists">Artists</string>
+    <string name="albums">Albums</string>
+    <string name="playlists">Playlists</string>
+
+    <!-- Top bar -->
+    <plurals name="n_selected">
+        <item quantity="other">%d selected</item>
+    </plurals>
+
+    <!-- Home -->
+    <string name="pin_playlist">Pin Playlist</string>
+
+
+    <!-- History -->
+
+    <!-- Stats -->
+
+    <!-- Search -->
+
+    <!-- Library -->
+
+    <!-- Artist screen -->
+
+    <!-- Album screen -->
+
+    <!-- Playlist -->
+    <string name="liked_songs">Liked songs</string>
+    <string name="downloaded_songs">Downloaded songs</string>
+
+    <!-- Button -->
+    <string name="shuffle">Shuffle</string>
+
+    <!-- Menu -->
+    <string name="start_radio">Start radio</string>
+    <string name="play_next">Play next</string>
+    <string name="downloading">Downloading</string>
+    <string name="remove_from_history">Remove from history</string>
+
+    <!-- Sort menu -->
+
+    <!-- Dialog -->
+    <string name="volume">Volume</string>
+
+    <string name="jam_host_only_toast">Only the host can control playback in this party</string>
+
+
+    <string name="create_playlist">Create playlist</string>
+
+
+
+    <!-- Noun -->
+    <plurals name="n_song">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artists</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d playlist</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="n_apk_found">
+        <item quantity="zero">No APKs found</item>
+        <item quantity="one">%d APK found</item>
+        <item quantity="other">%d APKs found</item>
+    </plurals>
+
+    <!-- Snackbar -->
+
+    <!-- Queue conflict -->
+
+    <!-- Player -->
+    <plurals name="minute">
+        <item quantity="one">1 minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="error_no_internet">No network connection</string>
+    <string name="error_timeout">Timeout</string>
+    <string name="error_unknown">Unknown error</string>
+    <string name="lossless_fallback_to_standard_audio">Lossless unavailable, switched to standard audio</string>
+
+    <!-- Player action -->
+    <string name="action_like">Like</string>
+    <string name="action_remove_like">Remove like</string>
+    <string name="action_shuffle_on">Shuffle on</string>
+    <string name="action_shuffle_off">Shuffle off</string>
+    <string name="repeat_mode_off">Repeat mode off</string>
+    <string name="repeat_mode_one">Repeat current song</string>
+    <string name="repeat_mode_all">Repeat queue</string>
+
+    <!-- Queue Title -->
+
+    <!-- Notification name -->
+    <string name="music_player">Music Player</string>
+
+    <!-- Settings -->
+
+
+    <string name="proxy_type">Proxy type</string>
+
+
+
+
+    <string name="clear_search_history">Clear search history</string>
+
+
+
+
+
+    <!-- JioSaavn Streaming -->
+
+    <!-- Dynamic Search Prompts -->
+
+    <!-- App icon -->
+
+    <!-- Presets / DIY -->
+
+
+
+</resources>

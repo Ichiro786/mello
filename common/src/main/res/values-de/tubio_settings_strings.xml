@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Wiedergabe</string>
+    <string name="tubio_settings_subtitles_audio">Untertitel &amp; Audio</string>
+    <string name="tubio_settings_appearance">Darstellung</string>
+    <string name="tubio_settings_link_phone">Handy &amp; Fernbedienung koppeln</string>
+    <string name="tubio_settings_advanced">Erweitert</string>
+    <string name="tubio_settings_advanced_more">Erweitert…</string>
+    <string name="tubio_settings_home_screen">Startbildschirm</string>
+    <string name="tubio_settings_title_every_row">Großer Titel in jeder Reihe</string>
+    <string name="tubio_settings_tab_bar">Tab-Leiste oben</string>
+    <string name="tubio_settings_card_size">Kartengröße</string>
+    <string name="tubio_remote_vpn_title">Auf diesem Fernseher ist ein VPN aktiv</string>
+    <string name="tubio_remote_vpn_hint">Solange ein VPN läuft, finden Handys diesen Fernseher eventuell nicht im Cast-Menü. Nimm Tubio in der VPN-App aus (Split-Tunneling) oder erlaube LAN-Verbindungen. Die Verknüpfung per TV-Code funktioniert immer.</string>
+</resources>

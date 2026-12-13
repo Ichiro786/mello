@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">YouTube‌కు సైన్ ఇన్ చేయండి</string>
+    <string name="tubio_signin_steps">1. మీ ఫోన్‌తో కోడ్‌ను స్కాన్ చేయండి లేదా ఏదైనా పరికరంలో %1$s తెరవండి.\n2. క్రింద చూపిన కోడ్‌ను నమోదు చేయండి.\n3. ఇక్కడికి తిరిగి వచ్చి పూర్తయింది ఎంచుకోండి.</string>
+    <string name="tubio_signin_subtitle">మీ ఫోన్‌ను ఉపయోగించండి. ఈ స్క్రీన్ దానంతట అదే అప్‌డేట్ అవుతుంది.</string>
+    <string name="tubio_signin_scan">మీ ఫోన్ కెమెరాతో స్కాన్ చేయండి</string>
+    <string name="tubio_signin_or">లేదా</string>
+    <string name="tubio_signin_goto">ఏదైనా ఫోన్ లేదా కంప్యూటర్‌లో ఇక్కడికి వెళ్లండి</string>
+    <string name="tubio_signin_enter_code">మరియు ఈ కోడ్‌ను నమోదు చేయండి</string>
+    <string name="tubio_signin_waiting">మీరు సైన్ ఇన్ చేసే వరకు వేచి ఉంది…</string>
+    <string name="tubio_signin_loading">కోడ్ పొందుతోంది…</string>
+    <string name="tubio_signin_cancel">రద్దు చేయండి</string>
+    <string name="tubio_signin_tv_browser">టీవీ బ్రౌజర్‌ను ఉపయోగించండి</string>
+    <string name="tubio_profiles_title">ఎవరు చూస్తున్నారు?</string>
+    <string name="tubio_profiles_guest">అతిథి</string>
+    <string name="tubio_profiles_add">ప్రొఫైల్‌ను జోడించండి</string>
+    <string name="tubio_adddevice_title">మీ ఫోన్‌ను లింక్ చేయండి</string>
+    <string name="tubio_adddevice_subtitle">మీ ఫోన్‌లో YouTube యాప్‌ను తెరిచి, సెట్టింగ్‌లు &gt; టీవీలో చూడండి &gt; టీవీ కోడ్‌ను నమోదు చేయండి వద్దకు వెళ్లండి.</string>
+    <string name="tubio_adddevice_enter_code">ఈ టీవీ కోడ్‌ను నమోదు చేయండి</string>
+    <string name="tubio_adddevice_loading">కోడ్ పొందుతోంది…</string>
+    <string name="tubio_adddevice_waiting">మీ ఫోన్ కోసం వేచి ఉంది…</string>
+    <string name="tubio_player_more">మరిన్ని</string>
+    <string name="lb_search_bar_hint">YouTube‌లో వెతకండి</string>
+</resources>

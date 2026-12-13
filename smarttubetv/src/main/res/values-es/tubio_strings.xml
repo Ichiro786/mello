@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Iniciar sesión en YouTube</string>
+    <string name="tubio_signin_steps">1. Escanea el código con tu teléfono o abre %1$s en cualquier dispositivo.\n2. Introduce el código que aparece abajo.\n3. Vuelve aquí y elige Listo.</string>
+    <string name="tubio_signin_subtitle">Usa tu teléfono. Esta pantalla se actualiza sola.</string>
+    <string name="tubio_signin_scan">Escanea con la cámara de tu teléfono</string>
+    <string name="tubio_signin_or">o</string>
+    <string name="tubio_signin_goto">En cualquier teléfono u ordenador, ve a</string>
+    <string name="tubio_signin_enter_code">e introduce este código</string>
+    <string name="tubio_signin_waiting">Esperando a que inicies sesión…</string>
+    <string name="tubio_signin_loading">Obteniendo un código…</string>
+    <string name="tubio_signin_cancel">Cancelar</string>
+    <string name="tubio_signin_tv_browser">Usar el navegador de la TV</string>
+    <string name="tubio_profiles_title">¿Quién está viendo?</string>
+    <string name="tubio_profiles_guest">Invitado</string>
+    <string name="tubio_profiles_add">Añadir perfil</string>
+    <string name="tubio_adddevice_title">Vincula tu teléfono</string>
+    <string name="tubio_adddevice_subtitle">Abre la aplicación de YouTube en tu teléfono y ve a Ajustes &gt; Ver en la TV &gt; Introducir código de TV.</string>
+    <string name="tubio_adddevice_enter_code">Introduce este código de TV</string>
+    <string name="tubio_adddevice_loading">Obteniendo un código…</string>
+    <string name="tubio_adddevice_waiting">Esperando a tu teléfono…</string>
+    <string name="tubio_player_more">Más</string>
+    <string name="lb_search_bar_hint">Buscar en YouTube</string>
+</resources>

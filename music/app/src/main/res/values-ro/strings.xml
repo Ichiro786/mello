@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">Melodii</string>
+    <string name="artists">Artiști</string>
+    <string name="albums">Albume</string>
+    <string name="playlists">Playlisturi</string>
+    <string name="liked_songs">Melodii apreciate</string>
+    <string name="downloaded_songs">Melodii descărcate</string>
+    <string name="shuffle">Amestecă</string>
+    <string name="start_radio">Pornește radioul</string>
+    <string name="play_next">Redă următoarea</string>
+    <string name="downloading">Se descarcă</string>
+    <string name="remove_from_history">Elimină din istoric</string>
+    <string name="volume">Volum</string>
+    <string name="create_playlist">Creează playlist</string>
+    <plurals name="n_song">
+        <item quantity="one">%d melodie</item>
+        <item quantity="few">%d melodii</item>
+        <item quantity="other">%d de melodii</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d artist</item>
+        <item quantity="few">%d artiști</item>
+        <item quantity="other">%d de artiști</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d album</item>
+        <item quantity="few">%d albume</item>
+        <item quantity="other">%d de albume</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d playlist</item>
+        <item quantity="few">%d playlisturi</item>
+        <item quantity="other">%d de playlisturi</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d săptămână</item>
+        <item quantity="few">%d săptămâni</item>
+        <item quantity="other">%d de săptămâni</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d lună</item>
+        <item quantity="few">%d luni</item>
+        <item quantity="other">%d de luni</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d an</item>
+        <item quantity="few">%d ani</item>
+        <item quantity="other">%d de ani</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">Un minut</item>
+        <item quantity="few">%d minute</item>
+        <item quantity="other">%d de minute</item>
+    </plurals>
+    <string name="error_no_internet">Fără conexiune la rețea</string>
+    <string name="error_timeout">Timeout</string>
+    <string name="error_unknown">Eroare necunoscută</string>
+    <string name="action_like">Apreciază</string>
+    <string name="action_remove_like">Elimină aprecierea</string>
+    <string name="action_shuffle_on">Amestecare pornită</string>
+    <string name="action_shuffle_off">Amestecare oprită</string>
+    <string name="repeat_mode_off">Mod repetare oprit</string>
+    <string name="repeat_mode_one">Repetă melodia curentă</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d selectat</item>
+        <item quantity="few">%d selectate</item>
+        <item quantity="other">%d selectate</item>
+    </plurals>
+    <string name="repeat_mode_all">Repetă coada</string>
+    <string name="music_player">Player de muzică</string>
+    <string name="proxy_type">Tip proxy</string>
+    <string name="clear_search_history">Șterge istoricul căutărilor</string>
+    Convx folosește biblioteca KizzyRPC pentru a-ți seta statusul contului tău de Discord. Acest lucru presupune folosirea conexiunii Discord Gateway, ceea ce ar putea fi considerată o încălcare a Termenilor serviciului Discord. Însă, nu există cazuri cunoscute de conturi de utilizator care au fost suspendate din acest motiv. Folosește pe propriul tău risc.\n\nConvx îți va extrage doar token-ul. Orice altceva este stocat local.
+</resources>

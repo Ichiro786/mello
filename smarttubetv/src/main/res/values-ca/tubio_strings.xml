@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Inicia la sessió a YouTube</string>
+    <string name="tubio_signin_steps">1. Escaneja el codi amb el telèfon o obre %1$s en qualsevol dispositiu.\n2. Introdueix el codi que es mostra a sota.\n3. Torna aquí i tria Fet.</string>
+    <string name="tubio_signin_subtitle">Fes servir el telèfon. Aquesta pantalla s\'actualitza sola.</string>
+    <string name="tubio_signin_scan">Escaneja amb la càmera del telèfon</string>
+    <string name="tubio_signin_or">o</string>
+    <string name="tubio_signin_goto">En qualsevol telèfon o ordinador, ves a</string>
+    <string name="tubio_signin_enter_code">i introdueix aquest codi</string>
+    <string name="tubio_signin_waiting">Esperant que inicis la sessió…</string>
+    <string name="tubio_signin_loading">Obtenint un codi…</string>
+    <string name="tubio_signin_cancel">Cancel·la</string>
+    <string name="tubio_signin_tv_browser">Utilitza el navegador del televisor</string>
+    <string name="tubio_profiles_title">Qui està mirant?</string>
+    <string name="tubio_profiles_guest">Convidat</string>
+    <string name="tubio_profiles_add">Afegeix un perfil</string>
+    <string name="tubio_adddevice_title">Vincula el telèfon</string>
+    <string name="tubio_adddevice_subtitle">Obre l\'aplicació de YouTube al telèfon i ves a Configuració &gt; Mira a la TV &gt; Introdueix el codi de TV.</string>
+    <string name="tubio_adddevice_enter_code">Introdueix aquest codi de TV</string>
+    <string name="tubio_adddevice_loading">Obtenint un codi…</string>
+    <string name="tubio_adddevice_waiting">Esperant el telèfon…</string>
+    <string name="tubio_player_more">Més</string>
+    <string name="lb_search_bar_hint">Cerca a YouTube</string>
+</resources>

@@ -1,0 +1,22 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:banner="@drawable/selka_preview_banner"
+        android:icon="@drawable/ic_selka_preview"
+        android:label="@string/expressive_selka_name"
+        android:logo="@drawable/ic_selka_preview"
+        tools:replace="android:banner,android:icon,android:label,android:logo">
+        <!-- System-wide TV suggestions are NOT the in-app Compose Search tab.
+             Keep both global entry points closed until profile/late-callback checks pass. -->
+        <activity
+            android:name="com.liskovsoft.leanbackassistant.search.SearchableActivity"
+            android:enabled="false"
+            android:exported="false"
+            tools:replace="android:exported" />
+        <provider
+            android:name="com.liskovsoft.leanbackassistant.search.VideoContentProvider"
+            android:enabled="false"
+            android:exported="false"
+            tools:replace="android:exported" />
+    </application>
+</manifest>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DESIGN SYSTEM: spacing, radii, type sizes. TV canvas is ~960x540dp. -->
+<resources>
+    <!-- Radii -->
+    <dimen name="tubio_radius_panel">24dp</dimen>
+    <dimen name="tubio_radius_card">12dp</dimen>
+    <dimen name="tubio_radius_pill">20dp</dimen>
+    <dimen name="tubio_radius_item">12dp</dimen>
+    <dimen name="tubio_radius_small">8dp</dimen>
+
+    <!-- Spacing scale -->
+    <dimen name="tubio_space_xxs">2dp</dimen>
+    <dimen name="tubio_space_xs">4dp</dimen>
+    <dimen name="tubio_space_s">8dp</dimen>
+    <dimen name="tubio_space_m">12dp</dimen>
+    <dimen name="tubio_space_l">16dp</dimen>
+    <dimen name="tubio_space_xl">24dp</dimen>
+    <dimen name="tubio_space_xxl">32dp</dimen>
+    <dimen name="tubio_screen_margin_h">48dp</dimen>
+    <dimen name="tubio_screen_margin_v">27dp</dimen>
+
+    <!-- Glass stroke -->
+    <dimen name="tubio_stroke">1dp</dimen>
+
+    <!-- Sidebar -->
+    <dimen name="tubio_sidebar_width">190dp</dimen>
+    <dimen name="tubio_sidebar_margin">14dp</dimen>
+    <dimen name="tubio_sidebar_item_height">34dp</dimen>
+    <dimen name="tubio_sidebar_icon">20dp</dimen>
+
+    <!-- Controls -->
+    <dimen name="tubio_icon_button">40dp</dimen>
+    <dimen name="tubio_icon">20dp</dimen>
+    <dimen name="tubio_pill_height">36dp</dimen>
+    <dimen name="tubio_progress_height">5dp</dimen>
+    <dimen name="tubio_progress_height_focused">8dp</dimen>
+
+    <!-- Type scale (sp) -->
+    <dimen name="tubio_text_large_title">34sp</dimen>
+    <dimen name="tubio_text_title">24sp</dimen>
+    <dimen name="tubio_text_headline">17sp</dimen>
+    <dimen name="tubio_text_body">15sp</dimen>
+    <dimen name="tubio_text_callout">14sp</dimen>
+    <dimen name="tubio_text_caption">12sp</dimen>
+    <dimen name="tubio_text_footnote">11sp</dimen>
+
+    <!-- Motion (used as integer ms in code via R.integer) -->
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Zrušiť</string>
+    <plurals name="n_element">
+        <item quantity="one">%d prvok</item>
+        <item quantity="few">%d prvky</item>
+        <item quantity="many">%d prvkov</item>
+        <item quantity="other">%d prvkov</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d raz</item>
+        <item quantity="few">%d krát</item>
+        <item quantity="many">%d krát</item>
+        <item quantity="other">%d krát</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">1 sekunda</item>
+        <item quantity="few">%d sekundy</item>
+        <item quantity="many">%d sekúnd</item>
+        <item quantity="other">%d sekúnd</item>
+    </plurals>
+    <string name="check_for_updates">Automaticky kontrolovať aktualizácie</string>
+    <string name="update_available_title">Aktualizácia je k dispozícii</string>
+    <string name="update_channel_name">Aktualizácie aplikácií</string>
+    <string name="update_channel_desc">Upozornenia na nové verzie</string>
+    Piesne, ktoré sa mi páčia/nepáčia, sa mi páčia na Last.fm, keď sa mi páčia/nepáčia na Convxe
+    Convx
+    Ďakujeme za počúvanie s Convxom!
+    Convx Logo
+    <string name="enable">Povoliť</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static "blurred" gradient: indigo base with a peach glow top-left and a blue glow top-right. No runtime blur. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270"
+                android:startColor="@color/tubio_profiles_bg_bottom"
+                android:endColor="@color/tubio_profiles_bg_base"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.15" android:centerY="0.12" android:gradientRadius="75%p"
+                android:startColor="@color/tubio_profiles_glow_peach"
+                android:endColor="@color/tubio_profiles_glow_peach_end"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.9" android:centerY="0.1" android:gradientRadius="65%p"
+                android:startColor="@color/tubio_profiles_glow_blue"
+                android:endColor="@color/tubio_profiles_glow_blue_end"/>
+        </shape>
+    </item>
+</layer-list>

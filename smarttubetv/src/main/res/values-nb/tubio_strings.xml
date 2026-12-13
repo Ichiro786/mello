@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Logg på YouTube</string>
+    <string name="tubio_signin_steps">1. Skann koden med telefonen, eller åpne %1$s på en hvilken som helst enhet.\n2. Skriv inn koden som vises under.\n3. Kom tilbake hit og velg Ferdig.</string>
+    <string name="tubio_signin_subtitle">Bruk telefonen. Denne skjermen oppdateres av seg selv.</string>
+    <string name="tubio_signin_scan">Skann med telefonens kamera</string>
+    <string name="tubio_signin_or">eller</string>
+    <string name="tubio_signin_goto">Gå til</string>
+    <string name="tubio_signin_enter_code">og skriv inn denne koden</string>
+    <string name="tubio_signin_waiting">Venter på at du logger på…</string>
+    <string name="tubio_signin_loading">Henter en kode…</string>
+    <string name="tubio_signin_cancel">Avbryt</string>
+    <string name="tubio_signin_tv_browser">Bruk TV-nettleser</string>
+    <string name="tubio_profiles_title">Hvem ser på?</string>
+    <string name="tubio_profiles_guest">Gjest</string>
+    <string name="tubio_profiles_add">Legg til profil</string>
+    <string name="tubio_adddevice_title">Koble til telefonen</string>
+    <string name="tubio_adddevice_subtitle">Åpne YouTube-appen på telefonen og gå til Innstillinger &gt; Se på TV &gt; Skriv inn TV-kode.</string>
+    <string name="tubio_adddevice_enter_code">Skriv inn denne TV-koden</string>
+    <string name="tubio_adddevice_loading">Henter en kode…</string>
+    <string name="tubio_adddevice_waiting">Venter på telefonen…</string>
+    <string name="tubio_player_more">Mer</string>
+    <string name="lb_search_bar_hint">Søk på YouTube</string>
+</resources>

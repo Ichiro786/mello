@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO:SIGNIN_SEARCH tokens. Overrides of lb_search_bar_* library colors/integers only affect the search bar. -->
+<resources>
+    <!-- Sign-in background blobs (cheap radial gradients, no blur) -->
+    <color name="tubio_signin_blob_warm">#59E8845A</color>
+    <color name="tubio_signin_blob_cool">#4D4A8FD8</color>
+    <color name="tubio_signin_blob_none">#00000000</color>
+    <color name="tubio_signin_bg_base">#FF0E1016</color>
+
+    <!-- Pastel avatar backgrounds -->
+    <color name="tubio_signin_pastel_pink">#FFFAC7D6</color>
+    <color name="tubio_signin_pastel_blue">#FFC5E5FB</color>
+    <color name="tubio_signin_pastel_green">#FFC4F0CC</color>
+    <color name="tubio_signin_pastel_yellow">#FFFBE9A8</color>
+    <color name="tubio_signin_pastel_lilac">#FFDCCFF7</color>
+    <color name="tubio_signin_avatar_text">#B3101012</color>
+
+    <!-- Search -->
+    <color name="tubio_search_orb">#9E3A3A42</color>
+    <color name="tubio_search_orb_bright">#FFF5F5F7</color>
+    <color name="tubio_search_orb_icon">#FFFFFFFF</color>
+
+    <!-- Override leanback SearchBar colors (text on glass is white) -->
+    <color name="lb_search_bar_text">#FFFFFFFF</color>
+    <color name="lb_search_bar_hint">#A6FFFFFF</color>
+    <color name="lb_search_bar_text_speech_mode">#FFFFFFFF</color>
+    <color name="lb_search_bar_hint_speech_mode">#A6FFFFFF</color>
+    <!-- SearchBar fades the field background by this alpha (0-255); keep glass fully visible -->
+    <integer name="lb_search_bar_text_mode_background_alpha">255</integer>
+    <integer name="lb_search_bar_speech_mode_background_alpha">255</integer>
+
+    <!-- Search bar hint (SearchBar reads lb_search_bar_hint) -->
+    <string name="lb_search_bar_hint">Search YouTube</string>
+
+    <!-- Sign-in copy (plain language) -->
+    <string name="tubio_signin_title">Sign in to YouTube</string>
+    <string name="tubio_signin_steps">1. Scan the square with your phone, or open %1$s on any device.\n2. Enter the code shown below.\n3. Come back here and choose Done.</string>
+</resources>

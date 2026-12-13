@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Afspelen</string>
+    <string name="tubio_settings_subtitles_audio">Ondertitels en audio</string>
+    <string name="tubio_settings_appearance">Weergave</string>
+    <string name="tubio_settings_link_phone">Telefoon en afstandsbediening koppelen</string>
+    <string name="tubio_settings_advanced">Geavanceerd</string>
+    <string name="tubio_settings_advanced_more">Geavanceerd…</string>
+    <string name="tubio_settings_home_screen">Startscherm</string>
+    <string name="tubio_settings_title_every_row">Grote titel bij elke rij</string>
+    <string name="tubio_settings_tab_bar">Tabbalk bovenaan</string>
+    <string name="tubio_settings_card_size">Kaartgrootte</string>
+    <string name="tubio_remote_vpn_title">Er is een VPN actief op deze tv</string>
+    <string name="tubio_remote_vpn_hint">Zolang een VPN aanstaat, vinden telefoons deze tv mogelijk niet in het cast-menu. Sluit Tubio uit in de VPN-app (split tunneling) of sta LAN-verbindingen toe. Koppelen met een tv-code werkt altijd.</string>
+</resources>

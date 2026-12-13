@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Επισκέπτης</string>
+    <string name="tubio_header_more">Περισσότερα</string>
+    <string name="tubio_header_live">Ζωντανά</string>
+    <string name="tubio_browse_search">Αναζήτηση</string>
+    <string name="tubio_browse_group_pinned">Κανάλια και λίστες αναπαραγωγής</string>
+    <string name="tubio_player_popover_off">Ανενεργό</string>
+    <string name="tubio_player_popover_audio">Ήχος</string>
+    <string name="tubio_player_popover_speed">Ταχύτητα</string>
+    <string name="tubio_player_popover_subtitle_style">Στυλ υποτίτλων…</string>
+    <string name="tubio_player_popover_more_speeds">Περισσότερες ταχύτητες…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (αυτόματα δημιουργημένοι)</string>
+    <string name="tubio_player_popover_original">%1$s (πρωτότυπο)</string>
+</resources>

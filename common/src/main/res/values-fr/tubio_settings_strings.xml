@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Lecture</string>
+    <string name="tubio_settings_subtitles_audio">Sous-titres et audio</string>
+    <string name="tubio_settings_appearance">Apparence</string>
+    <string name="tubio_settings_link_phone">Associer téléphone et télécommande</string>
+    <string name="tubio_settings_advanced">Avancé</string>
+    <string name="tubio_settings_advanced_more">Avancé…</string>
+    <string name="tubio_settings_home_screen">Écran d\'accueil</string>
+    <string name="tubio_settings_title_every_row">Grand titre sur chaque rangée</string>
+    <string name="tubio_settings_tab_bar">Barre d\'onglets en haut</string>
+    <string name="tubio_settings_card_size">Taille des vignettes</string>
+    <string name="tubio_remote_vpn_title">Un VPN est actif sur ce téléviseur</string>
+    <string name="tubio_remote_vpn_hint">Tant qu\'un VPN est actif, les téléphones peuvent ne pas trouver ce téléviseur dans le menu Caster. Dans l\'app VPN, excluez Tubio (split tunneling) ou autorisez les connexions LAN. L\'association avec un code TV fonctionne toujours.</string>
+</resources>

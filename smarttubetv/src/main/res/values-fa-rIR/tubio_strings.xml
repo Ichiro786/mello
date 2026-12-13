@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">ورود به YouTube</string>
+    <string name="tubio_signin_steps">۱. کد را با تلفن خود اسکن کنید یا %1$s را در هر دستگاهی باز کنید.\n۲. کد نمایش‌داده‌شده در زیر را وارد کنید.\n۳. به اینجا برگردید و «تمام» را انتخاب کنید.</string>
+    <string name="tubio_signin_subtitle">از تلفن خود استفاده کنید. این صفحه خودکار به‌روز می‌شود.</string>
+    <string name="tubio_signin_scan">با دوربین تلفن اسکن کنید</string>
+    <string name="tubio_signin_or">یا</string>
+    <string name="tubio_signin_goto">در هر تلفن یا رایانه‌ای به این نشانی بروید</string>
+    <string name="tubio_signin_enter_code">و این کد را وارد کنید</string>
+    <string name="tubio_signin_waiting">در انتظار ورود شما…</string>
+    <string name="tubio_signin_loading">در حال دریافت کد…</string>
+    <string name="tubio_signin_cancel">لغو</string>
+    <string name="tubio_signin_tv_browser">استفاده از مرورگر تلویزیون</string>
+    <string name="tubio_profiles_title">چه کسی تماشا می‌کند؟</string>
+    <string name="tubio_profiles_guest">مهمان</string>
+    <string name="tubio_profiles_add">افزودن نمایه</string>
+    <string name="tubio_adddevice_title">اتصال تلفن</string>
+    <string name="tubio_adddevice_subtitle">برنامه YouTube را در تلفن خود باز کنید و به تنظیمات &gt; تماشا در تلویزیون &gt; وارد کردن کد تلویزیون بروید.</string>
+    <string name="tubio_adddevice_enter_code">این کد تلویزیون را وارد کنید</string>
+    <string name="tubio_adddevice_loading">در حال دریافت کد…</string>
+    <string name="tubio_adddevice_waiting">در انتظار تلفن شما…</string>
+    <string name="tubio_player_more">بیشتر</string>
+    <string name="lb_search_bar_hint">جستجو در YouTube</string>
+</resources>

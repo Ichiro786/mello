@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_element">
+        <item quantity="other">%d要素</item>
+    </plurals>
+    <string name="cancel">キャンセル</string>
+    <plurals name="seconds">
+        <item quantity="other">%d秒</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="other">%d回</item>
+    </plurals>
+    <string name="check_for_updates">自動でアップデートを確認する</string>
+    <string name="update_available_title">アップデートが利用可能です</string>
+    <string name="update_channel_name">アプリをアップデート</string>
+    <string name="update_channel_desc">新しいバージョンの通知</string>
+    Convxで曲に高評価/低評価をつけると、Last.fmでもラブ/アンラブされます
+    <string name="listen_together">Listen Together</string>
+    Convx
+    Convxに移動
+    <string name="listen_together_notification_channel_name">Listen Together</string>
+    Convxのクラッシュレポート
+    Convxで聴いてくれてありがとう！
+    Convxロゴ
+    Convxを制作したMO Agamyに特別な感謝を
+    <plurals name="profiles_count">
+        <item quantity="other">%dプロファイル</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="other">%dバンド</item>
+    </plurals>
+    Convxで再生中
+    <string name="failed_to_parse_proxy">プロキシURLを解析できません。</string>
+    タップしてConvxを開く
+    タップしてConvxを開く
+    <string name="listen_together_join_request_notification">%1$sがルームへの参加を希望しています</string>
+    <string name="listen_together_notification_channel_desc">Listen Togetherのイベント通知</string>
+    <string name="listen_together_suggestion_sent">ホストに提案を送信しました！</string>
+    <string name="listen_together_suggestion_received">%1$sが%2$sをリクエストしました</string>
+    <string name="reject">拒否</string>
+    <string name="approve">承認</string>
+    <string name="listen_together_room_created">ルームを作成しました：%s</string>
+    <string name="enable">有効化</string>
+    Convxで再生
+    Convxで再生中
+    Convxで視聴中
+    Convxで大会に参加中
+</resources>

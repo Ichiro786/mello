@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="artists">కళాకారులు</string>
+    <string name="liked_songs">నచ్చిన పాటలు</string>
+    <string name="remove_from_history">చరిత్ర నుంచి తొలగించు</string>
+    <string name="volume">శబ్దం</string>
+    <plurals name="n_year">
+        <item quantity="one">%d సంవత్సరం</item>
+        <item quantity="other">%d ఏళ్లు</item>
+    </plurals>
+    <string name="error_timeout">సమయం ముగిసింది</string>
+    <string name="error_unknown">తేలియని లోపం</string>
+    <plurals name="n_song">
+        <item quantity="one">%d పాట</item>
+        <item quantity="other">%dపాటలు</item>
+    </plurals>
+    <string name="action_like">ఇష్టం</string>
+    <string name="action_remove_like">ఇష్ట పడిన వాటిని తోలగించు</string>
+    <string name="songs">పాటలు</string>
+    <string name="play_next">తరువాతి పాట</string>
+    <plurals name="minute">
+        <item quantity="one">ఒక నిమిషం</item>
+        <item quantity="other">%d నిమిషాలు</item>
+    </plurals>
+    <string name="repeat_mode_one">ఈ పాటని మళ్ళీ వినిపించు</string>
+    <string name="albums">ఆల్బమ్‌లు</string>
+    <string name="playlists">ప్లేలిస్ట్‌లు</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d ఎంచుకోబడింది</item>
+        <item quantity="other">%d ఎంచుకోబడినవి</item>
+    </plurals>
+    <string name="downloading">డౌన్‌లోడ్ అవుతోంది</string>
+    <string name="create_playlist">ప్లేలిస్ట్ను సృష్టించుకోండి</string>
+    <plurals name="n_artist">
+        <item quantity="one">%d కళాకారుడు</item>
+        <item quantity="other">%d కళాకారులు</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d సంకలనం</item>
+        <item quantity="other">%d సంకలనాలు</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d ప్లేలిస్ట్</item>
+        <item quantity="other">%d ప్లేలిస్ట్‌లు</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d వారం</item>
+        <item quantity="other">%d వారాలు</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d నెల</item>
+        <item quantity="other">%d నెలలు</item>
+    </plurals>
+    <string name="error_no_internet">నెట్వర్క్ కనెక్షన్ లేదు</string>
+    <string name="action_shuffle_on">కలాపటం ఆన్ చేయబడిండి</string>
+    <string name="action_shuffle_off">కలాపటం ఆఫ్ చేయబడిండి</string>
+    <string name="repeat_mode_off">పునరావృత విధానం ఆఫ్ చేయబడిండి</string>
+    <string name="repeat_mode_all">పునరావృత వరుస</string>
+    <string name="music_player">సంగీత ప్లేయర్</string>
+    <string name="downloaded_songs">డౌన్‌లోడ్ చేసిన పాటలు</string>
+    <string name="shuffle">కలాపటం</string>
+    <string name="start_radio">ఆకాశవాణి నీ మొదళ్ళు పెట్టండి</string>
+    <string name="proxy_type">ప్రాక్సీ రకం</string>
+    <string name="clear_search_history">శోధన చరిత్రను క్లియర్ చేయండి</string>
+</resources>

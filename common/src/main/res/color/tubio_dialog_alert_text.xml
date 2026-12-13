@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DIALOGS: alert dialog text. Dark on the white focus pill, white otherwise. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="#FF101012"/>
+    <item android:state_pressed="true" android:color="#FF101012"/>
+    <item android:color="#FFFFFFFF"/>
+</selector>

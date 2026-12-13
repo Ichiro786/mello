@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TUBIO: colour schemes ("Settings > Interface > Colour scheme").
+    Glass surfaces, the page background and the progress accent read these theme attributes, and MotherActivity
+    overlays the chosen Tubio.Palette.* style on every screen (MainUIData.ColorScheme.paletteThemeResId).
+    The base app themes carry the Graphite defaults, so any context without an overlay still resolves them.
+-->
+<resources>
+    <attr name="tubioBackground" format="color"/>
+    <attr name="tubioGlassFill" format="color"/>
+    <attr name="tubioGlassFillLight" format="color"/>
+    <attr name="tubioGlassFillDense" format="color"/>
+    <attr name="tubioPanelFill" format="color"/>
+    <attr name="tubioCapsuleFill" format="color"/>
+    <attr name="tubioAccent" format="color"/>
+
+    <!-- Palette colours (resources, so attributes resolve to a resource id: UriBackgroundManager needs one) -->
+    <color name="tubio_palette_graphite_background">#FF0B0B0D</color>
+    <color name="tubio_palette_graphite_glass_fill">#C72A2A30</color>
+    <color name="tubio_palette_graphite_glass_fill_light">#9E3A3A42</color>
+    <color name="tubio_palette_graphite_glass_fill_dense">#E6202024</color>
+    <color name="tubio_palette_graphite_panel_fill">#B3585A62</color>
+    <color name="tubio_palette_graphite_capsule_fill">#8C3A3A40</color>
+    <color name="tubio_palette_graphite_accent">#FFFFFFFF</color>
+    <color name="tubio_palette_teal_background">#FF06100F</color>
+    <color name="tubio_palette_teal_glass_fill">#C71E3431</color>
+    <color name="tubio_palette_teal_glass_fill_light">#9E2C4844</color>
+    <color name="tubio_palette_teal_glass_fill_dense">#E6132422</color>
+    <color name="tubio_palette_teal_panel_fill">#B3456461</color>
+    <color name="tubio_palette_teal_capsule_fill">#8C24423F</color>
+    <color name="tubio_palette_teal_accent">#FF4FD1C5</color>
+    <color name="tubio_palette_crimson_background">#FF110708</color>
+    <color name="tubio_palette_crimson_glass_fill">#C73A2226</color>
+    <color name="tubio_palette_crimson_glass_fill_light">#9E523036</color>
+    <color name="tubio_palette_crimson_glass_fill_dense">#E628161A</color>
+    <color name="tubio_palette_crimson_panel_fill">#B36E4A50</color>
+    <color name="tubio_palette_crimson_capsule_fill">#8C4A262C</color>
+    <color name="tubio_palette_crimson_accent">#FFFF5A5F</color>
+    <color name="tubio_palette_oled_background">#FF000000</color>
+    <color name="tubio_palette_oled_glass_fill">#C71C1C1F</color>
+    <color name="tubio_palette_oled_glass_fill_light">#9E2A2A2F</color>
+    <color name="tubio_palette_oled_glass_fill_dense">#E6111113</color>
+    <color name="tubio_palette_oled_panel_fill">#B33A3B40</color>
+    <color name="tubio_palette_oled_capsule_fill">#8C26262A</color>
+    <color name="tubio_palette_oled_accent">#FFFFFFFF</color>
+    <color name="tubio_palette_teal_oled_glass_fill">#C7152321</color>
+    <color name="tubio_palette_teal_oled_panel_fill">#B3304846</color>
+    <color name="tubio_palette_teal_oled_capsule_fill">#8C1A2E2C</color>
+    <color name="tubio_palette_teal_oled_accent">#FF4FD1C5</color>
+    <color name="tubio_palette_mono_glass_fill">#C7202020</color>
+    <color name="tubio_palette_mono_glass_fill_light">#9E303030</color>
+    <color name="tubio_palette_mono_panel_fill">#B3404040</color>
+    <color name="tubio_palette_mono_capsule_fill">#8C2A2A2A</color>
+    <color name="tubio_palette_mono_accent">#FFBDBDBD</color>
+    <color name="tubio_palette_blue_background">#FF060A15</color>
+    <color name="tubio_palette_blue_glass_fill">#C71F2940</color>
+    <color name="tubio_palette_blue_glass_fill_light">#9E2D3A58</color>
+    <color name="tubio_palette_blue_glass_fill_dense">#E6141B2D</color>
+    <color name="tubio_palette_blue_panel_fill">#B3485876</color>
+    <color name="tubio_palette_blue_capsule_fill">#8C26324E</color>
+    <color name="tubio_palette_blue_accent">#FF64A8FF</color>
+    <color name="tubio_palette_blue_oled_glass_fill">#C7161D2C</color>
+    <color name="tubio_palette_blue_oled_panel_fill">#B3344260</color>
+    <color name="tubio_palette_blue_oled_capsule_fill">#8C1C2640</color>
+    <color name="tubio_palette_blue_oled_accent">#FF64A8FF</color>
+
+    <!-- Graphite: the default look -->
+    <style name="Tubio.Palette" parent="">
+        <item name="tubioBackground">@color/tubio_palette_graphite_background</item>
+        <item name="tubioGlassFill">@color/tubio_palette_graphite_glass_fill</item>
+        <item name="tubioGlassFillLight">@color/tubio_palette_graphite_glass_fill_light</item>
+        <item name="tubioGlassFillDense">@color/tubio_palette_graphite_glass_fill_dense</item>
+        <item name="tubioPanelFill">@color/tubio_palette_graphite_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_graphite_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_graphite_accent</item>
+    </style>
+
+    <style name="Tubio.Palette.Graphite"/>
+
+    <style name="Tubio.Palette.Teal">
+        <item name="tubioBackground">@color/tubio_palette_teal_background</item>
+        <item name="tubioGlassFill">@color/tubio_palette_teal_glass_fill</item>
+        <item name="tubioGlassFillLight">@color/tubio_palette_teal_glass_fill_light</item>
+        <item name="tubioGlassFillDense">@color/tubio_palette_teal_glass_fill_dense</item>
+        <item name="tubioPanelFill">@color/tubio_palette_teal_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_teal_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_teal_accent</item>
+    </style>
+
+    <style name="Tubio.Palette.Crimson">
+        <item name="tubioBackground">@color/tubio_palette_crimson_background</item>
+        <item name="tubioGlassFill">@color/tubio_palette_crimson_glass_fill</item>
+        <item name="tubioGlassFillLight">@color/tubio_palette_crimson_glass_fill_light</item>
+        <item name="tubioGlassFillDense">@color/tubio_palette_crimson_glass_fill_dense</item>
+        <item name="tubioPanelFill">@color/tubio_palette_crimson_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_crimson_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_crimson_accent</item>
+    </style>
+
+    <style name="Tubio.Palette.Oled">
+        <item name="tubioBackground">@color/tubio_palette_oled_background</item>
+        <item name="tubioGlassFill">@color/tubio_palette_oled_glass_fill</item>
+        <item name="tubioGlassFillLight">@color/tubio_palette_oled_glass_fill_light</item>
+        <item name="tubioGlassFillDense">@color/tubio_palette_oled_glass_fill_dense</item>
+        <item name="tubioPanelFill">@color/tubio_palette_oled_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_oled_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_oled_accent</item>
+    </style>
+
+    <style name="Tubio.Palette.TealOled" parent="Tubio.Palette.Oled">
+        <item name="tubioGlassFill">@color/tubio_palette_teal_oled_glass_fill</item>
+        <item name="tubioPanelFill">@color/tubio_palette_teal_oled_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_teal_oled_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_teal_oled_accent</item>
+    </style>
+
+    <style name="Tubio.Palette.Mono" parent="Tubio.Palette.Oled">
+        <item name="tubioGlassFill">@color/tubio_palette_mono_glass_fill</item>
+        <item name="tubioGlassFillLight">@color/tubio_palette_mono_glass_fill_light</item>
+        <item name="tubioPanelFill">@color/tubio_palette_mono_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_mono_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_mono_accent</item>
+    </style>
+
+    <style name="Tubio.Palette.Blue">
+        <item name="tubioBackground">@color/tubio_palette_blue_background</item>
+        <item name="tubioGlassFill">@color/tubio_palette_blue_glass_fill</item>
+        <item name="tubioGlassFillLight">@color/tubio_palette_blue_glass_fill_light</item>
+        <item name="tubioGlassFillDense">@color/tubio_palette_blue_glass_fill_dense</item>
+        <item name="tubioPanelFill">@color/tubio_palette_blue_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_blue_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_blue_accent</item>
+    </style>
+
+    <style name="Tubio.Palette.BlueOled" parent="Tubio.Palette.Oled">
+        <item name="tubioGlassFill">@color/tubio_palette_blue_oled_glass_fill</item>
+        <item name="tubioPanelFill">@color/tubio_palette_blue_oled_panel_fill</item>
+        <item name="tubioCapsuleFill">@color/tubio_palette_blue_oled_capsule_fill</item>
+        <item name="tubioAccent">@color/tubio_palette_blue_oled_accent</item>
+    </style>
+</resources>

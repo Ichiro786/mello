@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DIALOGS: section label inside a dialog -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:minHeight="32dp"
+    android:paddingStart="@dimen/tubio_dialog_header_padding_h"
+    android:paddingEnd="@dimen/tubio_dialog_header_padding_h"
+    android:paddingTop="12dp"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:id="@android:id/title"
+        style="@style/Tubio.Dialog.Header"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|center_vertical" />
+</FrameLayout>

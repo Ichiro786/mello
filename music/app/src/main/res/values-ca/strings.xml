@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">Cançons</string>
+    <string name="albums">Àlbums</string>
+    <string name="artists">Artistes</string>
+    <string name="playlists">Llistes de reproducció</string>
+    <string name="liked_songs">Cançons que m’han agradat</string>
+    <string name="downloaded_songs">Cançons descarregades</string>
+    <string name="start_radio">Inicia la ràdio</string>
+    <string name="shuffle">Mescla</string>
+    <string name="play_next">Reprodueix a continuació</string>
+    <string name="remove_from_history">Elimina de l’historial</string>
+    <string name="volume">Volum</string>
+    <string name="create_playlist">Crea una llista</string>
+    <plurals name="n_song">
+        <item quantity="one">%d cançó</item>
+        <item quantity="many">%d de cançons</item>
+        <item quantity="other">%d cançons</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d artista</item>
+        <item quantity="many">%d d’artistes</item>
+        <item quantity="other">%d artistes</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d mes</item>
+        <item quantity="many">%d de mesos</item>
+        <item quantity="other">%d mesos</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d àlbum</item>
+        <item quantity="many">%d d’àlbums</item>
+        <item quantity="other">%d àlbums</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d llista</item>
+        <item quantity="many">%d de llistes</item>
+        <item quantity="other">%d llistes</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d setmana</item>
+        <item quantity="many">%d de setmanes</item>
+        <item quantity="other">%d setmanes</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d any</item>
+        <item quantity="many">%d d’anys</item>
+        <item quantity="other">%d anys</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">1 minut</item>
+        <item quantity="many">%d minuts</item>
+        <item quantity="other">%d minuts</item>
+    </plurals>
+    <string name="action_like">M’agrada</string>
+    <string name="error_no_internet">No hi ha cap connexió de xarxa</string>
+    <string name="repeat_mode_off">Mode de repetició desactivat</string>
+    <string name="music_player">Reproductor de música</string>
+    <string name="repeat_mode_one">Repeteix la cançó actual</string>
+    <string name="proxy_type">Tipus de servidor intermediari</string>
+    <string name="clear_search_history">Neteja l’historial de cerques</string>
+    <string name="downloading">S’està baixant</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d seleccionada</item>
+        <item quantity="many">%d de seleccionades</item>
+        <item quantity="other">%d seleccionades</item>
+    </plurals>
+    <string name="action_remove_like">Ja no m’agrada</string>
+    <string name="error_unknown">Error desconegut</string>
+    <string name="action_shuffle_on">Reproducció aleatoria activada</string>
+    <string name="action_shuffle_off">Reproducció aleatòria desactivada</string>
+    <string name="error_timeout">Pausa</string>
+    <string name="repeat_mode_all">Repeteix la cua</string>
+    Convx utilitza la biblioteca KizzyRPC per establir l\'estat del vostre compte de Discord. Això implica utilitzar la connexió Discord Gateway, la qual cosa es pot considerar una violació de les condicions del servei de Discord. No obstant això, no hi ha casos coneguts d\'usuaris que hagin estat suspesos pel motiu. L\'ús és sota la vostra responsabilitat.\n\nConvx només extreu el vostre \"token\", i la resta es desa localment.
+</resources>

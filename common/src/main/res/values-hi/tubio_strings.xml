@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">मेहमान</string>
+    <string name="tubio_header_more">और</string>
+    <string name="tubio_header_live">लाइव</string>
+    <string name="tubio_browse_search">खोजें</string>
+    <string name="tubio_browse_group_pinned">चैनल और प्लेलिस्ट</string>
+    <string name="tubio_player_popover_off">बंद</string>
+    <string name="tubio_player_popover_audio">ऑडियो</string>
+    <string name="tubio_player_popover_speed">स्पीड</string>
+    <string name="tubio_player_popover_subtitle_style">सबटाइटल शैली…</string>
+    <string name="tubio_player_popover_more_speeds">और स्पीड…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (अपने आप बने)</string>
+    <string name="tubio_player_popover_original">%1$s (मूल)</string>
+</resources>

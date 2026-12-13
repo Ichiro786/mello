@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Σύνδεση στο YouTube</string>
+    <string name="tubio_signin_steps">1. Σαρώστε τον κωδικό με το τηλέφωνό σας ή ανοίξτε το %1$s σε οποιαδήποτε συσκευή.\n2. Εισαγάγετε τον κωδικό που εμφανίζεται παρακάτω.\n3. Επιστρέψτε εδώ και επιλέξτε Τέλος.</string>
+    <string name="tubio_signin_subtitle">Χρησιμοποιήστε το τηλέφωνό σας. Αυτή η οθόνη ενημερώνεται μόνη της.</string>
+    <string name="tubio_signin_scan">Σάρωση με την κάμερα του τηλεφώνου</string>
+    <string name="tubio_signin_or">ή</string>
+    <string name="tubio_signin_goto">Σε οποιοδήποτε τηλέφωνο ή υπολογιστή, μεταβείτε στο</string>
+    <string name="tubio_signin_enter_code">και εισαγάγετε αυτόν τον κωδικό</string>
+    <string name="tubio_signin_waiting">Αναμονή για τη σύνδεσή σας…</string>
+    <string name="tubio_signin_loading">Λήψη κωδικού…</string>
+    <string name="tubio_signin_cancel">Ακύρωση</string>
+    <string name="tubio_signin_tv_browser">Χρήση προγράμματος περιήγησης τηλεόρασης</string>
+    <string name="tubio_profiles_title">Ποιος παρακολουθεί;</string>
+    <string name="tubio_profiles_guest">Επισκέπτης</string>
+    <string name="tubio_profiles_add">Προσθήκη προφίλ</string>
+    <string name="tubio_adddevice_title">Σύνδεση τηλεφώνου</string>
+    <string name="tubio_adddevice_subtitle">Ανοίξτε την εφαρμογή YouTube στο τηλέφωνό σας και μεταβείτε στις Ρυθμίσεις &gt; Παρακολούθηση στην τηλεόραση &gt; Εισαγωγή κωδικού τηλεόρασης.</string>
+    <string name="tubio_adddevice_enter_code">Εισαγάγετε αυτόν τον κωδικό τηλεόρασης</string>
+    <string name="tubio_adddevice_loading">Λήψη κωδικού…</string>
+    <string name="tubio_adddevice_waiting">Αναμονή για το τηλέφωνό σας…</string>
+    <string name="tubio_player_more">Περισσότερα</string>
+    <string name="lb_search_bar_hint">Αναζήτηση στο YouTube</string>
+</resources>

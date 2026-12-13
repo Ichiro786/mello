@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Convidat</string>
+    <string name="tubio_header_more">Més</string>
+    <string name="tubio_header_live">En directe</string>
+    <string name="tubio_browse_search">Cerca</string>
+    <string name="tubio_browse_group_pinned">Canals i llistes de reproducció</string>
+    <string name="tubio_player_popover_off">Desactivat</string>
+    <string name="tubio_player_popover_audio">Àudio</string>
+    <string name="tubio_player_popover_speed">Velocitat</string>
+    <string name="tubio_player_popover_subtitle_style">Estil dels subtítols…</string>
+    <string name="tubio_player_popover_more_speeds">Més velocitats…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (generat automàticament)</string>
+    <string name="tubio_player_popover_original">%1$s (original)</string>
+</resources>

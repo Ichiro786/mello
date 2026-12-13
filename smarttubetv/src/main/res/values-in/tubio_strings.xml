@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Masuk ke YouTube</string>
+    <string name="tubio_signin_steps">1. Pindai kode dengan ponsel Anda, atau buka %1$s di perangkat apa pun.\n2. Masukkan kode yang ditampilkan di bawah.\n3. Kembali ke sini dan pilih Selesai.</string>
+    <string name="tubio_signin_subtitle">Gunakan ponsel Anda. Layar ini diperbarui otomatis.</string>
+    <string name="tubio_signin_scan">Pindai dengan kamera ponsel Anda</string>
+    <string name="tubio_signin_or">atau</string>
+    <string name="tubio_signin_goto">Di ponsel atau komputer mana pun, buka</string>
+    <string name="tubio_signin_enter_code">dan masukkan kode ini</string>
+    <string name="tubio_signin_waiting">Menunggu Anda masuk…</string>
+    <string name="tubio_signin_loading">Mengambil kode…</string>
+    <string name="tubio_signin_cancel">Batal</string>
+    <string name="tubio_signin_tv_browser">Gunakan browser TV</string>
+    <string name="tubio_profiles_title">Siapa yang menonton?</string>
+    <string name="tubio_profiles_guest">Tamu</string>
+    <string name="tubio_profiles_add">Tambah profil</string>
+    <string name="tubio_adddevice_title">Tautkan ponsel Anda</string>
+    <string name="tubio_adddevice_subtitle">Buka aplikasi YouTube di ponsel Anda, lalu buka Setelan &gt; Tonton di TV &gt; Masukkan kode TV.</string>
+    <string name="tubio_adddevice_enter_code">Masukkan kode TV ini</string>
+    <string name="tubio_adddevice_loading">Mengambil kode…</string>
+    <string name="tubio_adddevice_waiting">Menunggu ponsel Anda…</string>
+    <string name="tubio_player_more">Lainnya</string>
+    <string name="lb_search_bar_hint">Telusuri YouTube</string>
+</resources>

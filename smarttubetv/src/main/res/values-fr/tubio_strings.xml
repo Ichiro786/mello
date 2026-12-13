@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Se connecter à YouTube</string>
+    <string name="tubio_signin_steps">1. Scannez le code avec votre téléphone, ou ouvrez %1$s sur n\'importe quel appareil.\n2. Saisissez le code affiché ci-dessous.\n3. Revenez ici et choisissez Terminé.</string>
+    <string name="tubio_signin_subtitle">Utilisez votre téléphone. Cet écran se met à jour tout seul.</string>
+    <string name="tubio_signin_scan">Scannez avec l\'appareil photo de votre téléphone</string>
+    <string name="tubio_signin_or">ou</string>
+    <string name="tubio_signin_goto">Sur un téléphone ou un ordinateur, rendez-vous sur</string>
+    <string name="tubio_signin_enter_code">et saisissez ce code</string>
+    <string name="tubio_signin_waiting">En attente de votre connexion…</string>
+    <string name="tubio_signin_loading">Récupération du code…</string>
+    <string name="tubio_signin_cancel">Annuler</string>
+    <string name="tubio_signin_tv_browser">Utiliser le navigateur TV</string>
+    <string name="tubio_profiles_title">Qui regarde ?</string>
+    <string name="tubio_profiles_guest">Invité</string>
+    <string name="tubio_profiles_add">Ajouter un profil</string>
+    <string name="tubio_adddevice_title">Associer votre téléphone</string>
+    <string name="tubio_adddevice_subtitle">Ouvrez l\'application YouTube sur votre téléphone, puis allez dans Paramètres &gt; Regarder sur la TV &gt; Saisir le code TV.</string>
+    <string name="tubio_adddevice_enter_code">Saisissez ce code TV</string>
+    <string name="tubio_adddevice_loading">Récupération du code…</string>
+    <string name="tubio_adddevice_waiting">En attente de votre téléphone…</string>
+    <string name="tubio_player_more">Plus</string>
+    <string name="lb_search_bar_hint">Rechercher sur YouTube</string>
+</resources>

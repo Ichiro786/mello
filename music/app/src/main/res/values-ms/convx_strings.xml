@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Batal</string>
+    <plurals name="n_element">
+        <item quantity="other">%d elemen</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="other">%d kali</item>
+    </plurals>
+</resources>

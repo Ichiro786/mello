@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_element">
+        <item quantity="one">%d element</item>
+        <item quantity="few">%d elementy</item>
+        <item quantity="many">%d elementów</item>
+        <item quantity="other">%d elementów</item>
+    </plurals>
+    <string name="cancel">Anuluj</string>
+    <plurals name="n_time">
+        <item quantity="one">%d raz</item>
+        <item quantity="few">%d razy</item>
+        <item quantity="many">%d razy</item>
+        <item quantity="other">%d razy</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d sekunda</item>
+        <item quantity="few">%d sekund</item>
+        <item quantity="many">%d sekund</item>
+        <item quantity="other">%d sekund</item>
+    </plurals>
+    <string name="check_for_updates">Automatycznie sprawdzaj dostępność aktualizacji</string>
+    <string name="update_available_title">Aktualizacja dostępna</string>
+    <string name="update_channel_desc">Powiadomienia o nowych wersjach</string>
+    <string name="update_channel_name">Aktualizacje aplikacji</string>
+    Polub/niepolub piosenki w Last.fm, gdy są polubione/niepolubione w Convx
+    Convx
+    Dzięki, że słuchasz z Convx!
+    Logo Convx
+    Specjalne podziękowania dla MO Agamy za stworzenie Convx
+    <plurals name="profiles_count">
+        <item quantity="one">%d Profil</item>
+        <item quantity="few">%d Profili</item>
+        <item quantity="many">%d Profili</item>
+        <item quantity="other">%d Profili</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d zespół</item>
+        <item quantity="few">%d zespoły</item>
+        <item quantity="many">%d zespoły</item>
+        <item quantity="other">%d zespoły</item>
+    </plurals>
+    Słuchasz Convx
+    Odwiedź Convx
+    <string name="failed_to_parse_proxy">Nie udało się przetworzyć adresu URL proxy.</string>
+    Dotknij, aby otworzyć Convx
+</resources>

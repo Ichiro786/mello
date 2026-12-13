@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_adddevice_title">Link your phone</string>
+    <string name="tubio_adddevice_subtitle">Open the YouTube app on your phone, then go to Settings > Watch on TV > Enter TV code.</string>
+    <string name="tubio_adddevice_enter_code">Enter this TV code</string>
+    <string name="tubio_adddevice_loading">Getting a code…</string>
+    <string name="tubio_adddevice_waiting">Waiting for your phone…</string>
+</resources>

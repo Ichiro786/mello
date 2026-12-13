@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: popover row text. Focused: dark (on the white pill). Checked: white. Others: secondary -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/tubio_focus_text"/>
+    <item android:state_activated="true" android:color="@color/tubio_text_primary"/>
+    <item android:color="@color/tubio_text_secondary"/>
+</selector>

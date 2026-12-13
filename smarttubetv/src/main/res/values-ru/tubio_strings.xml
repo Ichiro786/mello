@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Вход в YouTube</string>
+    <string name="tubio_signin_steps">1. Отсканируйте код телефоном или откройте %1$s на любом устройстве.\n2. Введите код, показанный ниже.\n3. Вернитесь сюда и нажмите «Готово».</string>
+    <string name="tubio_signin_subtitle">Используйте телефон. Этот экран обновится сам.</string>
+    <string name="tubio_signin_scan">Отсканируйте камерой телефона</string>
+    <string name="tubio_signin_or">или</string>
+    <string name="tubio_signin_goto">На любом телефоне или компьютере откройте</string>
+    <string name="tubio_signin_enter_code">и введите этот код</string>
+    <string name="tubio_signin_waiting">Ожидаем вход в аккаунт…</string>
+    <string name="tubio_signin_loading">Получение кода…</string>
+    <string name="tubio_signin_cancel">Отмена</string>
+    <string name="tubio_signin_tv_browser">Открыть в браузере ТВ</string>
+    <string name="tubio_profiles_title">Кто смотрит?</string>
+    <string name="tubio_profiles_guest">Гость</string>
+    <string name="tubio_profiles_add">Добавить профиль</string>
+    <string name="tubio_adddevice_title">Привязать телефон</string>
+    <string name="tubio_adddevice_subtitle">Откройте приложение YouTube на телефоне и выберите Настройки &gt; Смотреть на телевизоре &gt; Ввести код.</string>
+    <string name="tubio_adddevice_enter_code">Введите этот код</string>
+    <string name="tubio_adddevice_loading">Получение кода…</string>
+    <string name="tubio_adddevice_waiting">Ожидаем ваш телефон…</string>
+    <string name="tubio_player_more">Ещё</string>
+    <string name="lb_search_bar_hint">Искать на YouTube</string>
+</resources>

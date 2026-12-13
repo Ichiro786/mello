@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Riproduzione</string>
+    <string name="tubio_settings_subtitles_audio">Sottotitoli e audio</string>
+    <string name="tubio_settings_appearance">Aspetto</string>
+    <string name="tubio_settings_link_phone">Collega telefono e telecomando</string>
+    <string name="tubio_settings_advanced">Avanzate</string>
+    <string name="tubio_settings_advanced_more">Avanzate…</string>
+    <string name="tubio_settings_home_screen">Schermata iniziale</string>
+    <string name="tubio_settings_title_every_row">Titolo grande su ogni riga</string>
+    <string name="tubio_settings_tab_bar">Barra delle schede in alto</string>
+    <string name="tubio_settings_card_size">Dimensione delle schede</string>
+    <string name="tubio_remote_vpn_title">Su questo televisore è attiva una VPN</string>
+    <string name="tubio_remote_vpn_hint">Con la VPN attiva, i telefoni potrebbero non trovare questo televisore nel menu Trasmetti. Nell\'app VPN escludi Tubio (split tunneling) o consenti le connessioni LAN. Il collegamento con un codice TV funziona sempre.</string>
+</resources>

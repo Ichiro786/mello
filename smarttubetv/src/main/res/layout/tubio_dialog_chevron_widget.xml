@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DIALOGS: submenu chevron placed into the preference widget_frame -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:duplicateParentState="true"
+    android:importantForAccessibility="no"
+    android:src="@drawable/tubio_dialog_chevron" />

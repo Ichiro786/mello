@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Възпроизвеждане</string>
+    <string name="tubio_settings_subtitles_audio">Субтитри и звук</string>
+    <string name="tubio_settings_appearance">Външен вид</string>
+    <string name="tubio_settings_link_phone">Свързване на телефон и дистанционно</string>
+    <string name="tubio_settings_advanced">Разширени</string>
+    <string name="tubio_settings_advanced_more">Разширени…</string>
+    <string name="tubio_settings_home_screen">Начален екран</string>
+    <string name="tubio_settings_title_every_row">Голямо заглавие на всеки ред</string>
+    <string name="tubio_settings_tab_bar">Лента с раздели отгоре</string>
+    <string name="tubio_settings_card_size">Размер на картите</string>
+    <string name="tubio_remote_vpn_title">На този телевизор е активен VPN</string>
+    <string name="tubio_remote_vpn_hint">Докато VPN е включен, телефоните може да не намерят този телевизор в менюто за предаване. В приложението за VPN изключете Tubio (split tunneling) или разрешете LAN връзки. Свързването с код от телевизора винаги работи.</string>
+</resources>

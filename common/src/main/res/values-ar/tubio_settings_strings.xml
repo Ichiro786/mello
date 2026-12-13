@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">التشغيل</string>
+    <string name="tubio_settings_subtitles_audio">الترجمة والصوت</string>
+    <string name="tubio_settings_appearance">المظهر</string>
+    <string name="tubio_settings_link_phone">ربط الهاتف وجهاز التحكم</string>
+    <string name="tubio_settings_advanced">متقدّم</string>
+    <string name="tubio_settings_advanced_more">متقدّم…</string>
+    <string name="tubio_settings_home_screen">الشاشة الرئيسية</string>
+    <string name="tubio_settings_title_every_row">عنوان كبير لكل صف</string>
+    <string name="tubio_settings_tab_bar">شريط التبويب في الأعلى</string>
+    <string name="tubio_settings_card_size">حجم البطاقات</string>
+    <string name="tubio_remote_vpn_title">شبكة VPN نشطة على هذا التلفاز</string>
+    <string name="tubio_remote_vpn_hint">قد لا تجد الهواتف هذا التلفاز في قائمة البث أثناء تشغيل VPN. في تطبيق VPN، استثنِ Tubio (تقسيم النفق) أو اسمح باتصالات الشبكة المحلية. الربط برمز التلفاز يعمل دائمًا.</string>
+</resources>

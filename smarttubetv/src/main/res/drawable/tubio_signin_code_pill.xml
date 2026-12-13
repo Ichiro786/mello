@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp"/>
+            <solid android:color="?attr/tubioGlassFillLight"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp"/>
+            <gradient android:angle="270" android:type="linear"
+                android:startColor="@color/tubio_glass_sheen_top"
+                android:centerColor="@color/tubio_glass_sheen_mid"
+                android:endColor="@color/tubio_scrim_none" android:centerY="0.35"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp"/>
+            <solid android:color="@android:color/transparent"/>
+            <stroke android:width="@dimen/tubio_stroke" android:color="@color/tubio_glass_stroke"/>
+        </shape>
+    </item>
+</layer-list>

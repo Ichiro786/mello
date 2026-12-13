@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Prihlásiť sa do YouTube</string>
+    <string name="tubio_signin_steps">1. Naskenujte kód telefónom alebo otvorte %1$s na ľubovoľnom zariadení.\n2. Zadajte kód zobrazený nižšie.\n3. Vráťte sa sem a vyberte Hotovo.</string>
+    <string name="tubio_signin_subtitle">Použite telefón. Táto obrazovka sa aktualizuje sama.</string>
+    <string name="tubio_signin_scan">Naskenujte fotoaparátom telefónu</string>
+    <string name="tubio_signin_or">alebo</string>
+    <string name="tubio_signin_goto">Na ľubovoľnom telefóne alebo počítači prejdite na</string>
+    <string name="tubio_signin_enter_code">a zadajte tento kód</string>
+    <string name="tubio_signin_waiting">Čakáme na vaše prihlásenie…</string>
+    <string name="tubio_signin_loading">Získava sa kód…</string>
+    <string name="tubio_signin_cancel">Zrušiť</string>
+    <string name="tubio_signin_tv_browser">Použiť prehliadač TV</string>
+    <string name="tubio_profiles_title">Kto sa pozerá?</string>
+    <string name="tubio_profiles_guest">Hosť</string>
+    <string name="tubio_profiles_add">Pridať profil</string>
+    <string name="tubio_adddevice_title">Prepojiť telefón</string>
+    <string name="tubio_adddevice_subtitle">Otvorte v telefóne aplikáciu YouTube a prejdite do Nastavení &gt; Pozerať v televízore &gt; Zadať kód televízora.</string>
+    <string name="tubio_adddevice_enter_code">Zadajte tento kód televízora</string>
+    <string name="tubio_adddevice_loading">Získava sa kód…</string>
+    <string name="tubio_adddevice_waiting">Čakáme na váš telefón…</string>
+    <string name="tubio_player_more">Viac</string>
+    <string name="lb_search_bar_hint">Hľadať na YouTube</string>
+</resources>

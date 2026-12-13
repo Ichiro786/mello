@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Mello</string>
+    <string name="browse_title" translatable="false">Mello</string>
+    <string name="search_label">Mello</string>
+    <string name="settings_description">Mello videos</string>
+    <string name="search_authority" translatable="false">io.github.ichiro786.mello.search_provider</string>
+    <string name="tubio_music_package_id" translatable="false">io.github.ichiro786.mello</string>
+    <string name="tubio_music_listen_in" translatable="false">Listen in Mello Music</string>
+    <string name="tubio_settings_show_logo" translatable="false">Show the Mello logo</string>
+</resources>

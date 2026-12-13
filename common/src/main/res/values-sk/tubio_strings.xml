@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Hosť</string>
+    <string name="tubio_header_more">Viac</string>
+    <string name="tubio_header_live">Naživo</string>
+    <string name="tubio_browse_search">Hľadať</string>
+    <string name="tubio_browse_group_pinned">Kanály a playlisty</string>
+    <string name="tubio_player_popover_off">Vypnuté</string>
+    <string name="tubio_player_popover_audio">Zvuk</string>
+    <string name="tubio_player_popover_speed">Rýchlosť</string>
+    <string name="tubio_player_popover_subtitle_style">Štýl titulkov…</string>
+    <string name="tubio_player_popover_more_speeds">Ďalšie rýchlosti…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (automaticky vytvorené)</string>
+    <string name="tubio_player_popover_original">%1$s (originál)</string>
+</resources>

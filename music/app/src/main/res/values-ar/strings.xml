@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="artists">فنانون</string>
+    <string name="albums">ألبومات</string>
+    <string name="songs">أغاني</string>
+    <string name="playlists">قوائم الأغاني</string>
+    <plurals name="n_selected">
+        <item quantity="zero">%d تم اختياره</item>
+        <item quantity="one">%d تم اختياره</item>
+        <item quantity="two">%d تم اختيارهم</item>
+        <item quantity="few">%d تم اختيارها</item>
+        <item quantity="many">%d تم اختيارها</item>
+        <item quantity="other">%d تم اختيارهم</item>
+    </plurals>
+    <string name="liked_songs">أغاني مفضلة</string>
+    <string name="downloaded_songs">أغاني تم تنزيلها</string>
+    <string name="shuffle">خلط</string>
+    <string name="start_radio">بدء الراديو</string>
+    <string name="play_next">تشغيل التالي</string>
+    <string name="remove_from_history">امسح من التاريخ</string>
+    <string name="volume">مستوى الصوت</string>
+    <string name="create_playlist">أنشأ قائمة أغاني</string>
+    <plurals name="n_song">
+        <item quantity="zero">%d أغاني</item>
+        <item quantity="one">أغنية</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%d أغاني</item>
+        <item quantity="many">%d أغنية</item>
+        <item quantity="other">%d أغنية</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="zero">%d فنانون</item>
+        <item quantity="one">فنان</item>
+        <item quantity="two">فنانان</item>
+        <item quantity="few">%d فنانون</item>
+        <item quantity="many">%d فنان</item>
+        <item quantity="other">%d فنان</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="zero">%d قوائم أغاني</item>
+        <item quantity="one">قائمة أغاني</item>
+        <item quantity="two">قائمتا أغاني</item>
+        <item quantity="few">%d قوائم أغاني</item>
+        <item quantity="many">%d قائمة أغاني</item>
+        <item quantity="other">%d قائمة أغاني</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="zero">%d أسابيع</item>
+        <item quantity="one">أسبوع</item>
+        <item quantity="two">أسبوعان</item>
+        <item quantity="few">%d أسابيع</item>
+        <item quantity="many">%d أسبوع</item>
+        <item quantity="other">%d أسبوع</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="zero">%d شهور</item>
+        <item quantity="one">شهر</item>
+        <item quantity="two">شهران</item>
+        <item quantity="few">%d شهور</item>
+        <item quantity="many">%d شهر</item>
+        <item quantity="other">%d شهر</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="zero">%d أعوام</item>
+        <item quantity="one">عام</item>
+        <item quantity="two">عامان</item>
+        <item quantity="few">%d أعوام</item>
+        <item quantity="many">%d عام</item>
+        <item quantity="other">%d عام</item>
+    </plurals>
+    <string name="error_timeout">نفذ الوقت</string>
+    <string name="action_shuffle_on">الخلط مفعل</string>
+    <string name="action_shuffle_off">الخلط موقف</string>
+    <string name="repeat_mode_off">وضع التكرار موقف</string>
+    <string name="repeat_mode_one">كرر الأغنية الحالية</string>
+    <string name="repeat_mode_all">كرر قائمة الانتظار</string>
+    <string name="music_player">مشغل الموسيقى</string>
+    <plurals name="minute">
+        <item quantity="zero">%d دقيقة</item>
+        <item quantity="one">%d دقيقة</item>
+        <item quantity="two">%d دقيقة</item>
+        <item quantity="few">%d دقائق</item>
+        <item quantity="many">%d دقيقة</item>
+        <item quantity="other">%d دقيقة</item>
+    </plurals>
+    <string name="proxy_type">نوع الوكيل</string>
+    <string name="downloading">يتم التنزيل</string>
+    <plurals name="n_album">
+        <item quantity="zero">%d ألبومات</item>
+        <item quantity="one">ألبوم</item>
+        <item quantity="two">ألبومان</item>
+        <item quantity="few">%d ألبومات</item>
+        <item quantity="many">%d ألبوم</item>
+        <item quantity="other">%d ألبوم</item>
+    </plurals>
+    <string name="error_no_internet">لا يوجد اتصال بالشبكة</string>
+    <string name="action_like">أعجبتني</string>
+    <string name="error_unknown">خطأ غير معروف</string>
+    <string name="action_remove_like">مسح الإعجاب</string>
+    <string name="clear_search_history">مسح سجل البحث</string>
+    Convx يستخدم مكتبة KizzyRPC لتعيين حالة حساب Discord الخاص بك. هذا يتضمن استخدام اتصال Discord Gateway، والذي قد يعتبر انتهاكًا لشروط خدمة Discord. مع ذلك، لا توجد حالات معروفة لتعطيل حسابات المستخدمين لهذا السبب. استخدم على مسؤوليتك الخاصة. \n \nسيقوم Convx فقط باستخراج رمز الوصول الخاص بك، وسيتم تخزين كل شيء آخر محليًا.
+</resources>

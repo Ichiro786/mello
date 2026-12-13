@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="seconds">
+        <item quantity="one">1 sekund</item>
+        <item quantity="other">%d sekunder</item>
+    </plurals>
+    <string name="cancel">Avbryt</string>
+    <plurals name="n_element">
+        <item quantity="one">%d element</item>
+        <item quantity="other">%d element</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d gång</item>
+        <item quantity="other">%d gånger</item>
+    </plurals>
+</resources>

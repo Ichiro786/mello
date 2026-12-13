@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: player button focus lift (matches TubioFocus.SCALE_BUTTON 1.12) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <set android:ordering="together">
+            <objectAnimator android:propertyName="scaleX" android:valueTo="1.12" android:valueType="floatType" android:duration="160"/>
+            <objectAnimator android:propertyName="scaleY" android:valueTo="1.12" android:valueType="floatType" android:duration="160"/>
+        </set>
+    </item>
+    <item>
+        <set android:ordering="together">
+            <objectAnimator android:propertyName="scaleX" android:valueTo="1" android:valueType="floatType" android:duration="160"/>
+            <objectAnimator android:propertyName="scaleY" android:valueTo="1" android:valueType="floatType" android:duration="160"/>
+        </set>
+    </item>
+</selector>

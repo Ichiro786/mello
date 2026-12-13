@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Redare</string>
+    <string name="tubio_settings_subtitles_audio">Subtitrări și audio</string>
+    <string name="tubio_settings_appearance">Aspect</string>
+    <string name="tubio_settings_link_phone">Asociază telefonul și telecomanda</string>
+    <string name="tubio_settings_advanced">Avansat</string>
+    <string name="tubio_settings_advanced_more">Avansat…</string>
+    <string name="tubio_settings_home_screen">Ecran principal</string>
+    <string name="tubio_settings_title_every_row">Titlu mare pe fiecare rând</string>
+    <string name="tubio_settings_tab_bar">Bară de file sus</string>
+    <string name="tubio_settings_card_size">Dimensiunea cardurilor</string>
+    <string name="tubio_remote_vpn_title">Un VPN este activ pe acest televizor</string>
+    <string name="tubio_remote_vpn_hint">Cât timp VPN-ul este activ, telefoanele s-ar putea să nu găsească acest televizor în meniul de proiectare. În aplicația VPN, excludeți Tubio (split tunneling) sau permiteți conexiunile LAN. Asocierea cu un cod TV funcționează întotdeauna.</string>
+</resources>

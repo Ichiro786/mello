@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Նվագարկում</string>
+    <string name="tubio_settings_subtitles_audio">Ենթագրեր և ձայն</string>
+    <string name="tubio_settings_appearance">Տեսք</string>
+    <string name="tubio_settings_link_phone">Կապել հեռախոսն ու վահանակը</string>
+    <string name="tubio_settings_advanced">Լրացուցիչ</string>
+    <string name="tubio_settings_advanced_more">Լրացուցիչ…</string>
+    <string name="tubio_settings_home_screen">Գլխավոր էկրան</string>
+    <string name="tubio_settings_title_every_row">Մեծ վերնագիր յուրաքանչյուր տողում</string>
+    <string name="tubio_settings_tab_bar">Ներդիրների գոտին վերևում</string>
+    <string name="tubio_settings_card_size">Քարտերի չափը</string>
+    <string name="tubio_remote_vpn_title">Այս հեռուստացույցում VPN-ը միացված է</string>
+    <string name="tubio_remote_vpn_hint">Քանի դեռ VPN-ը միացված է, հեռախոսները կարող են չգտնել այս հեռուստացույցը հեռարձակման ցանկում։ VPN հավելվածում բացառեք Tubio-ն (split tunneling) կամ թույլատրեք LAN կապերը։ Հեռուստացույցի կոդով կապակցումը միշտ աշխատում է։</string>
+</resources>

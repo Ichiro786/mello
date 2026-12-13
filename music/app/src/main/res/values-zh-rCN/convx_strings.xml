@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">取消</string>
+    <plurals name="n_element">
+        <item quantity="other">%d 个项目</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="other">%d 次</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="other">%d 秒</item>
+    </plurals>
+    <string name="check_for_updates">自动检查更新</string>
+    <string name="update_available_title">有可用更新</string>
+    <string name="update_channel_desc">新版本通知</string>
+    <string name="update_channel_name">应用更新</string>
+    Last.fm上的歌曲在Convx上被点赞/取消点赞时,也会被标记为喜欢/不喜欢
+    Convx
+    感谢您使用 Convx 听歌!
+    Convx 徽标
+    特别感谢 MO Agamy 创建了 Convx
+    收听 Convx
+    访问 Convx
+    <string name="failed_to_parse_proxy">无法解析代理网址。</string>
+    <plurals name="profiles_count">
+        <item quantity="other">%d 个配置文件</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="other">%d 乐队</item>
+    </plurals>
+    点击打开 Convx
+    <string name="listen_together">一起听</string>
+    <string name="listen_together_suggestion_received">%1$s 请求 %2$s</string>
+    <string name="listen_together_suggestion_sent">建议已发送给房主!</string>
+    <string name="listen_together_join_request_notification">%1$s 人想要加入房间</string>
+    <string name="listen_together_notification_channel_name">一起听</string>
+    <string name="listen_together_notification_channel_desc">“一起听”活动通知</string>
+    <string name="listen_together_room_created">房间创建成功 编号:%s</string>
+    <string name="approve">批准</string>
+    <string name="reject">拒绝</string>
+    Convx 崩溃报告
+    点击打开 Convx
+    在 Convx 上播放
+    <string name="enable">启用</string>
+    播放 Convx
+    观看Convx
+    参与Convx评选
+</resources>

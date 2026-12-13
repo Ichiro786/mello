@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="n_time">
+        <item quantity="other">%d kali</item>
+    </plurals>
+    <string name="cancel">Batal</string>
+    <plurals name="n_element">
+        <item quantity="other">%d elemen</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="other">%d detik</item>
+    </plurals>
+    <string name="check_for_updates">Periksa pembaruan secara otomatis</string>
+    <string name="update_available_title">Pembaruan tersedia</string>
+    <string name="update_channel_name">Pembaruan aplikasi</string>
+    <string name="update_channel_desc">Notifikasi tentang versi terbaru</string>
+    Convx
+    Terima kasih telah mendengarkan bersama Convx!
+    Logo Convx
+    Terima kasih khusus kepada MO Agamy karena telah membuat Convx
+    Mendengarkan Convx
+    Kunjungi Convx
+    <string name="failed_to_parse_proxy">Gagal memproses URL proksi.</string>
+    Love/Unlove lagu di Last.fm saat di-Like/Unlike di Convx
+    <plurals name="profiles_count">
+        <item quantity="other">%d Profil</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="other">%d pita frekuensi</item>
+    </plurals>
+    Ketuk untuk membuka Convx
+    <string name="listen_together_suggestion_sent">Saran terkirim ke host!</string>
+    <string name="listen_together_join_request_notification">%1$s ingin bergabung ke sesi</string>
+    <string name="listen_together_notification_channel_name">Listen Together</string>
+    <string name="listen_together_notification_channel_desc">Notifikasi untuk acara Listen Together</string>
+    <string name="listen_together_room_created">Sesi dibuat: %s</string>
+    <string name="approve">Setujui</string>
+    <string name="reject">Tolak</string>
+    <string name="listen_together">Dengar bersama</string>
+    <string name="listen_together_suggestion_received">%1$s diminta %2$s</string>
+    Laporan Crash Convx
+    Ketuk untuk membuka Convx
+    Putar di Convx
+    Bermain Convx
+    Menonton Convx
+    Berkompetisi di Convx
+    <string name="enable">Aktifkan</string>
+</resources>

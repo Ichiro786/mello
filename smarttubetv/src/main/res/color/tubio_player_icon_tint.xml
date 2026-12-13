@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: multiply tint for player icons. White = no change; dark when the disc is white (focused). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/tubio_focus_text"/>
+    <item android:state_pressed="true" android:color="@color/tubio_focus_text"/>
+    <item android:color="@color/tubio_text_primary"/>
+</selector>

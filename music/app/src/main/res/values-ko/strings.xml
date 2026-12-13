@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">노래</string>
+    <string name="artists">아티스트</string>
+    <string name="albums">앨범</string>
+    <string name="playlists">재생목록</string>
+    <plurals name="n_selected">
+        <item quantity="other">%d 선택됨</item>
+    </plurals>
+    <string name="liked_songs">좋아요 표시한 노래</string>
+    <string name="downloaded_songs">다운로드 한 노래</string>
+    <string name="shuffle">셔플</string>
+    <string name="start_radio">라디오 시작</string>
+    <string name="play_next">다음 노래 재생</string>
+    <string name="downloading">다운로드 중</string>
+    <string name="remove_from_history">기록에서 제거</string>
+    <string name="volume">음량</string>
+    <string name="create_playlist">재생목록 만들기</string>
+    <plurals name="n_song">
+        <item quantity="other">%d곡</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="other">%d 아티스트</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="other">%d 앨범</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="other">%d 재생목록</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="other">%d주</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="other">%d개월</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="other">%d년</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="other">%d분</item>
+    </plurals>
+    <string name="error_no_internet">네트워크 연결 없음</string>
+    <string name="error_timeout">타임아웃</string>
+    <string name="error_unknown">알 수 없는 오류</string>
+    <string name="action_like">좋아요</string>
+    <string name="action_remove_like">좋아요 취소</string>
+    <string name="action_shuffle_on">셔플 활성화</string>
+    <string name="action_shuffle_off">셔플 비활성화</string>
+    <string name="repeat_mode_off">반복 해제</string>
+    <string name="repeat_mode_one">현재 곡 반복</string>
+    <string name="repeat_mode_all">대기열 반복</string>
+    <string name="music_player">음악 플레이어</string>
+    <string name="proxy_type">프록시 타입</string>
+    <string name="clear_search_history">검색 기록 지우기</string>
+    Convx은 KizzyRPC 라이브러리를 사용하여 Discord 계정의 상태를 설정합니다. 여기에는 Discord Gateway 연결을 사용하는 것이 포함되며, 이는 Discord의 TOS 위반으로 간주될 수 있습니다. 그러나 이러한 이유로 사용자 계정이 정지된 사례는 알려진 바가 없습니다. 사용에 따른 책임은 본인에게 있습니다. \n \nConvx은 토큰만 추출하며 그 밖의 모든 내용은 로컬에 저장됩니다.
+</resources>

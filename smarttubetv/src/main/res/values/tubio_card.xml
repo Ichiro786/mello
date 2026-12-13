@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO CARDS tokens -->
+<resources>
+    <color name="tubio_card_badge_fill">#99101014</color>
+    <color name="tubio_card_badge_rim">#26FFFFFF</color>
+    <color name="tubio_card_live_dot">#FFFFFFFF</color>
+    <color name="tubio_card_ring_color">#F2FFFFFF</color>
+    <dimen name="tubio_card_settings_icon">40dp</dimen>
+    <dimen name="tubio_card_channel_avatar">36dp</dimen>
+    <dimen name="tubio_card_row_header_text">18sp</dimen>
+    <!-- 5 cards per row: compact text under the art -->
+    <dimen name="tubio_card_title_text">13sp</dimen>
+    <dimen name="tubio_card_content_text">11.5sp</dimen>
+    <dimen name="tubio_card_ring_width">3dp</dimen>
+    <dimen name="tubio_card_focus_elevation">10dp</dimen>
+    <!-- One focus zoom only (Leanback FocusHighlight ZOOM_FACTOR_SMALL, 150ms): 1.08 = TubioFocus.SCALE_CARD -->
+    <item name="lb_focus_zoom_factor_small" type="fraction">108%</item>
+</resources>

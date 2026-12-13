@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Pierakstīties pakalpojumā YouTube</string>
+    <string name="tubio_signin_steps">1. Skenējiet kodu ar tālruni vai atveriet %1$s jebkurā ierīcē.\n2. Ievadiet tālāk redzamo kodu.\n3. Atgriezieties šeit un izvēlieties Gatavs.</string>
+    <string name="tubio_signin_subtitle">Izmantojiet tālruni. Šis ekrāns atjaunojas pats.</string>
+    <string name="tubio_signin_scan">Skenējiet ar tālruņa kameru</string>
+    <string name="tubio_signin_or">vai</string>
+    <string name="tubio_signin_goto">Jebkurā tālrunī vai datorā atveriet</string>
+    <string name="tubio_signin_enter_code">un ievadiet šo kodu</string>
+    <string name="tubio_signin_waiting">Gaidām, kamēr pierakstīsities…</string>
+    <string name="tubio_signin_loading">Tiek iegūts kods…</string>
+    <string name="tubio_signin_cancel">Atcelt</string>
+    <string name="tubio_signin_tv_browser">Izmantot TV pārlūku</string>
+    <string name="tubio_profiles_title">Kurš skatās?</string>
+    <string name="tubio_profiles_guest">Viesis</string>
+    <string name="tubio_profiles_add">Pievienot profilu</string>
+    <string name="tubio_adddevice_title">Savienot tālruni</string>
+    <string name="tubio_adddevice_subtitle">Tālrunī atveriet lietotni YouTube un dodieties uz Iestatījumi &gt; Skatīties televizorā &gt; Ievadīt TV kodu.</string>
+    <string name="tubio_adddevice_enter_code">Ievadiet šo TV kodu</string>
+    <string name="tubio_adddevice_loading">Tiek iegūts kods…</string>
+    <string name="tubio_adddevice_waiting">Gaidām tālruni…</string>
+    <string name="tubio_player_more">Vairāk</string>
+    <string name="lb_search_bar_hint">Meklēt pakalpojumā YouTube</string>
+</resources>

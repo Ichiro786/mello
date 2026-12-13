@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DESIGN SYSTEM: colors. Reference these tokens; do not invent new palettes. -->
+<resources>
+    <!-- Canvas -->
+    <color name="tubio_bg">#FF0B0B0D</color>
+    <color name="tubio_bg_elevated">#FF16161A</color>
+    <color name="tubio_card_placeholder">#FF1E1E22</color>
+
+    <!-- Glass (dark frosted). Fill is dense on purpose: no live blur on most TVs. -->
+    <color name="tubio_glass_fill">#C72A2A30</color>
+    <color name="tubio_glass_fill_light">#9E3A3A42</color>
+    <color name="tubio_glass_fill_dense">#E6202024</color>
+    <color name="tubio_glass_sheen_top">#24FFFFFF</color>
+    <color name="tubio_glass_sheen_mid">#08FFFFFF</color>
+    <color name="tubio_glass_stroke">#2EFFFFFF</color>
+    <color name="tubio_glass_stroke_soft">#14FFFFFF</color>
+
+    <!-- Focus: white pill with dark text -->
+    <color name="tubio_focus_fill">#FFF5F5F7</color>
+    <color name="tubio_focus_text">#FF101012</color>
+    <color name="tubio_focus_glow">#59FFFFFF</color>
+
+    <!-- Text -->
+    <color name="tubio_text_primary">#FFFFFFFF</color>
+    <color name="tubio_text_secondary">#A6FFFFFF</color>
+    <color name="tubio_text_tertiary">#6BFFFFFF</color>
+
+    <!-- Progress / scrubber -->
+    <color name="tubio_progress_track">#40FFFFFF</color>
+    <color name="tubio_progress_buffer">#66FFFFFF</color>
+    <color name="tubio_progress_fill">#FFFFFFFF</color>
+    <color name="tubio_accent">#FFFF3B30</color>
+    <color name="tubio_sponsor">#FF34C759</color>
+
+    <!-- Scrims -->
+    <color name="tubio_scrim_strong">#E6000000</color>
+    <color name="tubio_scrim_mid">#80000000</color>
+    <color name="tubio_scrim_none">#00000000</color>
+</resources>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="songs">Kappaleet</string>
+    <string name="artists">Artistit</string>
+    <string name="albums">Albumit</string>
+    <string name="playlists">Soittolistat</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d valittu</item>
+        <item quantity="other">%d kappaletta valittu</item>
+    </plurals>
+    <string name="liked_songs">Tykkätyt kappaleet</string>
+    <string name="downloaded_songs">Ladatut kappaleet</string>
+    <string name="shuffle">Sekoita</string>
+    <string name="start_radio">Käynnistä radio</string>
+    <string name="play_next">Toista seuraavaksi</string>
+    <string name="downloading">Lataamassa</string>
+    <string name="remove_from_history">Poista historiasta</string>
+    <string name="volume">Voimakkuus</string>
+    <string name="create_playlist">Luo soittolista</string>
+    <plurals name="n_song">
+        <item quantity="one">%d kappale</item>
+        <item quantity="other">%d kappaletta</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d artisti</item>
+        <item quantity="other">%d artistia</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d albumi</item>
+        <item quantity="other">%d albumia</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d soittolista</item>
+        <item quantity="other">%d soittolistaa</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d viikko</item>
+        <item quantity="other">%d viikkoa</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d kuukausi</item>
+        <item quantity="other">%d kuukautta</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d vuosi</item>
+        <item quantity="other">%d vuotta</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">%d minuutti</item>
+        <item quantity="other">%d minuuttia</item>
+    </plurals>
+    <string name="error_no_internet">Ei verkkoyhteyttä</string>
+    <string name="error_timeout">Aikakatkaisu</string>
+    <string name="error_unknown">Tuntematon virhe</string>
+    <string name="action_like">Tykkää</string>
+    <string name="action_remove_like">Poista \"tykkää\"</string>
+    <string name="action_shuffle_on">Sekoitus päällä</string>
+    <string name="action_shuffle_off">Sekoitus pois päältä</string>
+    <string name="repeat_mode_off">Toistotila pois päältä</string>
+    <string name="repeat_mode_one">Toista nykyinen laulu</string>
+    <string name="repeat_mode_all">Toista jono</string>
+    <string name="music_player">Soitin</string>
+    Convx käyttää KizzyRPC-kirjastoa asettaaksesi Discord-tilisi tilan. Tämä edellyttää Discord Gateway-yhteyttä, jota voidaan katsoa Discordin käyttöehtojen rikkomuksena. Ei kuitenkaan ole tiedossa tapauksia, joissa käyttäjätilit olisi jäädytetty tästä syystä. Käytä omalla vastuullasi. \n \nConvx poimii ainoastaan tunnuksesi, ja kaikki muu säilytetään paikallisesti.
+    Tämä on Discord-integraatio-ominaisuus, se tarkoittaa Convx-toiminnan näyttämistä Discord-tililläsi
+    <string name="proxy_type">Välityspalvelimen tyyppi</string>
+    <string name="clear_search_history">Tyhjennä hakuhistoria</string>
+</resources>

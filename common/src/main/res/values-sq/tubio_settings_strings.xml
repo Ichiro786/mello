@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Luajtja</string>
+    <string name="tubio_settings_subtitles_audio">Titrat dhe audio</string>
+    <string name="tubio_settings_appearance">Pamja</string>
+    <string name="tubio_settings_link_phone">Lidh telefonin dhe telekomandën</string>
+    <string name="tubio_settings_advanced">Të avancuara</string>
+    <string name="tubio_settings_advanced_more">Të avancuara…</string>
+    <string name="tubio_settings_home_screen">Ekrani kryesor</string>
+    <string name="tubio_settings_title_every_row">Titull i madh në çdo rresht</string>
+    <string name="tubio_settings_tab_bar">Shiriti i skedave lart</string>
+    <string name="tubio_settings_card_size">Madhësia e kartave</string>
+    <string name="tubio_remote_vpn_title">Në këtë televizor është aktiv një VPN</string>
+    <string name="tubio_remote_vpn_hint">Sa kohë që VPN është i ndezur, telefonat mund të mos e gjejnë këtë televizor në menynë e transmetimit. Në aplikacionin VPN përjashtoni Tubio (split tunneling) ose lejoni lidhjet LAN. Lidhja me kod televizori funksionon gjithmonë.</string>
+</resources>

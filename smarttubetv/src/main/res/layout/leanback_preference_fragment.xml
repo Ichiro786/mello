@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DIALOGS: page inside the glass panel (header only; the preference list is added by the library). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:orientation="vertical"
+    android:transitionGroup="false">
+
+    <FrameLayout
+        android:id="@+id/decor_title_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:paddingTop="14dp"
+        android:paddingBottom="4dp"
+        android:transitionGroup="false">
+        <!-- TUBIO: small uppercase header. Change TextView to TitleMarqueeTextViewCompat if you need scrolled header in dialogs -->
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
+            android:id="@+id/decor_title"
+            style="@style/Tubio.Dialog.Header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/tubio_dialog_header_padding_h"
+            android:layout_marginEnd="@dimen/tubio_dialog_header_padding_h"
+            android:gravity="center_vertical"
+            android:singleLine="false"
+            android:maxLines="2"
+            android:ellipsize="end" />
+    </FrameLayout>
+
+</LinearLayout>

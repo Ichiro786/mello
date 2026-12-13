@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DIALOGS: the dialog is a floating dark glass panel (inset from the screen edges), not a full-height side sheet.
+     The glass lives on the container so nested pages swap inside the same panel. Ids unchanged (Java + ViewUtil use them). -->
+<androidx.leanback.preference.LeanbackSettingsRootView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settings_dialog_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <androidx.leanback.preference.internal.OutlineOnlyWithChildrenFrameLayout
+        android:id="@+id/settings_preference_fragment_container"
+        android:layout_width="@dimen/tubio_dialog_width"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:layout_marginStart="@dimen/tubio_dialog_margin_h"
+        android:layout_marginEnd="@dimen/tubio_dialog_margin_h"
+        android:layout_marginTop="@dimen/tubio_dialog_margin_v"
+        android:layout_marginBottom="@dimen/tubio_dialog_margin_v"
+        android:background="@drawable/tubio_glass_panel_dense" />
+</androidx.leanback.preference.LeanbackSettingsRootView>

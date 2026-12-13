@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO sign-in guidance column. Ids match leanback lb_guidance.xml (used by GuidanceStylist). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/guidance_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_vertical|start"
+        android:paddingStart="@dimen/tubio_screen_margin_h"
+        android:paddingEnd="@dimen/tubio_space_xl"
+        android:paddingTop="@dimen/tubio_screen_margin_v"
+        android:paddingBottom="@dimen/tubio_screen_margin_v">
+
+        <TextView
+            android:id="@+id/guidance_breadcrumb"
+            style="@style/Tubio.Text.LargeTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/tubio_space_m"/>
+
+        <TextView
+            android:id="@+id/guidance_description"
+            style="@style/Tubio.Text.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/tubio_space_l"
+            android:textColor="@color/tubio_text_secondary"
+            android:lineSpacingMultiplier="1.15"
+            android:maxLines="4"/>
+
+        <TextView
+            android:id="@+id/guidance_title"
+            style="@style/Tubio.Text.LargeTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/tubio_signin_code_pill"
+            android:paddingStart="@dimen/tubio_space_xl"
+            android:paddingEnd="@dimen/tubio_space_xl"
+            android:paddingTop="@dimen/tubio_space_m"
+            android:paddingBottom="@dimen/tubio_space_m"
+            android:letterSpacing="0.18"
+            android:textSize="32sp"
+            android:maxLines="1"/>
+
+        <ImageView
+            android:id="@+id/guidance_icon"
+            android:layout_width="132dp"
+            android:layout_height="132dp"
+            android:layout_marginTop="@dimen/tubio_space_l"
+            android:background="@drawable/tubio_signin_qr_tile"
+            android:padding="@dimen/tubio_space_m"
+            android:scaleType="fitCenter"
+            tools:ignore="ContentDescription"/>
+    </LinearLayout>
+</FrameLayout>

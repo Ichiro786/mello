@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+	
+
+    <string name="cancel">Annuler</string>
+    <string name="enable">Activer</string>
+
+    <!-- Artist about section -->
+
+    <!-- Menu descriptions -->
+
+
+
+    <plurals name="n_element">
+        <item quantity="one">%d élément</item>
+        <item quantity="other">%d éléments</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d fois</item>
+        <item quantity="other">%d fois</item>
+    </plurals>
+
+
+
+
+		
+    
+    <!-- Playlist cover edit -->
+
+    <!-- General -->
+
+
+
+
+
+
+
+
+
+
+    <plurals name="seconds">
+        <item quantity="one">1 seconde</item>
+        <item quantity="other">%d secondes</item>
+    </plurals>
+
+	    <!-- Player Settings -->
+
+
+    <!-- Romanization Settings -->
+
+    <!-- Lyrics Offset Settings -->
+
+    <!-- Material 3 Settings Sections -->
+
+    <!-- Updater -->
+    <string name="check_for_updates">Vérifier automatiquement les mises à jour</string>
+    <string name="update_available_title">Mise à jour disponible</string>
+    <string name="update_channel_name">Mises à jour de l\'application</string>
+    <string name="update_channel_desc">Notifications concernant les nouvelles versions</string>
+
+    <!-- Offload -->
+
+    <!-- Bit Perfect -->
+
+    <!-- Spatial audio -->
+
+    <!-- Google Cast -->
+
+
+
+    <!-- Last.fm -->
+
+
+    <!-- ListenBrainz -->
+
+    <!-- Ringtone -->
+
+    <!-- Ambient Mode -->
+
+    <!-- AI Playlist Modify -->
+
+
+    <!-- Lyrics Animation Styles -->
+
+    <!-- Equalizer UI -->
+    <plurals name="profiles_count">
+        <item quantity="one">%d profil</item>
+        <item quantity="other">%d profils</item>
+    </plurals>
+    <plurals name="band_count">
+        <item quantity="one">%d bande</item>
+        <item quantity="other">%d bandes</item>
+    </plurals>
+
+    <!-- Convx Equalizer Strings -->
+
+    <!-- Hardcoded strings -->
+    <string name="failed_to_parse_proxy">Échec de l\'analyse de l\'URL du proxy.</string>
+
+    <!-- Playback errors -->
+
+    <!-- Widget strings -->
+
+    <!-- Player Client Settings -->
+
+    <!-- Decryption Library Settings -->
+	
+	<!-- Listen Together -->
+    <string name="listen_together">Écouter ensemble</string>
+    <string name="listen_together_suggestion_received">%1$s a demandé %2$s</string>
+    <string name="listen_together_suggestion_sent">Suggestion envoyée à l\'hôte !</string>
+    <string name="listen_together_auto_added">%1$s a ajouté %2$s</string>
+    <string name="listen_together_join_request_notification">%1$s souhaite rejoindre le salon</string>
+    <string name="listen_together_notification_channel_name">Écouter ensemble</string>
+    <string name="listen_together_notification_channel_desc">Notifications pour les événements d\'Écouter ensemble</string>
+    <string name="listen_together_room_created">Salon créé : %s</string>
+    <string name="approve">Approuver</string>
+    <string name="reject">Refuser</string>
+
+	<!-- AI Lyrics Translation -->
+
+	<!-- AI DJ Mix -->
+
+    <!-- Crash Handler -->
+
+    <!-- Theme Palette Names -->
+
+    <!-- Theme Content Descriptions -->
+
+    <!-- Music Recognition -->
+
+	<!-- CSV Import Strings -->
+
+    <!-- Discord Integration Redesign -->
+
+    <!-- Daily Discover -->
+<!--    //Members-->
+
+	<!-- ShowMediaInfo -->
+
+<!--    changelog-->
+
+    <!-- Onboarding -->
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="suggestions">Suggestions</string>
+
+    <!-- Playback Log -->
+
+    <!-- Lossless (TIDAL) streaming -->
+
+	<!-- Spotify Import -->
+
+	<!-- 8spine Modules -->
+
+    <!-- Album/playlist detail header -->
+</resources>

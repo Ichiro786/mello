@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO: ambient backdrop for empty / sign-in states. Static gradients (no blur): a dim indigo base with soft
+     peach and blue glows, same family as Who's watching, but darker so the capsule glass reads over it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#FF101326" android:endColor="#FF07070A"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.18" android:centerY="0.1" android:gradientRadius="70%p"
+                android:startColor="#59B07A62" android:endColor="#00B07A62"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.88" android:centerY="0.15" android:gradientRadius="60%p"
+                android:startColor="#4D2E5AA8" android:endColor="#002E5AA8"/>
+        </shape>
+    </item>
+</layer-list>

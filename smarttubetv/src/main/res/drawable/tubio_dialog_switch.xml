@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TUBIO DIALOGS: small glass switch for toggle rows. Use with duplicateParentState. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:state_focused="true" android:drawable="@drawable/tubio_dialog_switch_on_focused"/>
+    <item android:state_checked="true" android:state_pressed="true" android:drawable="@drawable/tubio_dialog_switch_on_focused"/>
+    <item android:state_checked="true" android:drawable="@drawable/tubio_dialog_switch_on"/>
+    <item android:state_focused="true" android:drawable="@drawable/tubio_dialog_switch_off_focused"/>
+    <item android:state_pressed="true" android:drawable="@drawable/tubio_dialog_switch_off_focused"/>
+    <item android:drawable="@drawable/tubio_dialog_switch_off"/>
+</selector>

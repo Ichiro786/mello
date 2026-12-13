@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Ləğv et</string>
+    <plurals name="n_element">
+        <item quantity="one">%d element</item>
+        <item quantity="other">%d elementlər</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d dəfə</item>
+        <item quantity="other">%d dəfələr</item>
+    </plurals>
+</resources>

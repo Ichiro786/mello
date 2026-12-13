@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Viesis</string>
+    <string name="tubio_header_more">Vairāk</string>
+    <string name="tubio_header_live">Tiešraide</string>
+    <string name="tubio_browse_search">Meklēt</string>
+    <string name="tubio_browse_group_pinned">Kanāli un atskaņošanas saraksti</string>
+    <string name="tubio_player_popover_off">Izslēgts</string>
+    <string name="tubio_player_popover_audio">Audio</string>
+    <string name="tubio_player_popover_speed">Ātrums</string>
+    <string name="tubio_player_popover_subtitle_style">Subtitru stils…</string>
+    <string name="tubio_player_popover_more_speeds">Vairāk ātrumu…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (automātiski ģenerēti)</string>
+    <string name="tubio_player_popover_original">%1$s (oriģināls)</string>
+</resources>

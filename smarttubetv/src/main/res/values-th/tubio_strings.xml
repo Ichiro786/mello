@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">ลงชื่อเข้าใช้ YouTube</string>
+    <string name="tubio_signin_steps">1. สแกนโค้ดด้วยโทรศัพท์ หรือเปิด %1$s บนอุปกรณ์ใดก็ได้\n2. ป้อนรหัสที่แสดงด้านล่าง\n3. กลับมาที่นี่แล้วเลือกเสร็จสิ้น</string>
+    <string name="tubio_signin_subtitle">ใช้โทรศัพท์ของคุณ หน้าจอนี้จะอัปเดตเอง</string>
+    <string name="tubio_signin_scan">สแกนด้วยกล้องโทรศัพท์</string>
+    <string name="tubio_signin_or">หรือ</string>
+    <string name="tubio_signin_goto">บนโทรศัพท์หรือคอมพิวเตอร์เครื่องใดก็ได้ ไปที่</string>
+    <string name="tubio_signin_enter_code">แล้วป้อนรหัสนี้</string>
+    <string name="tubio_signin_waiting">กำลังรอให้คุณลงชื่อเข้าใช้…</string>
+    <string name="tubio_signin_loading">กำลังรับรหัส…</string>
+    <string name="tubio_signin_cancel">ยกเลิก</string>
+    <string name="tubio_signin_tv_browser">ใช้เบราว์เซอร์ทีวี</string>
+    <string name="tubio_profiles_title">ใครกำลังดูอยู่</string>
+    <string name="tubio_profiles_guest">ผู้เยี่ยมชม</string>
+    <string name="tubio_profiles_add">เพิ่มโปรไฟล์</string>
+    <string name="tubio_adddevice_title">เชื่อมโยงโทรศัพท์</string>
+    <string name="tubio_adddevice_subtitle">เปิดแอป YouTube บนโทรศัพท์ แล้วไปที่การตั้งค่า &gt; ดูบนทีวี &gt; ป้อนรหัสทีวี</string>
+    <string name="tubio_adddevice_enter_code">ป้อนรหัสทีวีนี้</string>
+    <string name="tubio_adddevice_loading">กำลังรับรหัส…</string>
+    <string name="tubio_adddevice_waiting">กำลังรอโทรศัพท์ของคุณ…</string>
+    <string name="tubio_player_more">เพิ่มเติม</string>
+    <string name="lb_search_bar_hint">ค้นหาใน YouTube</string>
+</resources>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">Sanger</string>
+    <string name="albums">Album</string>
+    <string name="playlists">Spillelister</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d valgt</item>
+        <item quantity="other">%d valgt</item>
+    </plurals>
+    <string name="shuffle">Omstokk</string>
+    <string name="downloading">Laster ned</string>
+    <string name="remove_from_history">Fjern fra historikk</string>
+    <string name="create_playlist">Opprett spilleliste</string>
+    <plurals name="n_song">
+        <item quantity="one">%d sang</item>
+        <item quantity="other">%d sanger</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artister</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d spilleliste</item>
+        <item quantity="other">%d spillelister</item>
+    </plurals>
+    <string name="error_no_internet">Ingen nettverktilkobling</string>
+    <string name="error_timeout">Tidsavbrudd</string>
+    <string name="action_like">Lik</string>
+    <string name="action_remove_like">Fjern like</string>
+    <string name="repeat_mode_one">Gjentar én sang</string>
+    <string name="repeat_mode_all">Gjentar køen</string>
+    <string name="music_player">Musikkspiller</string>
+    <string name="proxy_type">Type</string>
+    <string name="clear_search_history">Fjern søkehistorikk</string>
+    <plurals name="n_week">
+        <item quantity="one">%d uke</item>
+        <item quantity="other">%d uker</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d måned</item>
+        <item quantity="other">%d måneder</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">1 minutt</item>
+        <item quantity="other">%d minutt</item>
+    </plurals>
+    <string name="artists">Artister</string>
+    <string name="liked_songs">Likte sanger</string>
+    <string name="downloaded_songs">Nedlastede sanger</string>
+    <string name="start_radio">Start radio</string>
+    <string name="play_next">Spill neste</string>
+    <string name="volume">Lydstyrke</string>
+    <plurals name="n_album">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d album</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d år</item>
+        <item quantity="other">%d år</item>
+    </plurals>
+    <string name="error_unknown">Ukjent feil</string>
+    <string name="action_shuffle_on">Omstokking på</string>
+    <string name="action_shuffle_off">Omstokking av</string>
+    <string name="repeat_mode_off">Gjentagelse av</string>
+    Convx bruker KizzyRPC for å stille inn statusen på Discord-kontoen din. Dette innebærer bruk ave Discord Gateway-portneren, som kan anses som et brudd på Discords tjenestevilkår. Det finnes dog ingen kjente tilfelle av suspenderte brukerkonter på denne grunnen. Bruk på egen risiko. \n \nConvx henter bare inn symbolet ditt, og alt annet blir lagret lokalt.
+</resources>

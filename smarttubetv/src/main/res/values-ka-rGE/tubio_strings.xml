@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">YouTube-ში შესვლა</string>
+    <string name="tubio_signin_steps">1. დაასკანირეთ კოდი ტელეფონით ან გახსენით %1$s ნებისმიერ მოწყობილობაზე.\n2. შეიყვანეთ ქვემოთ ნაჩვენები კოდი.\n3. დაბრუნდით აქ და აირჩიეთ დასრულება.</string>
+    <string name="tubio_signin_subtitle">გამოიყენეთ ტელეფონი. ეს ეკრანი თავისით განახლდება.</string>
+    <string name="tubio_signin_scan">დაასკანირეთ ტელეფონის კამერით</string>
+    <string name="tubio_signin_or">ან</string>
+    <string name="tubio_signin_goto">ნებისმიერ ტელეფონზე ან კომპიუტერზე გახსენით</string>
+    <string name="tubio_signin_enter_code">და შეიყვანეთ ეს კოდი</string>
+    <string name="tubio_signin_waiting">ველოდებით თქვენს შესვლას…</string>
+    <string name="tubio_signin_loading">მიმდინარეობს კოდის მიღება…</string>
+    <string name="tubio_signin_cancel">გაუქმება</string>
+    <string name="tubio_signin_tv_browser">ტელევიზორის ბრაუზერის გამოყენება</string>
+    <string name="tubio_profiles_title">ვინ უყურებს?</string>
+    <string name="tubio_profiles_guest">სტუმარი</string>
+    <string name="tubio_profiles_add">პროფილის დამატება</string>
+    <string name="tubio_adddevice_title">ტელეფონის დაკავშირება</string>
+    <string name="tubio_adddevice_subtitle">გახსენით YouTube-ის აპი ტელეფონზე და გადადით პარამეტრები &gt; ყურება ტელევიზორზე &gt; შეიყვანეთ ტელევიზორის კოდი.</string>
+    <string name="tubio_adddevice_enter_code">შეიყვანეთ ტელევიზორის ეს კოდი</string>
+    <string name="tubio_adddevice_loading">მიმდინარეობს კოდის მიღება…</string>
+    <string name="tubio_adddevice_waiting">ველოდებით თქვენს ტელეფონს…</string>
+    <string name="tubio_player_more">მეტი</string>
+    <string name="lb_search_bar_hint">YouTube-ში ძებნა</string>
+</resources>

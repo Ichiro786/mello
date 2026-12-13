@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">Inloggen bij YouTube</string>
+    <string name="tubio_signin_steps">1. Scan de code met je telefoon of open %1$s op een willekeurig apparaat.\n2. Voer de onderstaande code in.\n3. Kom hier terug en kies Klaar.</string>
+    <string name="tubio_signin_subtitle">Gebruik je telefoon. Dit scherm wordt automatisch bijgewerkt.</string>
+    <string name="tubio_signin_scan">Scan met de camera van je telefoon</string>
+    <string name="tubio_signin_or">of</string>
+    <string name="tubio_signin_goto">Ga op een telefoon of computer naar</string>
+    <string name="tubio_signin_enter_code">en voer deze code in</string>
+    <string name="tubio_signin_waiting">Wachten tot je bent ingelogd…</string>
+    <string name="tubio_signin_loading">Code ophalen…</string>
+    <string name="tubio_signin_cancel">Annuleren</string>
+    <string name="tubio_signin_tv_browser">Tv-browser gebruiken</string>
+    <string name="tubio_profiles_title">Wie kijkt er?</string>
+    <string name="tubio_profiles_guest">Gast</string>
+    <string name="tubio_profiles_add">Profiel toevoegen</string>
+    <string name="tubio_adddevice_title">Je telefoon koppelen</string>
+    <string name="tubio_adddevice_subtitle">Open de YouTube-app op je telefoon en ga naar Instellingen &gt; Kijken op tv &gt; Tv-code invoeren.</string>
+    <string name="tubio_adddevice_enter_code">Voer deze tv-code in</string>
+    <string name="tubio_adddevice_loading">Code ophalen…</string>
+    <string name="tubio_adddevice_waiting">Wachten op je telefoon…</string>
+    <string name="tubio_player_more">Meer</string>
+    <string name="lb_search_bar_hint">Zoeken op YouTube</string>
+</resources>

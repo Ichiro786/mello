@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Репродукција</string>
+    <string name="tubio_settings_subtitles_audio">Титлови и звук</string>
+    <string name="tubio_settings_appearance">Изглед</string>
+    <string name="tubio_settings_link_phone">Повежи телефон и даљински</string>
+    <string name="tubio_settings_advanced">Напредно</string>
+    <string name="tubio_settings_advanced_more">Напредно…</string>
+    <string name="tubio_settings_home_screen">Почетни екран</string>
+    <string name="tubio_settings_title_every_row">Велики наслов у сваком реду</string>
+    <string name="tubio_settings_tab_bar">Трака картица на врху</string>
+    <string name="tubio_settings_card_size">Величина картица</string>
+    <string name="tubio_remote_vpn_title">На овом телевизору је активан VPN</string>
+    <string name="tubio_remote_vpn_hint">Док је VPN укључен, телефони можда неће пронаћи овај телевизор у менију за пребацивање. У VPN апликацији искључите Tubio (split tunneling) или дозволите LAN везе. Повезивање кодом са телевизора увек ради.</string>
+</resources>

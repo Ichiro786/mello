@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">Brani</string>
+    <string name="artists">Artisti</string>
+    <string name="albums">Album</string>
+    <string name="playlists">Playlist</string>
+    <plurals name="n_selected">
+        <item quantity="one">%d selezionato</item>
+        <item quantity="many">%d selezionati</item>
+        <item quantity="other">%d selezionati</item>
+    </plurals>
+    <string name="liked_songs">Brani piaciuti</string>
+    <string name="downloaded_songs">Brani scaricati</string>
+    <string name="shuffle">Casuale</string>
+    <string name="start_radio">Avvia radio</string>
+    <string name="play_next">Riproduci come successiva</string>
+    <string name="downloading">In scaricamento</string>
+    <string name="remove_from_history">Rimuovi da cronologia</string>
+    <string name="volume">Volume</string>
+    <string name="create_playlist">Crea playlist</string>
+    <plurals name="n_song">
+        <item quantity="one">%d brano</item>
+        <item quantity="many">%d brani</item>
+        <item quantity="other">%d brani</item>
+    </plurals>
+    <plurals name="n_artist">
+        <item quantity="one">%d artista</item>
+        <item quantity="many">%d artisti</item>
+        <item quantity="other">%d artisti</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%d album</item>
+        <item quantity="many">%d albums</item>
+        <item quantity="other">%d album</item>
+    </plurals>
+    <plurals name="n_playlist">
+        <item quantity="one">%d playlist</item>
+        <item quantity="many">%d playlist</item>
+        <item quantity="other">%d playlist</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%d settimana</item>
+        <item quantity="many">%d settimane</item>
+        <item quantity="other">%d settimane</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%d mese</item>
+        <item quantity="many">%d mesi</item>
+        <item quantity="other">%d mesi</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%d anno</item>
+        <item quantity="many">%d anni</item>
+        <item quantity="other">%d anni</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">1 minuto</item>
+        <item quantity="many">%d minuti</item>
+        <item quantity="other">%d minuti</item>
+    </plurals>
+    <string name="error_no_internet">Nessuna connessione di rete</string>
+    <string name="error_timeout">Tempo scaduto</string>
+    <string name="error_unknown">Errore sconosciuto</string>
+    <string name="action_like">Mi piace</string>
+    <string name="action_remove_like">Rimuovi mi piace</string>
+    <string name="action_shuffle_on">Riproduzione casuale attivata</string>
+    <string name="action_shuffle_off">Riproduzione casuale disattivata</string>
+    <string name="repeat_mode_off">Modalità ripetizione disattivata</string>
+    <string name="repeat_mode_one">Ripeti brano corrente</string>
+    <string name="repeat_mode_all">Ripeti coda</string>
+    <string name="music_player">Riproduttore</string>
+    <string name="proxy_type">Tipologia del proxy</string>
+    <string name="clear_search_history">Pulisci la cronologia delle ricerche</string>
+    Convx usa la libreria KizzyRPC per impostare lo stato del tuo account Discord. Ciò comporta l\'uso della connessione Discord Gateway, che può essere considerata una violazione dei TOS di Discord. Tuttavia, non ci sono casi noti di account utente sospesi per questo motivo. Usalo a tuo rischio e pericolo.\n\nConvx estrarrà solo il tuo token e tutto il resto verrà archiviato localmente.
+</resources>

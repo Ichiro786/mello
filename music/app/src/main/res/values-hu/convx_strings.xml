@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Mégse</string>
+    <plurals name="n_element">
+        <item quantity="one">%d elem</item>
+        <item quantity="other">%d elemek</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%d alkalom</item>
+        <item quantity="other">%d alkalmak</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">1 másodperc</item>
+        <item quantity="other">%d másodperc</item>
+    </plurals>
+    <string name="check_for_updates">Frissítések automatikus keresése</string>
+    <string name="update_available_title">Frissítés elérhető</string>
+    <string name="update_channel_name">Alkalmazás frissítések</string>
+    <string name="update_channel_desc">Értesítés új verziókról</string>
+    Dalok kedvencnek jelölése/törlése a Last.fm-en, ha a Convx-ben kedveled/nem kedveled őket
+</resources>

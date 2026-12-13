@@ -1,0 +1,11 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <size android:width="48dp" android:height="48dp" />
+            <solid android:color="#0B0A09" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item android:width="36dp" android:height="36dp" android:gravity="center"
+        android:drawable="@drawable/selka_mark" />
+</layer-list>

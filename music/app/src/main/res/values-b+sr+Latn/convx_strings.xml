@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Otkaži</string>
+    <plurals name="n_element">
+        <item quantity="one">%d element</item>
+        <item quantity="few">%d elementa</item>
+        <item quantity="other">%d elemenata</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d sekunda</item>
+        <item quantity="few">%d sekunde</item>
+        <item quantity="other">%d sekundi</item>
+    </plurals>
+</resources>

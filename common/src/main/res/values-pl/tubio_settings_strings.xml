@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Odtwarzanie</string>
+    <string name="tubio_settings_subtitles_audio">Napisy i dźwięk</string>
+    <string name="tubio_settings_appearance">Wygląd</string>
+    <string name="tubio_settings_link_phone">Połącz telefon i pilota</string>
+    <string name="tubio_settings_advanced">Zaawansowane</string>
+    <string name="tubio_settings_advanced_more">Zaawansowane…</string>
+    <string name="tubio_settings_home_screen">Ekran główny</string>
+    <string name="tubio_settings_title_every_row">Duży tytuł w każdym rzędzie</string>
+    <string name="tubio_settings_tab_bar">Pasek kart na górze</string>
+    <string name="tubio_settings_card_size">Rozmiar kart</string>
+    <string name="tubio_remote_vpn_title">Na tym telewizorze działa VPN</string>
+    <string name="tubio_remote_vpn_hint">Gdy VPN jest włączony, telefony mogą nie znaleźć tego telewizora w menu przesyłania. W aplikacji VPN wyklucz Tubio (split tunneling) lub zezwól na połączenia LAN. Łączenie kodem z telewizora działa zawsze.</string>
+</resources>

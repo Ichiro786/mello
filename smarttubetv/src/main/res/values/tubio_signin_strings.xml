@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tubio: sign-in screen copy -->
+<resources>
+    <string name="tubio_signin_subtitle">Use your phone. This screen updates by itself.</string>
+    <string name="tubio_signin_scan">Scan with your phone\'s camera</string>
+    <string name="tubio_signin_or">or</string>
+    <string name="tubio_signin_goto">On any phone or computer, go to</string>
+    <string name="tubio_signin_enter_code">and enter this code</string>
+    <string name="tubio_signin_waiting">Waiting for you to sign in…</string>
+    <string name="tubio_signin_loading">Getting a code…</string>
+    <string name="tubio_signin_cancel">Cancel</string>
+    <string name="tubio_signin_tv_browser">Use TV browser</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_settings_playback">Přehrávání</string>
+    <string name="tubio_settings_subtitles_audio">Titulky a zvuk</string>
+    <string name="tubio_settings_appearance">Vzhled</string>
+    <string name="tubio_settings_link_phone">Propojit telefon a ovladač</string>
+    <string name="tubio_settings_advanced">Rozšířené</string>
+    <string name="tubio_settings_advanced_more">Rozšířené…</string>
+    <string name="tubio_settings_home_screen">Domovská obrazovka</string>
+    <string name="tubio_settings_title_every_row">Velký název u každé řady</string>
+    <string name="tubio_settings_tab_bar">Lišta karet nahoře</string>
+    <string name="tubio_settings_card_size">Velikost karet</string>
+    <string name="tubio_remote_vpn_title">Na této televizi je aktivní VPN</string>
+    <string name="tubio_remote_vpn_hint">Při zapnuté VPN telefony nemusí tuto televizi najít v nabídce odesílání. V aplikaci VPN vylučte Tubio (split tunneling) nebo povolte připojení v místní síti. Propojení kódem z TV funguje vždy.</string>
+</resources>

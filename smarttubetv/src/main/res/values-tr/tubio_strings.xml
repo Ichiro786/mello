@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_signin_title">YouTube\'da oturum aç</string>
+    <string name="tubio_signin_steps">1. Kodu telefonunuzla tarayın veya herhangi bir cihazda %1$s adresini açın.\n2. Aşağıda gösterilen kodu girin.\n3. Buraya dönüp Bitti\'yi seçin.</string>
+    <string name="tubio_signin_subtitle">Telefonunuzu kullanın. Bu ekran kendiliğinden güncellenir.</string>
+    <string name="tubio_signin_scan">Telefonunuzun kamerasıyla tarayın</string>
+    <string name="tubio_signin_or">veya</string>
+    <string name="tubio_signin_goto">Herhangi bir telefon veya bilgisayardan şu adrese gidin:</string>
+    <string name="tubio_signin_enter_code">ve bu kodu girin</string>
+    <string name="tubio_signin_waiting">Oturum açmanız bekleniyor…</string>
+    <string name="tubio_signin_loading">Kod alınıyor…</string>
+    <string name="tubio_signin_cancel">İptal</string>
+    <string name="tubio_signin_tv_browser">TV tarayıcısını kullan</string>
+    <string name="tubio_profiles_title">Kim izliyor?</string>
+    <string name="tubio_profiles_guest">Misafir</string>
+    <string name="tubio_profiles_add">Profil ekle</string>
+    <string name="tubio_adddevice_title">Telefonunu bağla</string>
+    <string name="tubio_adddevice_subtitle">Telefonunuzda YouTube uygulamasını açın, ardından Ayarlar &gt; TV\'de izle &gt; TV kodunu gir yolunu izleyin.</string>
+    <string name="tubio_adddevice_enter_code">Bu TV kodunu girin</string>
+    <string name="tubio_adddevice_loading">Kod alınıyor…</string>
+    <string name="tubio_adddevice_waiting">Telefonunuz bekleniyor…</string>
+    <string name="tubio_player_more">Diğer</string>
+    <string name="lb_search_bar_hint">YouTube\'da ara</string>
+</resources>

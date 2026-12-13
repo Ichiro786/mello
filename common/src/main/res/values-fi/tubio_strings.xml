@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">Vieras</string>
+    <string name="tubio_header_more">Lisää</string>
+    <string name="tubio_header_live">Livenä</string>
+    <string name="tubio_browse_search">Haku</string>
+    <string name="tubio_browse_group_pinned">Kanavat ja soittolistat</string>
+    <string name="tubio_player_popover_off">Pois</string>
+    <string name="tubio_player_popover_audio">Ääni</string>
+    <string name="tubio_player_popover_speed">Nopeus</string>
+    <string name="tubio_player_popover_subtitle_style">Tekstityksen tyyli…</string>
+    <string name="tubio_player_popover_more_speeds">Lisää nopeuksia…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (automaattisesti luotu)</string>
+    <string name="tubio_player_popover_original">%1$s (alkuperäinen)</string>
+</resources>

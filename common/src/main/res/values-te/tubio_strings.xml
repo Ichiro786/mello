@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tubio_browse_guest">అతిథి</string>
+    <string name="tubio_header_more">మరిన్ని</string>
+    <string name="tubio_header_live">లైవ్</string>
+    <string name="tubio_browse_search">వెతకండి</string>
+    <string name="tubio_browse_group_pinned">ఛానెల్‌లు &amp; ప్లేజాబితాలు</string>
+    <string name="tubio_player_popover_off">ఆఫ్</string>
+    <string name="tubio_player_popover_audio">ఆడియో</string>
+    <string name="tubio_player_popover_speed">వేగం</string>
+    <string name="tubio_player_popover_subtitle_style">ఉపశీర్షిక శైలి…</string>
+    <string name="tubio_player_popover_more_speeds">మరిన్ని వేగాలు…</string>
+    <string name="tubio_player_popover_auto_generated">%1$s (స్వయంచాలకంగా రూపొందించబడింది)</string>
+    <string name="tubio_player_popover_original">%1$s (అసలైనది)</string>
+</resources>
