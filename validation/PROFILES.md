@@ -1,0 +1,5 @@
+# Profiles validation (internal only)
+
+Compose covers the profile picker used at startup and via the rail, with a Settings shortcut. The existing legacy routing, Guest, account selection and sign-in continue under the original presenter. Child/protected/stale-profile routes retain their guarded fallback. Home Back uses the existing exit preference for ordinary navigation; classic settings remains an explicit fallback.
+
+Do not distribute this revision as a release. Source-level host tests established collisions in the inherited name-based history, sidebar, and channel-group keys, plus delayed write and roster-replacement behavior. A re-skinned profile picker does not establish data or queue isolation. No data migration or provider/credential changes are included. Before release, independently verify owner binding and A→B switching, fully isolate existing sensitive buckets and old callbacks, and use a disposable Android TV test with no live accounts. No legacy history should be silently adopted.
