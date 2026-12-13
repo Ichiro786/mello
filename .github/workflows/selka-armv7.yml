@@ -11,6 +11,7 @@ on:
           - tv-smoke
           - tv-watch
           - music-read-test
+          - music-linked-likes-test
         default: armv7
       covered:
         description: 'TV smoke only: included allowance and no Actions overages verified'
@@ -263,3 +264,68 @@ jobs:
           (cd "$stage/r1" && sha256sum -c SHA256SUMS)
           export GRADLE_USER_HOME="$(mktemp -d "$RUNNER_TEMP/mello-r1-gradle.XXXXXXXX")"
           python3 -B "$stage/r1/run.py" --preview "$GITHUB_WORKSPACE/preview" --tubio "$GITHUB_WORKSPACE/tubio" --prime
+  music_linked_likes_test:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'Ichiro786/selka-tv' &&
+      github.event.repository.private == true &&
+      github.ref_type == 'branch' &&
+      github.event.repository.default_branch != '' &&
+      github.ref_name != github.event.repository.default_branch &&
+      inputs.verification == 'music-linked-likes-test' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: diagnostic
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          path: preview
+          ref: f3642b620b7d0ea37c7b254c32cd30b0073b314d
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: abdoatsss/tubio
+          ref: 9d45601c912789c869003fd33ae770594657e635
+          submodules: recursive
+          path: tubio
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install required SDK packages
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then
+            manager="$(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f -executable | sort -V | tail -n1)"
+          fi
+          test -x "$manager"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          "$manager" --sdk_root="$sdk" --version
+          "$manager" --sdk_root="$sdk" 'platforms;android-37.0' 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;37.0.0' 'ndk;21.0.6113669' 'ndk;27.0.12077973' 'cmake;3.22.1'
+          test -r "$sdk/platforms/android-37.0/android.jar"
+          test -x "$sdk/build-tools/36.0.0/apksigner"
+          test -d "$sdk/ndk/21.0.6113669"
+          test -d "$sdk/ndk/27.0.12077973"
+          test -d "$sdk/cmake/3.22.1"
+
+      - name: Run only the three offline Music Library coroutine checks
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' 26f4d0860baeebb7714dfda7e4bb7173fd42391f2f9967a3b7c662090255a1e5 diagnostic/mello-r1-native.tar.gz | sha256sum -c -
+          printf '%s  %s\n' 8cbf193a5cbc1fb74aaee0e237bb928694f7591ccc808b2fe8c77593ab5378d4 diagnostic/mello-linked-likes.tar.gz | sha256sum -c -
+          stage="$(mktemp -d "$RUNNER_TEMP/linked-likes.XXXXXXXX")"
+          tar -xzf diagnostic/mello-r1-native.tar.gz -C "$stage" --no-same-owner --no-same-permissions
+          tar -xzf diagnostic/mello-linked-likes.tar.gz -C "$stage" --no-same-owner --no-same-permissions
+          (cd "$stage/r1" && sha256sum -c SHA256SUMS)
+          (cd "$stage/linked" && sha256sum -c SHA256SUMS)
+          export GRADLE_USER_HOME="$(mktemp -d "$RUNNER_TEMP/linked-likes-gradle.XXXXXXXX")"
+          python3 -B "$stage/linked/run_linked.py" --r1 "$stage/r1" --preview "$GITHUB_WORKSPACE/preview" --tubio "$GITHUB_WORKSPACE/tubio" --prime
