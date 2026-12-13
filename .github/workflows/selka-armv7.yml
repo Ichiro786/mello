@@ -14,6 +14,7 @@ on:
           - music-linked-likes-test
           - mello-rc-unsigned
           - mello-native-qa
+          - mello-source-import
         default: armv7
       covered:
         description: 'TV smoke only: included allowance and no Actions overages verified'
@@ -579,3 +580,137 @@ jobs:
             printf 'ZIP SHA-256 %s\n\n' "$QA_SHA"
             sha256sum native-evidence/native-review.json native-evidence/release.armv7.elf
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  mello_source_verify:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'Ichiro786/selka-tv' &&
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/mello-source-import-staging' &&
+      github.event.repository.default_branch != '' &&
+      github.ref_name != github.event.repository.default_branch &&
+      github.run_attempt == '1' &&
+      inputs.verification == 'mello-source-import' &&
+      inputs.rc_included == true &&
+      inputs.rc_reviewed_commit == github.sha
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: exporter
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: product
+          ref: 23a529ec96a582ac5b0d4f4eb06af85dab3acb19
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: abdoatsss/tubio
+          ref: 9d45601c912789c869003fd33ae770594657e635
+          submodules: recursive
+          path: upstream
+          persist-credentials: false
+      - name: Construct exact reviewed standalone source tree
+        id: lite_source
+        run: |
+          set -euo pipefail
+          test "$(git -C exporter rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s  %s\n' 52e0f45e3f234f11104451f8502994f19c609b224a3c361eb9b44d0a6b721633 exporter/mello-source-import-tools.tar.gz | sha256sum -c -
+          stage="$(mktemp -d "$RUNNER_TEMP/mello-source.XXXXXXXX")"
+          tar -xzf exporter/mello-source-import-tools.tar.gz -C "$stage" --no-same-owner --no-same-permissions
+          (cd "$stage" && sha256sum -c SHA256SUMS)
+          env -i PATH=/usr/bin:/bin HOME="$stage" LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC \
+            bash "$stage/reconstruct.sh" "$GITHUB_WORKSPACE/upstream" "$GITHUB_WORKSPACE/product" \
+              "$GITHUB_WORKSPACE/exporter" "$GITHUB_WORKSPACE/reviewed-source"
+          (cd "$stage" && sha256sum -c SHA256SUMS)
+          test "$(git -C reviewed-source write-tree)" = 72c8e7e2a00acf6b8e882d2e75ed7173fc9c38eb
+          printf 'stage=%s\n' "$stage" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install required SDK packages
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then
+            manager="$(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f -executable | sort -V | tail -n1)"
+          fi
+          test -x "$manager"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          "$manager" --sdk_root="$sdk" 'platforms;android-37.0' 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;37.0.0' 'ndk;21.0.6113669' 'ndk;27.0.12077973' 'cmake;3.22.1' </dev/null
+      - name: Compile and measure the actual unsigned Lite APK
+        env:
+          MELLO_TOOLS: ${{ steps.lite_source.outputs.stage }}
+        run: |
+          set -euo pipefail
+          [[ "$MELLO_TOOLS" == "$RUNNER_TEMP"/mello-source.* ]]
+          (cd "$MELLO_TOOLS" && sha256sum -c SHA256SUMS)
+          bash "$MELLO_TOOLS/compile-lite.sh" "$GITHUB_WORKSPACE/reviewed-source" "$GITHUB_WORKSPACE/lite-report"
+          cat "$GITHUB_WORKSPACE/lite-report/lite-verification.json" >> "$GITHUB_STEP_SUMMARY"
+  mello_source_import:
+    needs: mello_source_verify
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'Ichiro786/selka-tv' &&
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/mello-source-import-staging' &&
+      github.event.repository.default_branch != '' &&
+      github.ref_name != github.event.repository.default_branch &&
+      github.run_attempt == '1' &&
+      inputs.verification == 'mello-source-import' &&
+      inputs.rc_included == true &&
+      inputs.rc_reviewed_commit == github.sha
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: exporter
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: product
+          ref: 23a529ec96a582ac5b0d4f4eb06af85dab3acb19
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: abdoatsss/tubio
+          ref: 9d45601c912789c869003fd33ae770594657e635
+          submodules: recursive
+          path: upstream
+          persist-credentials: false
+      - name: Construct exact reviewed standalone source tree
+        run: |
+          set -euo pipefail
+          test "$(git -C exporter rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s  %s\n' 52e0f45e3f234f11104451f8502994f19c609b224a3c361eb9b44d0a6b721633 exporter/mello-source-import-tools.tar.gz | sha256sum -c -
+          stage="$(mktemp -d "$RUNNER_TEMP/mello-source.XXXXXXXX")"
+          tar -xzf exporter/mello-source-import-tools.tar.gz -C "$stage" --no-same-owner --no-same-permissions
+          (cd "$stage" && sha256sum -c SHA256SUMS)
+          env -i PATH=/usr/bin:/bin HOME="$stage" LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC \
+            bash "$stage/reconstruct.sh" "$GITHUB_WORKSPACE/upstream" "$GITHUB_WORKSPACE/product" \
+              "$GITHUB_WORKSPACE/exporter" "$GITHUB_WORKSPACE/reviewed-source"
+          (cd "$stage" && sha256sum -c SHA256SUMS)
+          test "$(git -C reviewed-source write-tree)" = 72c8e7e2a00acf6b8e882d2e75ed7173fc9c38eb
+          install -m 500 "$stage/publish-gate.sh" "$RUNNER_TEMP/mello-publish-gate.sh"
+          printf '%s  %s\n' d21ac58213ed182e1a4b563871fd9aa6910e896249bdbb011c745227736d8bdf "$RUNNER_TEMP/mello-publish-gate.sh" | sha256sum -c -
+      - name: Create the new private source branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEWED_TREE: 72c8e7e2a00acf6b8e882d2e75ed7173fc9c38eb
+          MELLO_INDEX: ${{ github.workspace }}/reviewed-source
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' d21ac58213ed182e1a4b563871fd9aa6910e896249bdbb011c745227736d8bdf "$RUNNER_TEMP/mello-publish-gate.sh" | sha256sum -c -
+          bash "$RUNNER_TEMP/mello-publish-gate.sh"
