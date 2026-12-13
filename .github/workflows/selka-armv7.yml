@@ -87,6 +87,40 @@ jobs:
           git apply --check ../preview/mello-profile-tubio.patch
           git -C MediaServiceCore apply ../../preview/mello-profile-core.patch
           git apply ../preview/mello-profile-tubio.patch
+          printf '%s  %s\n' 6de062ee573c25bc4d8a4f60e8d0f41cd1be8c99ef7abec842ba4248b41b3970 ../preview/mello-music-internal-patches.tar.gz | sha256sum -c -
+          music_stage="$(mktemp -d "$RUNNER_TEMP/mello-music.XXXXXXXX")"
+          tar -xzf ../preview/mello-music-internal-patches.tar.gz -C "$music_stage" --no-same-owner --no-same-permissions
+          (cd "$music_stage" && sha256sum -c SHA256SUMS)
+          git apply --check --whitespace=nowarn "$music_stage/01-app-history-remove.patch"
+          git apply --whitespace=nowarn "$music_stage/01-app-history-remove.patch"
+          git apply --check --whitespace=nowarn "$music_stage/02-app-chooser.patch"
+          git apply --whitespace=nowarn "$music_stage/02-app-chooser.patch"
+          git apply --check --whitespace=nowarn "$music_stage/03-app-host-adapter.patch"
+          git apply --whitespace=nowarn "$music_stage/03-app-host-adapter.patch"
+          git apply --check --whitespace=nowarn "$music_stage/04-app-music-snapshot.patch"
+          git apply --whitespace=nowarn "$music_stage/04-app-music-snapshot.patch"
+          git -C MediaServiceCore apply --check --whitespace=nowarn "$music_stage/05-core-core-revocation.patch"
+          git -C MediaServiceCore apply --whitespace=nowarn "$music_stage/05-core-core-revocation.patch"
+          git apply --check --whitespace=nowarn "$music_stage/06-app-music-lifetime.patch"
+          git apply --whitespace=nowarn "$music_stage/06-app-music-lifetime.patch"
+          git apply --check --whitespace=nowarn "$music_stage/07-app-connection-lifetime.patch"
+          git apply --whitespace=nowarn "$music_stage/07-app-connection-lifetime.patch"
+          git apply --check --whitespace=nowarn "$music_stage/08-app-host-revocation.patch"
+          git apply --whitespace=nowarn "$music_stage/08-app-host-revocation.patch"
+          git apply --check --whitespace=nowarn "$music_stage/09-app-store-policy.patch"
+          git apply --whitespace=nowarn "$music_stage/09-app-store-policy.patch"
+          git apply --check --whitespace=nowarn "$music_stage/10-app-store-routing.patch"
+          git apply --whitespace=nowarn "$music_stage/10-app-store-routing.patch"
+          git apply --check --whitespace=nowarn "$music_stage/11-app-store-host.patch"
+          git apply --whitespace=nowarn "$music_stage/11-app-store-host.patch"
+          git apply --check --whitespace=nowarn "$music_stage/12-app-music-account.patch"
+          git apply --whitespace=nowarn "$music_stage/12-app-music-account.patch"
+          git apply --check --whitespace=nowarn "$music_stage/13-app-music-origin-guard.patch"
+          git apply --whitespace=nowarn "$music_stage/13-app-music-origin-guard.patch"
+          git apply --check --whitespace=nowarn "$music_stage/14-app-music-downloads.patch"
+          git apply --whitespace=nowarn "$music_stage/14-app-music-downloads.patch"
+          git apply --check --whitespace=nowarn "$music_stage/15-app-private-eq.patch"
+          git apply --whitespace=nowarn "$music_stage/15-app-private-eq.patch"
 
       - name: Test Kotlin cutover and assemble ARMv7 APK
         working-directory: tubio
@@ -103,6 +137,10 @@ jobs:
             -Pkotlin.compiler.execution.strategy=in-process \
             -PexpressiveTv=true "-PexpressiveWatch=$watch" -PtubioArmv7=true -PselkaPerf=true :smarttubetv:testDebugUnitTest --tests 'app.tubio.expressive.*Test' \
             :music:testDebugUnitTest --tests 'com.convx.music.ui.tubio.MusicHandoffTest' \
+            --tests 'com.convx.music.playback.PlaybackSnapshotOwnerTest' --tests 'com.convx.music.playback.MusicLifetimeTest' \
+            --tests 'com.convx.music.di.MusicStoreRegistryTest' --tests 'com.convx.music.OwnedTvAccountTest' \
+            --tests 'com.convx.music.OwnedCatalogTest' --tests 'com.convx.music.playback.MusicDownloadLeaseTest' \
+            --tests 'com.convx.music.eq.data.EqPresetLedgerTest' \
             :smarttubetv:assembleDebug
           mapfile -t configs < <(find smarttubetv/build/generated -type f -name BuildConfig.java -exec grep -l EXPRESSIVE_WATCH {} +)
           if [[ ${#configs[@]} != 1 ]]; then
