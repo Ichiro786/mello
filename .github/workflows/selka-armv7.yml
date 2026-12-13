@@ -257,7 +257,7 @@ jobs:
       - name: Replay and execute the isolated Music read test
         run: |
           set -euo pipefail
-          printf '%s  %s\n' 7f3347459478b592f16d2ee37223b83039bccb1a17b411cd27fd020c88ccc416 diagnostic/mello-r1-native.tar.gz | sha256sum -c -
+          printf '%s  %s\n' 26f4d0860baeebb7714dfda7e4bb7173fd42391f2f9967a3b7c662090255a1e5 diagnostic/mello-r1-native.tar.gz | sha256sum -c -
           stage="$(mktemp -d "$RUNNER_TEMP/mello-r1-harness.XXXXXXXX")"
           tar -xzf diagnostic/mello-r1-native.tar.gz -C "$stage" --no-same-owner --no-same-permissions
           (cd "$stage/r1" && sha256sum -c SHA256SUMS)
