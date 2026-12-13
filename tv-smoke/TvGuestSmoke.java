@@ -112,7 +112,9 @@ public final class TvGuestSmoke {
         return ok.get();
     }
 
-    public void run(String fixture) {
+    public void run(String fixture, String lane) {
+        if (!"tv-smoke".equals(lane) && !"tv-watch".equals(lane))
+            throw new AssertionError("Invalid TV verification lane");
         if (!PACKAGE.equals(app.getPackageName()) || !"1".equals(fixture)
                 || !("ranchu".equals(Build.HARDWARE) || "goldfish".equals(Build.HARDWARE))
                 || app.checkSelfPermission("android.permission.INTERNET") != PackageManager.PERMISSION_DENIED)
@@ -123,6 +125,10 @@ public final class TvGuestSmoke {
             expect("Guest focused in first-run picker", () -> sees("Guest", true));
             press(KEYCODE_DPAD_CENTER);
             expect("guest Home", () -> host(true, null) && sees("Switch profile: Guest", false));
+            if ("tv-watch".equals(lane)) {
+                new TvWatchAttachment(inst).run();
+                return;
+            }
             move(KEYCODE_DPAD_LEFT, "Home");
             for (String label : new String[]{"Search", "Subscriptions", "Library", "Music", "More", "Settings"})
                 move(KEYCODE_DPAD_DOWN, label);

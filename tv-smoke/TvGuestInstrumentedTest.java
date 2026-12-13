@@ -8,6 +8,7 @@ import org.junit.runner.RunWith;
 public class TvGuestInstrumentedTest {
     @Test public void guestRoute() {
         new TvGuestSmoke(InstrumentationRegistry.getInstrumentation())
-                .run(InstrumentationRegistry.getArguments().getString("selkaFixture"));
+                .run(InstrumentationRegistry.getArguments().getString("selkaFixture"),
+                     InstrumentationRegistry.getArguments().getString("selkaTvLane"));
     }
 }

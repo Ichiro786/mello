@@ -7,7 +7,9 @@ on:
         type: choice
         options:
           - armv7
+          - armv7-watch
           - tv-smoke
+          - tv-watch
         default: armv7
       covered:
         description: 'TV smoke only: included allowance and no Actions overages verified'
@@ -23,7 +25,7 @@ concurrency:
 
 jobs:
   build:
-    if: inputs.verification != 'tv-smoke'
+    if: inputs.verification == 'armv7' || inputs.verification == 'armv7-watch'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -75,13 +77,28 @@ jobs:
 
       - name: Test Kotlin cutover and assemble ARMv7 APK
         working-directory: tubio
+        env:
+          VERIFICATION_LANE: ${{ inputs.verification }}
         run: |
+          set -euo pipefail
+          watch=false
+          if [[ "$VERIFICATION_LANE" == armv7-watch ]]; then
+            watch=true
+          fi
           ./gradlew --no-daemon --no-parallel --max-workers=3 \
             '-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseParallelGC' \
             -Pkotlin.compiler.execution.strategy=in-process \
-            -PexpressiveTv=true -PtubioArmv7=true -PselkaPerf=true :smarttubetv:testDebugUnitTest --tests 'app.tubio.expressive.*Test' \
+            -PexpressiveTv=true "-PexpressiveWatch=$watch" -PtubioArmv7=true -PselkaPerf=true :smarttubetv:testDebugUnitTest --tests 'app.tubio.expressive.*Test' \
             :music:testDebugUnitTest --tests 'com.convx.music.ui.tubio.MusicHandoffTest' \
             :smarttubetv:assembleDebug
+          mapfile -t configs < <(find smarttubetv/build/generated -type f -name BuildConfig.java -exec grep -l EXPRESSIVE_WATCH {} +)
+          if [[ ${#configs[@]} != 1 ]]; then
+            echo 'Expected exactly one generated app BuildConfig containing EXPRESSIVE_WATCH' >&2
+            printf '%s\n' "${configs[@]}" >&2
+            exit 1
+          fi
+          grep -Eq "boolean EXPRESSIVE_WATCH = ${watch};" "${configs[0]}"
+          echo "Verified generated EXPRESSIVE_WATCH=$watch (build only; no runtime claim)"
 
       - name: Verify APK
         working-directory: tubio
@@ -111,12 +128,12 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: selka-armv7-cutover-internal
+          name: ${{ inputs.verification == 'armv7-watch' && 'selka-armv7-watch-cutover-internal' || 'selka-armv7-cutover-internal' }}
           path: out/
           retention-days: 3
           if-no-files-found: error
   smoke:
-    if: github.repository == 'Ichiro786/selka-tv' && github.event.repository.private == true && inputs.verification == 'tv-smoke' && inputs.covered && github.run_attempt == '1'
+    if: github.repository == 'Ichiro786/selka-tv' && github.event.repository.private == true && (inputs.verification == 'tv-smoke' || inputs.verification == 'tv-watch') && inputs.covered && github.run_attempt == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -139,4 +156,5 @@ jobs:
         working-directory: tubio
         env:
           PRIVATE_INCLUDED_ONLY: 'yes'
+          SELKA_TV_LANE: ${{ inputs.verification }}
         run: bash ../preview/tv-smoke/ci.sh

@@ -6,6 +6,11 @@ die() { echo "::error::$*" >&2; exit 1; }
    ${GITHUB_EVENT_NAME:-} == workflow_dispatch && ${RUNNER_ENVIRONMENT:-} == github-hosted &&
    ${RUNNER_OS:-} == Linux && ${RUNNER_ARCH:-} == X64 && ${GITHUB_RUN_ATTEMPT:-} == 1 &&
    ${PRIVATE_INCLUDED_ONLY:-} == yes && $PWD == "$GITHUB_WORKSPACE/tubio" ]] || die "Not a private, single-attempt CI fixture"
+case "${SELKA_TV_LANE:-}" in
+    tv-smoke) watch=false ;;
+    tv-watch) watch=true ;;
+    *) die "Expected tv-smoke or tv-watch" ;;
+esac
 readonly lane="$GITHUB_WORKSPACE/preview/tv-smoke"
 readonly sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
@@ -13,7 +18,10 @@ tmp="$(mktemp -d "$RUNNER_TEMP/selka.XXXXXX")"
 export ANDROID_AVD_HOME="$tmp/avd"
 mkdir "$ANDROID_AVD_HOME"
 [[ $(git rev-parse HEAD) == 9d45601c912789c869003fd33ae770594657e635 ]] || die "Tubio baseline changed"
-[[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]] || die "No accessible KVM; no sudo or software fallback"
+[[ -e /dev/kvm ]] || die "KVM device missing; no software fallback"
+[[ -c /dev/kvm ]] || die "KVM path is not a character device"
+stat -c 'KVM device: %F mode=%a owner=%U:%G' /dev/kvm
+[[ -r /dev/kvm && -w /dev/kvm ]] || die "Runner user lacks KVM read/write access; no sudo in fixture"
 [[ $(df -Pm . | awk 'END{print $4}') -ge 10240 ]] || die "Under 10 GiB initial scratch space"
 manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
 if [[ ! -x "$manager" ]]; then
@@ -33,7 +41,7 @@ emu="$sdk/emulator/emulator"
 adb="$sdk/platform-tools/adb"
 bt="$sdk/build-tools/36.0.0"
 [[ -r "$sdk/system-images/android-28/android-tv/x86/system.img" ]] || die "Android TV x86 image unavailable"
-"$emu" -accel-check
+timeout 15s "$emu" -accel-check || die "Android Emulator cannot use KVM on this runner"
 printf 'no\n' | "$avd" create avd -n SelkaGuest -k "$image" -d tv_1080p
 [[ -f "$ANDROID_AVD_HOME/SelkaGuest.ini" ]] || die "AVD creation failed"
 # Same patch sequence as the ARMv7 job, in this job's own throwaway checkout.
@@ -44,14 +52,14 @@ gzip -dc ../preview/selka-worktree.patch.gz > "$tmp/worktree.patch"
 git apply --check "$tmp/worktree.patch"
 git apply "$tmp/worktree.patch"
 python3 "$lane/fixture.py" stage
-for java in TvGuestSmoke.java TvGuestInstrumentedTest.java; do
+for java in TvGuestSmoke.java TvGuestInstrumentedTest.java TvWatchAttachment.java; do
     target="smarttubetv/src/androidTest/java/app/tubio/expressive/$java"
     [[ ! -e "$target" && ! -L "$target" ]] || die "Unexpected fixture collision"
     cp "$lane/$java" "$target"
 done
 timeout -k 20s 20m ./gradlew --no-daemon --no-parallel --max-workers=2 \
     '-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseParallelGC' -Pkotlin.compiler.execution.strategy=in-process \
-    -PexpressiveTv=true -PexpressiveWatch=false -PtubioArmv7=false -PselkaPerf=false \
+    -PexpressiveTv=true "-PexpressiveWatch=$watch" -PtubioArmv7=false -PselkaPerf=false \
     :smarttubetv:assembleDebug :smarttubetv:assembleDebugAndroidTest
 shopt -s nullglob
 app=(smarttubetv/build/outputs/apk/debug/*x86-guest-only.apk)
@@ -101,13 +109,18 @@ for apk in "${app[0]}" "${tests[0]}"; do
 done
 runner=app.tubio.debug.test/androidx.test.runner.AndroidJUnitRunner
 device shell pm list instrumentation | tr -d '\r' | grep -Fx "instrumentation:$runner (target=app.tubio.debug)"
-timeout 140s "$adb" -s "$serial" shell am instrument -w -e selkaFixture 1 \
+timeout 140s "$adb" -s "$serial" shell am instrument -w -e selkaFixture 1 -e selkaTvLane "$SELKA_TV_LANE" \
     -e class app.tubio.expressive.TvGuestInstrumentedTest "$runner" | tr -d '\r' | tee "$tmp/junit"
 device logcat -d -s SelkaSmoke:I > "$tmp/markers"
 cat "$tmp/markers"
 grep -Fxq 'OK (1 test)' "$tmp/junit" || die "No positive JUnit result"
-grep -Fq 'PASS legacy visible and accessible' "$tmp/markers" || die "Incomplete D-pad route"
+if [[ $watch == true ]]; then
+    grep -Fq 'PASS Watch layer attached to PlaybackFragment' "$tmp/markers" || die "No Watch attachment"
+    grep -Fq 'PASS Watch layer replaced after Activity recreation' "$tmp/markers" || die "No Watch reattachment"
+else
+    grep -Fq 'PASS legacy visible and accessible' "$tmp/markers" || die "Incomplete D-pad route"
+fi
 if grep -E 'FAILURES|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED|Process crashed' "$tmp/junit"; then
     die "Instrumentation failed"
 fi
-echo 'PASS: offline x86 guest route only; no ARMv7, playback or performance claim.'
+echo "PASS: offline x86 $SELKA_TV_LANE only; no ARMv7, playback or performance claim."
