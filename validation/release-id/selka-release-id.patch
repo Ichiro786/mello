@@ -128,9 +128,9 @@ index 0000000..486c027
 +++ b/smarttubetv/src/release/res/values/selka_identity.xml
 @@ -0,0 +1,7 @@
 +<resources>
-+    <string name="app_name" translatable="false">Selka</string>
-+    <string name="search_label" translatable="false">Selka</string>
-+    <string name="settings_description" translatable="false">Selka videos</string>
++    <string name="app_name" translatable="false">Mello</string>
++    <string name="search_label" translatable="false">Mello</string>
++    <string name="settings_description" translatable="false">Mello videos</string>
 +    <string name="search_authority" translatable="false">io.github.ichiro786.selka.search_provider</string>
 +    <string name="tubio_music_package_id" translatable="false">io.github.ichiro786.selka</string>
 +</resources>
