@@ -1,0 +1,1606 @@
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/googlecommon/common/helpers/RetrofitOkHttpHelper.kt b/youtubeapi/src/main/java/com/liskovsoft/googlecommon/common/helpers/RetrofitOkHttpHelper.kt
+index f30cd5c13bb3a55aa9c26677c8844d484a2317dd..bb7945b08e666dbaa500d7b5258c8441c509ecbc 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/googlecommon/common/helpers/RetrofitOkHttpHelper.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/googlecommon/common/helpers/RetrofitOkHttpHelper.kt
+@@ -5,6 +5,7 @@ import com.liskovsoft.sharedutils.cronet.CronetManager
+ import com.liskovsoft.sharedutils.okhttp.OkHttpManager
+ import com.liskovsoft.youtubeapi.common.helpers.AppConstants
+ import com.liskovsoft.youtubeapi.app.AppService
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles
+ import okhttp3.Headers
+ import okhttp3.HttpUrl
+ import okhttp3.OkHttpClient
+@@ -15,7 +16,8 @@ internal object RetrofitOkHttpHelper {
+     private val authSkipList = CopyOnWriteArrayList<Request>() // possible parallel access (ArrayIndexOutOfBoundsException on line 28)
+ 
+     @JvmStatic
+-    val authHeaders = mutableMapOf<String, String>()
++    val authHeaders: MutableMap<String, String>
++        get() = MelloProfiles.transportHeaders()
+ 
+     @JvmStatic
+     val client: OkHttpClient by lazy { createClient() }
+@@ -72,6 +74,7 @@ internal object RetrofitOkHttpHelper {
+ 
+     private fun addCommonHeaders(builder: OkHttpClient.Builder) {
+         builder.addInterceptor { chain ->
++            val lease = MelloProfiles.current()
+             val request = chain.request()
+             val headers = request.headers
+             val requestBuilder = request.newBuilder()
+@@ -81,7 +84,11 @@ internal object RetrofitOkHttpHelper {
+             val url = request.url.toString()
+ 
+             if (apiPrefixes.any { url.startsWith(it) }) {
+-                val doSkipAuth = authSkipList.remove(request)
++                // A fresh enrollment supplies its own explicit authorization. Never overlay
++                // the active account's page on it, even if another interceptor rebuilt Request.
++                val doSkipAuth = authSkipList.remove(request) || headers["Authorization"] != null
++                val scoped = authHeaders
++                val snapshot = if (doSkipAuth) emptyMap() else synchronized(scoped) { scoped.toMap() }
+ 
+                 // Empty Home fix (anonymous user) and improve Recommendations for everyone
+                 if (visitorApiSuffixes.any { url.contains(it) })
+@@ -91,16 +98,22 @@ internal object RetrofitOkHttpHelper {
+ 
+                 val tParam = if (tParamSuffixes.any { url.contains(it) }) YouTubeHelper.generateTParameter() else null
+ 
+-                if (authHeaders.isEmpty() || doSkipAuth) {
++                if (snapshot["Authorization"] == null) {
+                     applyQueryKeys(mapOf("key" to AppConstants.API_KEY, "prettyPrint" to "false", "t" to tParam),
+                         request, requestBuilder)
+                 } else {
+                     applyQueryKeys(mapOf("prettyPrint" to "false", "t" to tParam), request, requestBuilder)
+-                    applyHeaders(authHeaders, headers, requestBuilder)
++                    applyHeaders(snapshot, headers, requestBuilder)
+                 }
+             }
+ 
+-            chain.proceed(requestBuilder.build())
++            if (lease !== MelloProfiles.current()) throw java.io.IOException("Profile changed")
++            val result = chain.proceed(requestBuilder.build())
++            if (lease !== MelloProfiles.current()) {
++                result.close()
++                throw java.io.IOException("Profile changed")
++            }
++            result
+         }
+     }
+ 
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/googlecommon/service/oauth/YouTubeAccount.java b/youtubeapi/src/main/java/com/liskovsoft/googlecommon/service/oauth/YouTubeAccount.java
+index 2da7f84aedda2b6a24ff5d6b7c156e33a6157a94..3a1396beb98b243e5109987009ab417ec7c38d5e 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/googlecommon/service/oauth/YouTubeAccount.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/googlecommon/service/oauth/YouTubeAccount.java
+@@ -7,6 +7,63 @@ import com.liskovsoft.googlecommon.common.models.auth.info.AccountInt;
+ import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
+ 
+ public class YouTubeAccount implements Account {
++    // A local roster row must never compare equal to a fresh or stale provider response.
++    private boolean mCanonical;
++    private static void put(java.io.DataOutput out, String value) throws java.io.IOException {
++        out.writeBoolean(value != null);
++        if (value != null) out.writeUTF(value);
++    }
++
++    private static String take(java.io.DataInput in) throws java.io.IOException {
++        return in.readBoolean() ? in.readUTF() : null;
++    }
++
++    /** Typed, app-private account storage. The owner id and selection are outside this payload. */
++    public void writeLocalRecord(java.io.DataOutput out) throws java.io.IOException {
++        if (mRefreshToken == null || mRefreshToken.isEmpty() || isEmpty()) {
++            throw new java.io.IOException("Incomplete local account");
++        }
++        out.writeInt(mId);
++        put(out, mName);
++        put(out, mImageUrl);
++        put(out, mRefreshToken);
++        put(out, mEmail);
++        out.writeBoolean(mHasChannel);
++        put(out, mPageIdToken);
++        put(out, mChannelName);
++    }
++
++    public static YouTubeAccount readLocalRecord(java.io.DataInput in) throws java.io.IOException {
++        YouTubeAccount result = new YouTubeAccount();
++        result.mId = in.readInt();
++        result.mName = take(in);
++        result.mImageUrl = take(in);
++        result.mRefreshToken = take(in);
++        result.mEmail = take(in);
++        result.mHasChannel = in.readBoolean();
++        result.mPageIdToken = take(in);
++        result.mChannelName = take(in);
++        if (result.mRefreshToken == null || result.mRefreshToken.isEmpty() || result.isEmpty()) {
++            throw new java.io.IOException("Incomplete local account");
++        }
++        return result;
++    }
++
++    public YouTubeAccount localCopy(boolean selected) {
++        YouTubeAccount result = new YouTubeAccount();
++        result.mId = mId;
++        result.mName = mName;
++        result.mImageUrl = mImageUrl;
++        result.mRefreshToken = mRefreshToken;
++        result.mEmail = mEmail;
++        result.mHasChannel = mHasChannel;
++        result.mPageIdToken = mPageIdToken;
++        result.mChannelName = mChannelName;
++        result.mIsSelected = selected;
++        result.mCanonical = true;
++        return result;
++    }
++
+     private int mId;
+     private String mName;
+     private String mEmail;
+@@ -108,6 +165,9 @@ public class YouTubeAccount implements Account {
+     public boolean equals(Object obj) {
+         if (obj instanceof YouTubeAccount) {
+             YouTubeAccount account = (YouTubeAccount) obj;
++            if (mCanonical || account.mCanonical) {
++                return this == obj;
++            }
+             String token = account.getRefreshToken();
+             String pageId = account.getPageIdToken();
+             String name = account.getName();
+@@ -133,10 +193,12 @@ public class YouTubeAccount implements Account {
+     }
+ 
+     public void setRefreshToken(String token) {
++        if (mCanonical) throw new IllegalStateException("Local account is immutable");
+         mRefreshToken = token;
+     }
+ 
+     public void setSelected(boolean selected) {
++        if (mCanonical) throw new IllegalStateException("Local account is immutable");
+         mIsSelected = selected;
+     }
+ 
+@@ -157,7 +219,7 @@ public class YouTubeAccount implements Account {
+     }
+ 
+     public void merge(Account account) {
+-        if (!equals(account)) {
++        if (mCanonical || !equals(account)) {
+             return;
+         }
+ 
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthApi.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthApi.java
+index 59f2465755952ec28ed9d0f4b81df226bbddda00..5632a91c5553f7429f31ee2b00edbbfce5fdaec2 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthApi.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthApi.java
+@@ -8,6 +8,7 @@ import com.liskovsoft.googlecommon.common.converters.jsonpath.WithJsonPath;
+ import retrofit2.Call;
+ import retrofit2.http.Body;
+ import retrofit2.http.Headers;
++import retrofit2.http.Header;
+ import retrofit2.http.POST;
+ 
+ @WithJsonPath
+@@ -27,4 +28,8 @@ public interface AuthApi {
+     @Headers("Content-Type: application/json")
+     @POST("https://www.youtube.com/youtubei/v1/account/accounts_list")
+     Call<AccountsList> getAccountsList(@Body String authQuery);
++
++    @Headers("Content-Type: application/json")
++    @POST("https://www.youtube.com/youtubei/v1/account/accounts_list")
++    Call<AccountsList> getEnrolledAccounts(@Body String authQuery, @Header("Authorization") String authorization);
+ }
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthService.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthService.java
+index 5813a05ae3a9551905493d05b47bd75e63397c5b..034e75f5499d5d773d410d1456ba531f6923fd83 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthService.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthService.java
+@@ -97,17 +97,23 @@ public class AuthService {
+         if (tokenResult != null && tokenResult.getRefreshToken() != null) {
+             return tokenResult;
+         } else {
+-            String msg = String.format("Error. Refresh token is empty!\nDebug data: device code: %s, client id: %s, client secret: %s\nError msg: %s",
+-                    deviceCode,
+-                    mAppService.getClientId(),
+-                    mAppService.getClientSecret(),
+-                    tokenResult != null ? tokenResult.getError() : "");
+-
+-            Log.e(TAG, msg);
+-            throw new IllegalStateException(msg);
++            throw new IllegalStateException("Sign-in did not return a usable account");
+         }
+     }
+ 
++    /** Query the grant that the user just approved, not the globally selected account. */
++    @Nullable
++    public List<AccountInt> getEnrolledAccounts(AccessToken grant) {
++        if (grant == null || grant.getRefreshToken() == null) return null;
++        if (grant.getAccessToken() == null) grant = updateAccessToken(grant.getRefreshToken());
++        if (grant == null || grant.getAccessToken() == null || grant.getAccessToken().isEmpty()) return null;
++        Call<AccountsList> call = mAuthApi.getEnrolledAccounts(AuthApiHelper.getAccountsListQuery(),
++                "Bearer " + grant.getAccessToken());
++        // Do not overlay the incumbent profile's page selection header on this request.
++        AccountsList response = RetrofitHelper.get(call, false);
++        return response != null ? response.getAccounts() : null;
++    }
++
+     /**
+      * NOTE: Requires the auth header to be set before the call
+      */
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/ChannelGroupServiceImpl.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/ChannelGroupServiceImpl.kt
+index 2bad9714aa1496119b9f32a1663c2f23ab2594cf..bd424122f862f1c2ec4c49a031b4c66799ea2243 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/ChannelGroupServiceImpl.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/ChannelGroupServiceImpl.kt
+@@ -14,7 +14,7 @@ import com.liskovsoft.youtubeapi.channelgroups.models.ItemGroupImpl
+ import com.liskovsoft.youtubeapi.channelgroups.models.ItemImpl
+ import com.liskovsoft.youtubeapi.service.internal.MediaServicePrefs
+ import io.reactivex.Observable
+-import io.reactivex.disposables.Disposable
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles
+ import java.io.File
+ 
+ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener,
+@@ -25,9 +25,18 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
+     private const val NOTIFICATIONS_GROUP_NAME: String = "Notifications"
+     private const val CHANNEL_GROUP_DATA = "channel_group_data"
+     private val mImportServices = listOf(PocketTubeService, GrayJayService, NewPipeService)
+-    private lateinit var mChannelGroups: MutableList<ItemGroup>
+-    private var mPersistAction: Disposable? = null
++    private var mChannelGroups: MutableList<ItemGroup> = mutableListOf()
++    @Volatile private var owner: Any? = null
++
+     var cachedChannel: Item? = null
++        @Synchronized get() = field.takeIf { active() }
++        @Synchronized set(value) {
++            field = value?.takeIf { active() && it is ItemImpl && it.profileSession === owner }
++        }
++
++    private fun active() = MelloProfiles.isCurrent(owner)
++    private fun eligible(group: ItemGroup?): Boolean = active() && group is ItemGroupImpl &&
++        group.profileSession === owner && group.getItems().all { it is ItemImpl && it.profileSession === owner }
+ 
+     init {
+         MediaServicePrefs.addListener(this)
+@@ -38,25 +47,33 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
+         restoreData()
+     }
+ 
++    @Synchronized
+     override fun getChannelGroups(): List<ItemGroup> {
++        if (!active()) return emptyList()
+         return mChannelGroups.filter { it.id != SUBSCRIPTIONS_GROUP_ID && it.id != NOTIFICATIONS_GROUP_ID }
+     }
+ 
++    @Synchronized
+     override fun addChannelGroup(group: ItemGroup) {
++        if (!eligible(group)) return
+         // Move to the top
+         mChannelGroups.remove(group)
+         mChannelGroups.add(0, group)
+         persistData()
+     }
+ 
++    @Synchronized
+     override fun removeChannelGroup(group: ItemGroup?) {
++        if (!eligible(group) || mChannelGroups.none { it === group }) return
+         if (mChannelGroups.contains(group)) {
+             mChannelGroups.remove(group)
+             persistData()
+         }
+     }
+ 
++    @Synchronized
+     override fun findChannelGroupById(channelGroupId: String?): ItemGroup? {
++        if (!active()) return null
+         if (channelGroupId == null) {
+             return null
+         }
+@@ -70,7 +87,9 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
+         return null
+     }
+ 
++    @Synchronized
+     override fun findChannelGroupByTitle(title: String): ItemGroup? {
++        if (!active()) return null
+         for (group in mChannelGroups) {
+             if (group.title == title) {
+                 return group
+@@ -104,7 +123,9 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
+         return findChannelIdsForGroup(NOTIFICATIONS_GROUP_ID)
+     }
+ 
++    @Synchronized
+     override fun findChannelIdsForGroup(channelGroupId: String?): Array<String>? {
++        if (!active()) return null
+         if (channelGroupId == null) {
+             return null
+         }
+@@ -129,51 +150,67 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
+         return result.toTypedArray().ifEmpty { null }
+     }
+ 
++    @Synchronized
+     override fun isEmpty(): Boolean {
++        if (!active()) return true
+         return mChannelGroups.isEmpty()
+     }
+ 
+     override fun importGroupsObserve(uri: Uri): Observable<List<ItemGroup>> {
+-        return RxHelper.fromCallable { importGroupsReal(uri) }
++        val origin = owner
++        return RxHelper.fromCallable<List<ItemGroup>> {
++            if (!MelloProfiles.isCurrent(origin)) return@fromCallable emptyList()
++            importGroupsReal(uri, origin) ?: throw IllegalArgumentException("Unreadable channel group import")
++        }.filter { MelloProfiles.isCurrent(origin) }
+     }
+ 
+     override fun importGroupsObserve(file: File): Observable<List<ItemGroup>> {
+-        return RxHelper.fromCallable { importGroupsReal(file) }
++        val origin = owner
++        return RxHelper.fromCallable<List<ItemGroup>> {
++            if (!MelloProfiles.isCurrent(origin)) return@fromCallable emptyList()
++            importGroupsReal(file, origin) ?: throw IllegalArgumentException("Unreadable channel group import")
++        }.filter { MelloProfiles.isCurrent(origin) }
+     }
+ 
+     override fun createChannelGroup(title: String, iconUrl: String?, items: List<Item>): ItemGroup {
+         return ItemGroupImpl(title = title, iconUrl = iconUrl, items = items.toMutableList())
+     }
+ 
++    @Synchronized
+     override fun renameChannelGroup(itemGroup: ItemGroup, title: String) {
+-        addChannelGroup(ItemGroupImpl(itemGroup.id, title, itemGroup.iconUrl, itemGroup.items))
++        if (!eligible(itemGroup) || mChannelGroups.none { it === itemGroup }) return
++        addChannelGroup(ItemGroupImpl(itemGroup.id, title, itemGroup.iconUrl, itemGroup.items.toMutableList()))
+     }
+ 
+     override fun createChannel(channelId: String, title: String?, iconUrl: String?): Item {
+         return ItemImpl(channelId = channelId, title = title, iconUrl = iconUrl)
+     }
+ 
+-    private fun importGroupsReal(uri: Uri): List<ItemGroup>? {
++    private fun importGroupsReal(uri: Uri, origin: Any?): List<ItemGroup>? {
+         val groups = mImportServices.firstNotNullOfOrNull { it.importGroups(uri) } ?: return null
+-        return persistGroups(groups)
++        return persistGroups(groups, origin)
+     }
+ 
+-    private fun importGroupsReal(file: File): List<ItemGroup>? {
++    private fun importGroupsReal(file: File, origin: Any?): List<ItemGroup>? {
+         val groups = mImportServices.firstNotNullOfOrNull {
+             val result = it.importGroups(file)
+             if (it is NewPipeService && result != null) {
+                 // NewPipe can export only subscribed channels
+                 result.firstOrNull()?.items?.let {
+-                    getSubscribedChannelGroup().addAll(it)
++                    synchronized(this) {
++                        if (origin === owner && active()) getSubscribedChannelGroup().addAll(it)
++                    }
+                 }
+                 emptyList()
+             } else
+                 result
+         } ?: return null
+-        return persistGroups(groups)
++        return persistGroups(groups, origin)
+     }
+ 
+-    private fun persistGroups(groups: List<ItemGroup>): List<ItemGroup> {
++    @Synchronized
++    private fun persistGroups(groups: List<ItemGroup>, origin: Any?): List<ItemGroup> {
++        if (owner !== origin || !active() || !groups.all(::eligible)) return emptyList()
+         val result = mutableListOf<ItemGroup>()
+ 
+         groups.forEach {
+@@ -196,14 +233,13 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
+     }
+ 
+     override fun exportData(data: String?) {
+-        data?.let {
+-            restoreData(it)
+-            persistData()
+-        }
++        // Legacy bulk strings carry no owner. Only explicit scoped file import may add groups.
+     }
+ 
+     @JvmStatic
+     fun subscribe(subscribe: Boolean, channelId: String, title: String?, iconUrl: String?) {
++        val origin = owner
++        if (!MelloProfiles.isCurrent(origin)) return
+         val group: ItemGroup = getSubscribedChannelGroup()
+ 
+         if (subscribe) {
+@@ -216,9 +252,13 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
+                 ItemImpl(channelId, metadata?.title ?: title, metadata?.cardImageUrl ?: iconUrl)
+             } else
+                 ItemImpl(channelId, title, iconUrl)
+-            group.add(newChannel)
++            synchronized(this) {
++                if (owner === origin && eligible(group)) group.add(newChannel)
++            }
+         } else {
+-            group.remove(channelId)
++            synchronized(this) {
++                if (owner === origin && eligible(group)) group.remove(channelId)
++            }
+         }
+     }
+ 
+@@ -228,26 +268,30 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
+         return group?.contains(channelId) ?: false
+     }
+ 
++    @Synchronized
+     private fun restoreData() {
+-        val data = MediaServicePrefs.getProfileData(CHANNEL_GROUP_DATA)
+-        restoreData(data)
++        cachedChannel = null
++        mChannelGroups = mutableListOf()
++        owner = MelloProfiles.current()
++        if (!active()) return
++        val split = Helpers.splitData(MediaServicePrefs.getProfileData(owner, CHANNEL_GROUP_DATA))
++        val groups: MutableList<ItemGroup> = Helpers.parseList(split, 0, ItemGroupImpl::fromString)
++        if (active() && groups.all(::eligible)) mChannelGroups = groups
+     }
+ 
+-    private fun restoreData(data: String?) {
+-        val split = Helpers.splitData(data)
+-
+-        mChannelGroups = Helpers.parseList(split, 0, ItemGroupImpl::fromString)
++    @Synchronized
++    fun persistGroup(group: ItemGroup) {
++        if (eligible(group) && mChannelGroups.any { it === group }) persistData()
+     }
+ 
++    @Synchronized
+     fun persistData() {
+-        RxHelper.disposeActions(mPersistAction)
+-        mPersistAction = RxHelper.runAsync(::persistDataReal, 5_000)
+-    }
+-
+-    private fun persistDataReal() {
+-        MediaServicePrefs.setProfileData(CHANNEL_GROUP_DATA, Helpers.mergeData(mChannelGroups))
++        // Serialize the originating snapshot now. MelloProfiles handles coalesced disk I/O.
++        if (!active() || !mChannelGroups.all(::eligible)) return
++        MediaServicePrefs.setProfileData(owner, CHANNEL_GROUP_DATA, Helpers.mergeData(mChannelGroups))
+     }
+ 
++    @Synchronized
+     private fun findOrInitGroup(id: String, title: String): ItemGroup {
+         return findChannelGroupById(id) ?: initGroup(id, title)
+     }
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/models/ItemGroupImpl.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/models/ItemGroupImpl.kt
+index f9943f4ef85b187f0de68a688a85474d545ad2b3..0e79fae5c8ff1cdb880a13c7aa528422dc78ff57 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/models/ItemGroupImpl.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/models/ItemGroupImpl.kt
+@@ -5,6 +5,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup
+ import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup.Item
+ import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
+ import com.liskovsoft.sharedutils.helpers.Helpers
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles
+ import com.liskovsoft.youtubeapi.channelgroups.ChannelGroupServiceImpl
+ import com.liskovsoft.googlecommon.common.helpers.ServiceHelper
+ 
+@@ -19,8 +20,10 @@ internal data class ItemGroupImpl(
+     private val iconUrl: String? = null,
+     private val items: MutableList<Item>,
+     private val badge: String? = null,
+-    var onChange: (ItemGroup) -> Unit = { ChannelGroupServiceImpl.persistData() }
++    var onChange: (ItemGroup) -> Unit = { ChannelGroupServiceImpl.persistGroup(it) }
+ ): ItemGroup {
++    internal val profileSession: Any? = MelloProfiles.current()
++
+     override fun getId(): String {
+         return id
+     }
+@@ -34,7 +37,7 @@ internal data class ItemGroupImpl(
+     }
+ 
+     override fun getItems(): List<Item> {
+-        return items
++        return items.toList()
+     }
+ 
+     override fun getBadge(): String? {
+@@ -46,18 +49,22 @@ internal data class ItemGroupImpl(
+     }
+ 
+     override fun add(item: Item) {
++        if (profileSession !== MelloProfiles.current() || item !is ItemImpl || item.profileSession !== profileSession) return
+         items.remove(item)
+         items.add(0, item)
+         onChange.invoke(this)
+     }
+ 
+     override fun addAll(newItems: List<Item>) {
++        if (profileSession !== MelloProfiles.current() ||
++            newItems.any { it !is ItemImpl || it.profileSession !== profileSession }) return
+         items.removeAll(newItems)
+         items.addAll(newItems)
+         onChange.invoke(this)
+     }
+ 
+     override fun remove(channelOrVideoId: String) {
++        if (profileSession !== MelloProfiles.current()) return
+         val removed = Helpers.removeIf(items) { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
+         if (!removed.isNullOrEmpty()) {
+             onChange.invoke(this)
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/models/ItemImpl.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/models/ItemImpl.kt
+index 2084bbe4535b886179884a133c61155f6ce65367..44457ee9bb5ff9cbe157053aac84377816002b9a 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/models/ItemImpl.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/channelgroups/models/ItemImpl.kt
+@@ -5,6 +5,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup.Item
+ import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
+ import com.liskovsoft.sharedutils.helpers.DateHelper
+ import com.liskovsoft.sharedutils.helpers.Helpers
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles
+ import com.liskovsoft.googlecommon.common.helpers.ServiceHelper
+ 
+ private const val ITEM_DELIM = "&ci;"
+@@ -18,6 +19,8 @@ internal data class ItemImpl(
+     private val badge: String? = null,
+     private val likeCount: Int = -1,
+ ): Item {
++    internal val profileSession: Any? = MelloProfiles.current()
++
+     override fun getTitle(): String? {
+         return title
+     }
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeSignInService.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeSignInService.java
+index 340f37aa83f3396a3b5156cf8cfc85704d98abb9..f1be0fd222e4c77d51a2d989e8617609295f4519 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeSignInService.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeSignInService.java
+@@ -12,6 +12,7 @@ import com.liskovsoft.googlecommon.common.models.auth.AccessToken;
+ import com.liskovsoft.googlecommon.common.helpers.RetrofitOkHttpHelper;
+ import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount;
+ import com.liskovsoft.youtubeapi.service.internal.YouTubeAccountManager;
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import io.reactivex.Observable;
+ 
+ import java.util.List;
+@@ -23,6 +24,7 @@ public class YouTubeSignInService implements SignInService {
+     private static YouTubeSignInService sInstance;
+     private final YouTubeAccountManager mAccountManager;
+     private String mCachedAuthorizationHeader;
++    private Object mCachedLease;
+     private long mCacheUpdateTime;
+ 
+     private YouTubeSignInService() {
+@@ -39,7 +41,7 @@ public class YouTubeSignInService implements SignInService {
+         });
+     }
+ 
+-    public static YouTubeSignInService instance() {
++    public static synchronized YouTubeSignInService instance() {
+         if (sInstance == null) {
+             sInstance = new YouTubeSignInService();
+         }
+@@ -57,7 +59,7 @@ public class YouTubeSignInService implements SignInService {
+     }
+ 
+     private synchronized void updateAuthHeadersIfNeeded() {
+-        if (mCachedAuthorizationHeader != null && Helpers.equals(mCachedAuthorizationHeader, RetrofitOkHttpHelper.getAuthHeaders().get("Authorization"))
++        if (MelloProfiles.isCurrent(mCachedLease) && mCachedAuthorizationHeader != null && Helpers.equals(mCachedAuthorizationHeader, RetrofitOkHttpHelper.getAuthHeaders().get("Authorization"))
+                 && System.currentTimeMillis() - mCacheUpdateTime < TOKEN_REFRESH_PERIOD_MS) {
+             return;
+         }
+@@ -68,18 +70,23 @@ public class YouTubeSignInService implements SignInService {
+     }
+ 
+     private void updateAuthHeaders() {
+-        Account account = mAccountManager.getSelectedAccount();
++        Object session = MelloProfiles.current();
++        Account account = session != null ? mAccountManager.getSelectedAccount() : null;
+         String refreshToken = account != null ? ((YouTubeAccount) account).getRefreshToken() : null;
+         // get or create authorization on fly
+         mCachedAuthorizationHeader = createAuthorizationHeader(refreshToken);
+-        syncWithRetrofit();
++        if (!MelloProfiles.isCurrent(session) || account != mAccountManager.getSelectedAccount()) {
++            mCachedAuthorizationHeader = null;
++        }
++        mCachedLease = mCachedAuthorizationHeader != null ? session : null;
++        syncWithRetrofit(session, account);
+         mAccountManager.syncStorage();
+     }
+ 
+     @Override
+     public boolean isSigned() {
+         // Condition created for the case when a device in offline mode.
+-        return mAccountManager.getSelectedAccount() != null;
++        return MelloProfiles.current() != null && mAccountManager.getSelectedAccount() != null;
+     }
+ 
+     @Override
+@@ -93,9 +100,15 @@ public class YouTubeSignInService implements SignInService {
+         return mAccountManager.getSelectedAccount();
+     }
+ 
+-    public void invalidateCache() {
++    public void protectionChanged() {
++        mAccountManager.protectionChanged();
++    }
++
++    public synchronized void invalidateCache() {
+         mCachedAuthorizationHeader = null;
++        mCachedLease = null;
+         mCacheUpdateTime = 0;
++        if (!Helpers.isJUnitTest()) RetrofitOkHttpHelper.getAuthHeaders().clear();
+     }
+ 
+     // Fix empty content when quickly switch accounts???
+@@ -169,22 +182,16 @@ public class YouTubeSignInService implements SignInService {
+         return token;
+     }
+ 
+-    private void syncWithRetrofit() {
+-        if (Helpers.isJUnitTest()) {
+-            return;
+-        }
+-
++    private void syncWithRetrofit(Object lease, Account selected) {
++        if (Helpers.isJUnitTest()) return;
+         Map<String, String> headers = RetrofitOkHttpHelper.getAuthHeaders();
+-        headers.clear();
+-
+-        Account selectedAccount = getSelectedAccount();
+-
+-        if (mCachedAuthorizationHeader != null && selectedAccount != null) {
+-            headers.put("Authorization", mCachedAuthorizationHeader);
+-            String pageIdToken = ((YouTubeAccount) selectedAccount).getPageIdToken();
+-            if (pageIdToken != null) {
+-                // Apply branded account rights (restricted videos). Branded refresh token with current account page id.
+-                headers.put("X-Goog-Pageid", pageIdToken);
++        synchronized (headers) {
++            if (!MelloProfiles.isCurrent(lease) || selected != getSelectedAccount()) return;
++            headers.clear();
++            if (mCachedAuthorizationHeader != null && selected != null) {
++                String page = ((YouTubeAccount) selected).getPageIdToken();
++                if (page != null) headers.put("X-Goog-Pageid", page);
++                headers.put("Authorization", mCachedAuthorizationHeader);
+             }
+         }
+     }
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServicePrefs.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServicePrefs.kt
+index c62c53d86479072f236fb62c6115b65cc31a2e1f..38d143064a72542db2ea146680132e6d6419b391 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServicePrefs.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServicePrefs.kt
+@@ -12,9 +12,7 @@ private const val PREF_NAME = "yt_service_prefs"
+ 
+ @SuppressLint("StaticFieldLeak")
+ internal object MediaServicePrefs: SharedPreferencesBase(AppService.instance().context, PREF_NAME), OnAccountChange {
+-    private const val ANONYMOUS_PROFILE_NAME = "anonymous"
+     private val mListeners = WeakHashSet<ProfileChangeListener>()
+-    private lateinit var mProfileName: String
+ 
+     interface ProfileChangeListener {
+         fun onProfileChanged()
+@@ -22,12 +20,10 @@ internal object MediaServicePrefs: SharedPreferencesBase(AppService.instance().c
+ 
+     init {
+         val signInService = YouTubeSignInService.instance()
+-        setProfileName(signInService.selectedAccount)
+         signInService.addOnAccountChange(this)
+     }
+ 
+     override fun onAccountChanged(account: Account?) {
+-        setProfileName(account)
+         notifyListeners()
+     }
+ 
+@@ -35,31 +31,22 @@ internal object MediaServicePrefs: SharedPreferencesBase(AppService.instance().c
+         mListeners.forEach { it.onProfileChanged() }
+     }
+ 
+-    private fun setProfileName(account: Account?) {
+-        mProfileName = account?.name?.replace(" ", "_") ?: ANONYMOUS_PROFILE_NAME
+-    }
+-
+     fun addListener(listener: ProfileChangeListener) {
+         mListeners.add(listener)
+     }
+ 
+-    //fun getData(key: String): String? {
+-    //    return getString(getProfileDataKey(key), null)
+-    //}
+-    //
+-    //fun setData(key: String, data: String?) {
+-    //    putString(getProfileDataKey(key), data)
+-    //}
++    fun getProfileData(key: String): String? = getProfileData(MelloProfiles.current(), key)
+ 
+-    fun getProfileData(key: String): String? {
+-        return getData(getProfileDataKey(key))
+-    }
++    fun getProfileData(owner: Any?, key: String): String? =
++        MelloProfiles.read(owner, "provider.$key")
+ 
+     fun setProfileData(key: String, data: String?) {
+-        setData(getProfileDataKey(key), data)
++        setProfileData(MelloProfiles.current(), key, data)
+     }
+ 
+-    private fun getProfileDataKey(dataKey: String) = "${mProfileName}_$dataKey"
++    fun setProfileData(owner: Any?, key: String, data: String?) {
++        MelloProfiles.write(owner, "provider.$key", data)
++    }
+ 
+     override fun getPrefsDir(): String = PREF_NAME
+ }
+\ No newline at end of file
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MelloProfileFiles.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MelloProfileFiles.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..5835f9249c8f0fccc4264f3b9dc4525a2ab17b23
+--- /dev/null
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MelloProfileFiles.java
+@@ -0,0 +1,152 @@
++package com.liskovsoft.youtubeapi.service.internal;
++
++import java.io.DataInputStream;
++import java.io.DataOutputStream;
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.FileOutputStream;
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.StandardCopyOption;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.concurrent.Executor;
++import java.util.concurrent.Executors;
++import java.util.zip.CRC32;
++
++/**
++ * A new app-private no-backup namespace. No SharedPreferences fallback, export or legacy import.
++ * Accepted payloads are immutable strings. The writer can commit an already-authorised A snapshot
++ * after a switch, but never looks up the new owner, mutable player, or active preference key.
++ */
++final class MelloProfileFiles {
++    private static final java.util.regex.Pattern KEY = java.util.regex.Pattern.compile("[A-Za-z0-9_.-]{1,140}");
++    private static final int MAX_BYTES = 8 * 1024 * 1024;
++    private static final int MAGIC = 0x4D4C4F31; // MLO1
++    private static final Executor WRITER = Executors.newSingleThreadExecutor(job -> {
++        Thread t = new Thread(job, "Mello-profile-storage");
++        t.setDaemon(true);
++        return t;
++    });
++    private final File root;
++    private final File catalog;
++    private final Map<File, Pending> pending = new HashMap<>();
++    private volatile boolean healthy = true;
++
++    private static final class Pending {
++        final String value;
++        Pending(String value) { this.value = value; }
++    }
++
++    MelloProfileFiles(File noBackup) throws IOException {
++        if (noBackup == null || !noBackup.isDirectory()) throw new IOException("Unavailable private storage");
++        root = new File(noBackup, "mello-local-v1");
++        catalog = new File(root, "catalog");
++        if (!root.mkdir() && (!root.isDirectory() || !catalog.isFile())) {
++            // Never silently regenerate a missing or damaged identity catalogue.
++            throw new IOException("Missing profile catalogue");
++        }
++    }
++
++    boolean healthy() { return healthy; }
++
++    byte[] catalog() throws IOException { return catalog.exists() ? load(catalog) : null; }
++    void saveCatalog(byte[] data) throws IOException { replace(catalog, data); }
++
++    static boolean accepts(String key, String value) {
++        if (key == null || !KEY.matcher(key).matches()) return false;
++        if (value == null || value.length() <= MAX_BYTES / 3) return true;
++        return value.length() <= MAX_BYTES && value.getBytes(StandardCharsets.UTF_8).length <= MAX_BYTES;
++    }
++
++    private File file(String owner, String key) {
++        return new File(root, owner + "." + key + ".value");
++    }
++
++    synchronized String read(String owner, String key) throws IOException {
++        if (!healthy) throw new IOException("Failed storage");
++        File file = file(owner, key);
++        Pending value = pending.get(file);
++        if (value != null) return value.value;
++        if (!file.exists()) return null;
++        return new String(load(file), StandardCharsets.UTF_8);
++    }
++
++    synchronized void put(String owner, String key, String value) throws IOException {
++        if (!healthy || (value != null && value.length() > MAX_BYTES)) throw new IOException("Rejected state");
++        File file = file(owner, key);
++        // Restrictive settings changes cannot be deferred behind the history writer: a quick
++        // account switch followed by process death must not silently undo an opt-out or lock.
++        if ("setting.mello_general_v1".equals(key) || "setting.mello_device_link_v1".equals(key)) {
++            if (value == null) Files.deleteIfExists(file.toPath());
++            else replace(file, value.getBytes(StandardCharsets.UTF_8));
++            return;
++        }
++        Pending update = new Pending(value);
++        if (pending.put(file, update) == null) WRITER.execute(() -> drain(file));
++    }
++
++    private void drain(File file) {
++        try {
++            while (true) {
++                final Pending update;
++                synchronized (this) {
++                    update = pending.get(file);
++                    if (update == null || !healthy) return;
++                }
++                if (update.value == null) Files.deleteIfExists(file.toPath());
++                else replace(file, update.value.getBytes(StandardCharsets.UTF_8));
++                synchronized (this) {
++                    if (pending.get(file) == update) {
++                        pending.remove(file);
++                        return;
++                    }
++                }
++            }
++        } catch (IOException | RuntimeException failed) {
++            healthy = false;
++            synchronized (this) { pending.clear(); }
++            MelloProfiles.seal(this);
++        }
++    }
++
++    private static byte[] load(File file) throws IOException {
++        try (DataInputStream in = new DataInputStream(new FileInputStream(file))) {
++            if (in.readInt() != MAGIC) throw new IOException("Unknown file");
++            int count = in.readInt();
++            if (count < 0 || count > MAX_BYTES || file.length() != count + 12L) {
++                throw new IOException("Invalid file length");
++            }
++            byte[] data = new byte[count];
++            in.readFully(data);
++            CRC32 crc = new CRC32();
++            crc.update(data);
++            if (in.readInt() != (int) crc.getValue() || in.read() != -1) {
++                throw new IOException("Invalid file checksum");
++            }
++            return data;
++        }
++    }
++
++    private static void replace(File file, byte[] data) throws IOException {
++        if (data.length > MAX_BYTES) throw new IOException("State too large");
++        File temp = new File(file.getParentFile(), file.getName() + ".next");
++        try {
++            CRC32 crc = new CRC32();
++            crc.update(data);
++            try (FileOutputStream stream = new FileOutputStream(temp);
++                 DataOutputStream out = new DataOutputStream(stream)) {
++                out.writeInt(MAGIC);
++                out.writeInt(data.length);
++                out.write(data);
++                out.writeInt((int) crc.getValue());
++                out.flush();
++                stream.getFD().sync();
++            }
++            Files.move(temp.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
++        } finally {
++            if (temp.exists()) Files.deleteIfExists(temp.toPath());
++        }
++    }
++}
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MelloProfiles.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MelloProfiles.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..2fcdb971a665e4ee45100e62745ff16fc39ae698
+--- /dev/null
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MelloProfiles.java
+@@ -0,0 +1,390 @@
++package com.liskovsoft.youtubeapi.service.internal;
++
++import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount;
++import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
++import java.io.ByteArrayInputStream;
++import java.io.ByteArrayOutputStream;
++import java.io.DataInputStream;
++import java.io.DataOutputStream;
++import java.io.File;
++import java.io.IOException;
++import java.security.GeneralSecurityException;
++import java.security.MessageDigest;
++import java.security.SecureRandom;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.Collections;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++import java.util.UUID;
++import javax.crypto.SecretKeyFactory;
++import javax.crypto.spec.PBEKeySpec;
++
++/**
++ * The sole owner authority for this fresh Mello installation. A row is minted for a user-approved
++ * local enrollment; it is not a claim about a permanent YouTube channel identifier. Re-signing
++ * never guesses which old row to adopt. All typed rows, their local IDs and the selected ID commit
++ * atomically. No externally supplied identifier or account clone is accepted as a session.
++ */
++public final class MelloProfiles {
++    private static final int VERSION = 2;
++    private static final int MAX_ROWS = 128;
++    private static final String GUEST = "guest";
++    private static final String UNDECIDED = "";
++    private static final int SALT_BYTES = 16;
++    private static final int VERIFIER_BYTES = 32;
++    private static final int ROUNDS = 120_000;
++
++    private static MelloProfileFiles disk;
++    private static volatile Snapshot state;
++    private static boolean initialized;
++    private static String installation;
++    private static volatile boolean unavailable;
++    private static Runnable failureListener;
++    private MelloProfiles() {}
++
++    private static final class Row {
++        final String id;
++        final YouTubeAccount account;
++        final byte[] lock;
++        Row(String id, YouTubeAccount account, byte[] lock) {
++            this.id = id;
++            this.account = account;
++            this.lock = lock;
++        }
++    }
++
++    private static final class Snapshot {
++        final String owner;
++        final List<Row> rows;
++        final List<Account> accounts;
++        final Row selected;
++        final Object ticket = new Object();
++        final Object lease;
++        final java.util.Map<String, String> transport = new java.util.concurrent.ConcurrentHashMap<>();
++
++        Snapshot(String owner, List<Row> input, boolean unlocked) throws IOException {
++            if (input.size() > MAX_ROWS) throw new IOException("Too many local records");
++            Set<String> ids = new HashSet<>();
++            List<Row> copy = new ArrayList<>(input.size());
++            List<Account> visible = new ArrayList<>(input.size());
++            Row match = null;
++            for (Row row : input) {
++                UUID uuid = UUID.fromString(row.id);
++                if (uuid.version() != 4 || uuid.variant() != 2 || !uuid.toString().equals(row.id) || !ids.add(row.id)) {
++                    throw new IOException("Invalid owner");
++                }
++                boolean select = owner.equals(row.id);
++                Row fresh = new Row(row.id, row.account.localCopy(select), row.lock);
++                copy.add(fresh);
++                visible.add(fresh.account);
++                if (select) match = fresh;
++            }
++            if (match == null && !owner.equals(GUEST) && !owner.equals(UNDECIDED)) {
++                throw new IOException("Unresolved owner");
++            }
++            this.owner = owner;
++            this.rows = Collections.unmodifiableList(copy);
++            this.accounts = Collections.unmodifiableList(visible);
++            this.selected = match;
++            // A null selection is NOT evidence of a confirmed guest.
++            this.lease = GUEST.equals(owner) || (match != null && (match.lock == null || unlocked))
++                    ? new Object() : null;
++        }
++
++        Row exact(Account account) {
++            if (account != null) for (Row row : rows) if (row.account == account) return row;
++            return null;
++        }
++
++        byte[] encode() throws IOException {
++            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
++            try (DataOutputStream out = new DataOutputStream(bytes)) {
++                out.writeInt(VERSION);
++                out.writeUTF(installation);
++                out.writeUTF(owner);
++                out.writeInt(rows.size());
++                for (Row row : rows) {
++                    out.writeUTF(row.id);
++                    out.writeBoolean(row.lock != null);
++                    if (row.lock != null) out.write(row.lock);
++                    row.account.writeLocalRecord(out);
++                }
++            }
++            return bytes.toByteArray();
++        }
++
++        static Snapshot decode(byte[] bytes) throws IOException {
++            try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(bytes))) {
++                if (in.readInt() != VERSION) throw new IOException("Unsupported catalogue version");
++                String install = in.readUTF();
++                UUID uuid = UUID.fromString(install);
++                if (!uuid.toString().equals(install) || uuid.version() != 4 || uuid.variant() != 2)
++                    throw new IOException("Invalid installation");
++                installation = install;
++                String owner = in.readUTF();
++                int count = in.readInt();
++                if (count < 0 || count > MAX_ROWS) throw new IOException("Invalid row count");
++                List<Row> rows = new ArrayList<>(count);
++                for (int i = 0; i < count; i++) {
++                    String id = in.readUTF();
++                    byte[] lock = null;
++                    if (in.readBoolean()) {
++                        lock = new byte[SALT_BYTES + VERIFIER_BYTES];
++                        in.readFully(lock);
++                    }
++                    rows.add(new Row(id, YouTubeAccount.readLocalRecord(in), lock));
++                }
++                if (in.read() != -1) throw new IOException("Unexpected trailing bytes");
++                return new Snapshot(owner, rows, false);
++            }
++        }
++    }
++
++    /** Establish the storage boundary before any synchronous preference read on cold start. */
++    public static void prepare(android.content.Context context) {
++        if (context != null) initialize(context.getApplicationContext().getNoBackupFilesDir());
++    }
++
++    static synchronized boolean initialize(File noBackup) {
++        if (initialized) return false;
++        initialized = true;
++        try {
++            disk = new MelloProfileFiles(noBackup);
++            byte[] stored = disk.catalog();
++            if (stored == null) {
++                installation = UUID.randomUUID().toString();
++                return commit(UNDECIDED, Collections.emptyList(), false);
++            }
++            state = Snapshot.decode(stored);
++            return true;
++        } catch (IOException | RuntimeException failed) {
++            return failClosed();
++        }
++    }
++
++    public static boolean isUnavailable() { return unavailable; }
++
++    static synchronized void observeFailure(Runnable listener) {
++        failureListener = listener;
++    }
++
++    private static boolean failClosed() {
++        // Never make a failed disk write look like a successful active profile. Revocation
++        // and request-header detachment are synchronous; UI teardown can run after locks exit.
++        Snapshot previous = state;
++        state = null;
++        if (previous != null) previous.transport.clear();
++        if (unavailable) return false;
++        unavailable = true;
++        Runnable listener = failureListener;
++        if (listener != null) {
++            Thread worker = new Thread(listener, "Mello-profile-revoked");
++            worker.setDaemon(true);
++            worker.start();
++        }
++        return false;
++    }
++
++    static synchronized void seal(MelloProfileFiles source) {
++        if (disk == source) failClosed();
++    }
++
++    private static boolean commit(String owner, List<Row> rows, boolean unlocked) {
++        // Revoke before publishing ANY update. No read, write, delayed observer or old UI
++        // confirmation can address this transaction or the next lease, including A -> B -> A.
++        state = null;
++        try {
++            if (unavailable || disk == null || !disk.healthy()) return failClosed();
++            Snapshot next = new Snapshot(owner, rows, unlocked);
++            disk.saveCatalog(next.encode());
++            if (!disk.healthy()) return failClosed();
++            state = next;
++            return true;
++        } catch (IOException | RuntimeException failed) {
++            return failClosed();
++        }
++    }
++
++    static synchronized boolean enroll(Object ticket, List<YouTubeAccount> incoming) {
++        Snapshot old = state;
++        if (old == null || ticket != old.ticket || incoming == null || incoming.isEmpty() ||
++                incoming.size() > MAX_ROWS - old.rows.size()) return false;
++        List<Row> rows = new ArrayList<>(old.rows);
++        String target = null;
++        for (YouTubeAccount account : incoming) {
++            if (account == null || account.isEmpty() || account.getRefreshToken() == null ||
++                    account.getRefreshToken().isEmpty() || old.exact(account) != null) return false;
++            String id = UUID.randomUUID().toString();
++            if (account.isSelected()) {
++                if (target != null) return false;
++                target = id;
++            }
++            rows.add(new Row(id, account, null));
++        }
++        // Never interpret an arbitrary first account as a confirmed selection.
++        return commit(target == null ? UNDECIDED : target, rows, false);
++    }
++
++    static synchronized boolean select(Account requested) {
++        Snapshot old = state;
++        if (old == null) return false;
++        Row target = old.exact(requested);
++        if (requested != null && target == null) return false;
++        String id = target != null ? target.id : GUEST;
++        if (old.owner.equals(id)) return false;
++        return commit(id, old.rows, false);
++    }
++
++    static synchronized boolean remove(Account requested) {
++        Snapshot old = state;
++        if (old == null) return false;
++        Row target = old.exact(requested);
++        if (target == null) return false;
++        List<Row> rows = new ArrayList<>(old.rows);
++        rows.remove(target);
++        // Removed rows (including their credential) no longer exist in the catalogue. Their
++        // separately owned state remains sealed and is never reassigned to another enrollment.
++        return commit(target == old.selected ? UNDECIDED : old.owner, rows,
++                old.lease != null && target != old.selected);
++    }
++
++    static List<Account> accounts() {
++        Snapshot s = state;
++        return s == null ? Collections.emptyList() : s.accounts;
++    }
++
++    static Account selected() {
++        Snapshot s = state;
++        return s == null || s.selected == null ? null : s.selected.account;
++    }
++
++    public static Object current() {
++        Snapshot s = state;
++        return s == null ? null : s.lease;
++    }
++
++    /**
++     * Opaque local partition for owner-specific app-private stores. Not a permission, login
++     * identity or a substitute for checking the original lease on each deferred operation.
++     */
++    public static String storageNamespace(Object lease) {
++        Snapshot s = state;
++        if (s == null || lease == null || s.lease != lease) return null;
++        return GUEST.equals(s.owner) ? "g_" + installation : "p_" + s.owner;
++    }
++
++    public static Object selection() {
++        Snapshot s = state;
++        return s == null ? null : s.ticket;
++    }
++
++    public static boolean isCurrent(Object lease) { return lease != null && current() == lease; }
++
++    public static boolean isGuest() {
++        Snapshot s = state;
++        return s != null && GUEST.equals(s.owner);
++    }
++
++    /** Transport state is never shared by adjacent selections or surviving a lock. */
++    public static java.util.Map<String, String> transportHeaders() {
++        Snapshot s = state;
++        return s != null && s.lease != null && s.selected != null
++                ? s.transport : new java.util.concurrent.ConcurrentHashMap<>();
++    }
++
++    private static boolean deviceKey(String key) {
++        return "mello_general_v1".equals(key) || "mello_device_link_v1".equals(key);
++    }
++
++    /** Device-level safety preferences must be readable even before opening the picker. */
++    public static synchronized String readDeviceSettings(String key) {
++        if (state == null || !deviceKey(key)) return null;
++        try { return disk.read("device", "setting." + key); }
++        catch (IOException | RuntimeException failed) { failClosed(); return null; }
++    }
++
++    public static synchronized boolean writeDeviceSettings(Object lease, String key, String value) {
++        if (!isCurrent(lease) || !deviceKey(key) || value == null) return false;
++        if (!MelloProfileFiles.accepts(key, value)) return failClosed();
++        try { disk.put("device", "setting." + key, value); return true; }
++        catch (IOException | RuntimeException failed) { return failClosed(); }
++    }
++
++    public static synchronized String read(Object lease, String key) {
++        if (!isCurrent(lease) || !MelloProfileFiles.accepts(key, null)) return null;
++        try { return disk.read(state.owner, key); }
++        catch (IOException | RuntimeException failed) { failClosed(); return null; }
++    }
++
++    /** Returns acceptance into the single-writer queue, NOT a filesystem durability guarantee. */
++    public static synchronized boolean write(Object lease, String key, String value) {
++        if (!isCurrent(lease)) return false;
++        if (!MelloProfileFiles.accepts(key, value)) {
++            if ("setting.mello_general_v1".equals(key)) return failClosed();
++            return false;
++        }
++        try { disk.put(state.owner, key, value); return true; }
++        catch (IOException | RuntimeException failed) { return failClosed(); }
++    }
++
++    public static boolean hasLock() {
++        Snapshot s = state;
++        return s != null && s.selected != null && s.selected.lock != null;
++    }
++
++    public static synchronized boolean lock() {
++        if (!hasLock() || state.lease == null) return false;
++        try { state = new Snapshot(state.owner, state.rows, false); return true; }
++        catch (IOException | RuntimeException failed) { return failClosed(); }
++    }
++
++    private static byte[] verifier(String input, byte[] salt) throws GeneralSecurityException {
++        PBEKeySpec spec = new PBEKeySpec(input.toCharArray(), salt, ROUNDS, VERIFIER_BYTES * 8);
++        try { return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded(); }
++        finally { spec.clearPassword(); }
++    }
++
++    public static boolean unlock(Object ticket, String input, boolean removeLock) {
++        Snapshot s = state;
++        if (s == null || ticket != s.ticket || input == null || input.isEmpty() ||
++                s.selected == null || s.selected.lock == null) return false;
++        byte[] stored = s.selected.lock;
++        try {
++            byte[] actual = verifier(input, Arrays.copyOf(stored, SALT_BYTES));
++            if (!MessageDigest.isEqual(actual, Arrays.copyOfRange(stored, SALT_BYTES, stored.length))) return false;
++            synchronized (MelloProfiles.class) {
++                if (s != state) return false;
++                if (removeLock) return updateLock(s, null);
++                state = new Snapshot(s.owner, s.rows, true);
++                return true;
++            }
++        } catch (GeneralSecurityException | IOException | RuntimeException failed) {
++            return false;
++        }
++    }
++
++    public static boolean protect(Object ticket, String input) {
++        Snapshot s = state;
++        if (s == null || ticket != s.ticket || input == null || input.isEmpty() ||
++                s.selected == null || s.selected.lock != null || s.lease == null) return false;
++        try {
++            byte[] salt = new byte[SALT_BYTES];
++            new SecureRandom().nextBytes(salt);
++            byte[] encoded = Arrays.copyOf(salt, SALT_BYTES + VERIFIER_BYTES);
++            System.arraycopy(verifier(input, salt), 0, encoded, SALT_BYTES, VERIFIER_BYTES);
++            synchronized (MelloProfiles.class) {
++                return s == state && updateLock(s, encoded);
++            }
++        } catch (GeneralSecurityException | RuntimeException failed) {
++            return false;
++        }
++    }
++
++    private static boolean updateLock(Snapshot s, byte[] lock) {
++        List<Row> rows = new ArrayList<>(s.rows);
++        rows.set(rows.indexOf(s.selected), new Row(s.owner, s.selected.account, lock));
++        return commit(s.owner, rows, true);
++    }
++}
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/YouTubeAccountManager.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/YouTubeAccountManager.java
+index acb36464fdf0ddb625edeca26dd9820f5042be65..1982cbf1a3ff019d8ae4e8b5798c3d517cf2cdeb 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/YouTubeAccountManager.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/YouTubeAccountManager.java
+@@ -6,7 +6,6 @@ import androidx.annotation.Nullable;
+ import com.liskovsoft.googlecommon.common.models.auth.AccessToken;
+ import com.liskovsoft.mediaserviceinterfaces.SignInService.OnAccountChange;
+ import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+-import com.liskovsoft.sharedutils.helpers.Helpers;
+ import com.liskovsoft.sharedutils.misc.WeakHashSet;
+ import com.liskovsoft.sharedutils.mylogger.Log;
+ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+@@ -21,51 +20,21 @@ import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount;
+ import io.reactivex.Observable;
+ 
+ import java.util.List;
+-import java.util.concurrent.CopyOnWriteArrayList;
++import java.util.ArrayList;
++import android.content.Context;
+ 
+ public class YouTubeAccountManager {
+     private static final String TAG = YouTubeAccountManager.class.getSimpleName();
+     private static YouTubeAccountManager sInstance;
+-    private boolean mStorageSynced;
+     private final YouTubeSignInService mSignInService;
+     private final WeakHashSet<OnAccountChange> mListeners = new WeakHashSet<>();
+-    /**
+-     * Fix ConcurrentModificationException when using {@link #getSelectedAccount()}
+-     */
+-    private final List<Account> mAccounts = new CopyOnWriteArrayList<Account>() {
+-        @Override
+-        public boolean add(Account account) {
+-            if (account == null) {
+-                return false;
+-            }
+-
+-            mergeAndRemove(account);
+-
+-            return super.add(account);
+-        }
+-
+-        private void mergeAndRemove(Account account) {
+-            int index = indexOf(account);
+-
+-            if (index != -1) {
+-                Account matched = get(index);
+-
+-                // Don't remove these lines or you won't be able to enter to the account.
+-                while (contains(account)) {
+-                    remove(account);
+-                }
+-
+-                // Do merge after the remove not before!!!
+-                ((YouTubeAccount) account).merge(matched);
+-            }
+-        }
+-    };
+ 
+     private YouTubeAccountManager(YouTubeSignInService signInService) {
+         mSignInService = signInService;
++        MelloProfiles.observeFailure(this::onAccountChanged);
+     }
+ 
+-    public static YouTubeAccountManager instance(YouTubeSignInService signInService) {
++    public static synchronized YouTubeAccountManager instance(YouTubeSignInService signInService) {
+         if (sInstance == null) {
+             sInstance = new YouTubeAccountManager(signInService);
+         }
+@@ -74,7 +43,12 @@ public class YouTubeAccountManager {
+     }
+ 
+     public Observable<String> signInObserve() {
++        final Object ticket = MelloProfiles.selection();
+         return RxHelper.createLong(emitter -> {
++            if (ticket == null || ticket != MelloProfiles.selection()) {
++                RxHelper.onError(emitter, "Profiles not ready. Please try again.");
++                return;
++            }
+             UserCode userCodeResult = getAuthService().getUserCode();
+ 
+             if (userCodeResult == null) {
+@@ -87,7 +61,14 @@ public class YouTubeAccountManager {
+             try {
+                 AccessToken token = getAuthService().getAccessTokenWait(userCodeResult.getDeviceCode());
+ 
+-                persistRefreshToken(token.getRefreshToken());
++                if (emitter.isDisposed()) return;
++                List<AccountInt> rows = getAuthService().getEnrolledAccounts(token);
++                if (emitter.isDisposed()) return;
++                if (rows == null || token == null || token.getRefreshToken() == null ||
++                        !enroll(ticket, rows, token.getRefreshToken())) {
++                    RxHelper.onError(emitter, "Profile could not be safely saved. Please try again.");
++                    return;
++                }
+ 
+                 emitter.onComplete();
+             } catch (InterruptedException e) {
+@@ -98,134 +79,51 @@ public class YouTubeAccountManager {
+ 
+     @Nullable
+     public List<Account> getAccounts() {
+-        return mAccounts;
++        return MelloProfiles.accounts();
+     }
+ 
+-    /**
+-     * Set selected account token
+-     */
+-    private void persistRefreshToken(String refreshToken) {
+-        if (refreshToken == null) {
+-            Log.e(TAG, "Refresh token is null");
+-            return;
+-        }
+-
+-        // Create initial account (with only refresh key)
+-        YouTubeAccount tempAccount = YouTubeAccount.fromToken(refreshToken);
+-        addAccount(tempAccount);
+-
+-        // Use initial account to create auth header and fetch the accounts below
+-        mSignInService.invalidateCache();
+-        mSignInService.checkAuth();
+-
+-        // Remove initial account (with only refresh key)
+-        mAccounts.remove(tempAccount); // multi thread fix
+-
+-        List<AccountInt> accountsInt = getAuthService().getAccounts(); // runs under auth header from above
+-
+-        if (accountsInt != null) {
+-            for (AccountInt accountInt : accountsInt) {
+-                YouTubeAccount account = YouTubeAccount.from(accountInt);
+-                account.setRefreshToken(refreshToken);
+-                addAccount(account);
+-            }
++    private boolean enroll(Object ticket, List<AccountInt> rows, String refreshToken) {
++        List<YouTubeAccount> entries = new ArrayList<>();
++        for (AccountInt row : rows) {
++            if (row == null || row.isDisabled()) continue;
++            YouTubeAccount account = YouTubeAccount.from(row);
++            account.setRefreshToken(refreshToken);
++            if (!account.isEmpty()) entries.add(account);
+         }
+-
+-        fixSelectedAccount();
+-
+-        // Apply merged tokens
+-        mSignInService.checkAuth();
+-
+-        persistAccounts();
+-        onAccountChanged();
+-    }
+-
+-    private void addAccount(Account newAccount) {
+-        if (newAccount.isSelected()) {
+-            for (Account account : mAccounts) {
+-                ((YouTubeAccount) account).setSelected(false);
+-            }
++        synchronized (mSignInService) {
++            if (!MelloProfiles.enroll(ticket, entries)) return false;
++            onAccountChanged();
++            return true;
+         }
+-
+-        mAccounts.add(newAccount);
+     }
+ 
+     public void selectAccount(Account newAccount) {
+-        if (Helpers.equals(newAccount, getSelectedAccount())) {
+-            return;
++        synchronized (mSignInService) {
++            if (MelloProfiles.select(newAccount)) onAccountChanged();
+         }
+-
+-        for (Account account : mAccounts) {
+-            ((YouTubeAccount) account).setSelected(newAccount != null && newAccount.equals(account));
+-        }
+-
+-        persistAccounts();
+-
+-        onAccountChanged();
+     }
+ 
+     public void removeAccount(Account account) {
+-        if (account != null && mAccounts.contains(account)) {
+-            mAccounts.remove(account);
+-            persistAccounts();
+-
+-            onAccountChanged();
++        synchronized (mSignInService) {
++            if (MelloProfiles.remove(account)) onAccountChanged();
+         }
+     }
+ 
+     public Account getSelectedAccount() {
+-        for (Account account : mAccounts) {
+-            if (account != null && account.isSelected()) {
+-                return account;
+-            }
+-        }
+-
+-        return null;
++        return MelloProfiles.selected();
+     }
+ 
+-    private void persistAccounts() {
+-        setAccountManagerData(Helpers.mergeArray(mAccounts.toArray()));
+-    }
+-
+-    private void restoreAccounts() {
+-        String data = getAccountManagerData();
+-
+-        if (data != null) {
+-            String[] split = Helpers.splitArray(data);
+-            mAccounts.clear();
+-
+-            for (String spec : split) {
+-                mAccounts.add(YouTubeAccount.from(spec));
+-            }
+-        }
+-
+-        //notifyListeners();
+-    }
+-
+-    private void setAccountManagerData(String data) {
+-        // We don't have context, so can't create instance here.
+-        // Let's hope someone already created one for us.
+-        if (GlobalPreferences.sInstance == null) {
+-            Log.e(TAG, "GlobalPreferences is null!");
+-            return;
++    public void init() {
++        Context context = GlobalPreferences.context();
++        if (context != null && MelloProfiles.initialize(context.getNoBackupFilesDir())) {
++            notifyListeners();
+         }
+-
+-        GlobalPreferences.sInstance.setMediaServiceAccountData(data);
+     }
+ 
+-    private String getAccountManagerData() {
+-        // We don't have context, so can't create instance here.
+-        // Let's hope someone already created one for us.
+-        if (GlobalPreferences.sInstance == null) {
+-            Log.e(TAG, "GlobalPreferences is null!");
+-            return null;
++    public void protectionChanged() {
++        synchronized (mSignInService) {
++            onAccountChanged();
+         }
+-
+-        return GlobalPreferences.sInstance.getMediaServiceAccountData();
+-    }
+-
+-    public void init() {
+-        restoreAccounts();
+     }
+ 
+     public void addOnAccountChange(OnAccountChange listener) {
+@@ -238,20 +136,6 @@ public class YouTubeAccountManager {
+         }
+     }
+ 
+-    /**
+-     * Fix situations when there is no selected account<br/>
+-     * Mark first one as selected.
+-     */
+-    private void fixSelectedAccount() {
+-        if (mAccounts.isEmpty()) {
+-            return;
+-        }
+-
+-        if (getSelectedAccount() == null) {
+-            selectAccount(mAccounts.get(0));
+-        }
+-    }
+-
+     private void onAccountChanged() {
+         mSignInService.invalidateCache();
+         AppService.instance().invalidateCache(); // regenerate visitor data
+@@ -260,34 +144,13 @@ public class YouTubeAccountManager {
+         notifyListeners();
+     }
+ 
+-    /**
+-     * Sync avatars, names and emails
+-     */
+     public void syncStorage() {
+-        if (mStorageSynced)
+-            return;
+-
+-        List<Account> storedAccounts = getAccounts();
+-
+-        if (storedAccounts != null && !storedAccounts.isEmpty()) {
+-            List<AccountInt> newAccounts = getAuthService().getAccounts();
+-
+-            Account selectedAccount = getSelectedAccount();
+-
+-            if (newAccounts != null) {
+-                for (AccountInt newAccount : newAccounts) {
+-                    YouTubeAccount account = YouTubeAccount.from(newAccount);
+-                    account.setSelected(account.equals(selectedAccount));
+-                    addAccount(account);
+-                }
+-                persistAccounts();
+-            }
+-        }
+-
+-        mStorageSynced = true;
++        // The provider has no stable row identifier in this response. Never merge a fresh row
++        // into an existing local owner using name, email, a token, or collection position.
+     }
+ 
+     private void notifyListeners() {
++        final Object ticket = MelloProfiles.selection();
+         Account account = getSelectedAccount();
+ 
+         // Fix sign in bug
+@@ -295,7 +158,9 @@ public class YouTubeAccountManager {
+             if (listener instanceof MediaServicePrefs) {
+                 listener.onAccountChanged(account);
+             } else {
+-                RxHelper.runUser(() -> listener.onAccountChanged(account));
++                RxHelper.runUser(() -> {
++                    if (ticket == MelloProfiles.selection()) listener.onAccountChanged(account);
++                });
+             }
+         });
+     }

@@ -1,0 +1,3428 @@
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java
+index 310732710750be540ca5dd5b483f98eac0e4ed5c..68a9f6de37b6a2cc7457d0266a6cf0caebe47dfe 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.app.models.data;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+ 
+ import java.util.ArrayList;
+@@ -18,37 +19,60 @@ public class Playlist {
+     private int mCurrentIndex;
+     private static Playlist sInstance;
+ 
+-    private Playlist() {
++    private final Object mOwner;
++
++    private Playlist(Object owner) {
++        mOwner = owner;
+         mPlaylist = new ArrayList<>();
+         mSyncedItems = new ArrayList<>();
+         mCurrentIndex = -1;
+         mPlaylistMaxSize = Utils.isEnoughRam() ? HIGH_RAM_PLAYLIST_MAX_SIZE : LOW_RAM_PLAYLIST_MAX_SIZE;
+     }
+ 
+-    public static Playlist instance() {
+-        if (sInstance == null) {
+-            sInstance = new Playlist();
++    public static synchronized Playlist instance() {
++        Object owner = MelloProfiles.current();
++        if (sInstance == null || sInstance.mOwner != owner) {
++            if (sInstance != null) sInstance.revoke();
++            sInstance = new Playlist(owner);
+         }
+-
+         return sInstance;
+     }
+ 
++    private synchronized void revoke() {
++        mPlaylist.clear();
++        mSyncedItems.clear();
++        mCurrentIndex = -1;
++    }
++
++    private boolean active() {
++        if (MelloProfiles.isCurrent(mOwner)) return true;
++        revoke();
++        return false;
++    }
++
++    private boolean accepts(Video video) {
++        return active() && video != null && video.profileSession() == mOwner;
++    }
++
+     /**
+      * Clears the videos from the playlist.
+      */
+-    public void clear() {
++    public synchronized void clear() {
+         mPlaylist.clear();
+         mCurrentIndex = -1;
+     }
+ 
+-    public void clearPosition() {
++    public synchronized void clearPosition() {
++        if (!active()) return;
+         mCurrentIndex = -1;
+     }
+ 
+     /**
+      * Used to sync list with remotely added items
+      */
+-    public void addAll(List<Video> videos) {
++    public synchronized void addAll(List<Video> videos) {
++        if (videos == null || !active()) return;
++        for (Video item : videos) if (!accepts(item)) return;
+         mPlaylist.removeAll(videos);
+         mPlaylist.addAll(videos);
+     }
+@@ -58,7 +82,8 @@ public class Playlist {
+      *
+      * @param video to be added to the playlist.
+      */
+-    public void add(Video video) {
++    public synchronized void add(Video video) {
++        if (!accepts(video)) return;
+         if (Video.isEmpty(video)) {
+             return;
+         }
+@@ -89,7 +114,8 @@ public class Playlist {
+         stripPrevItem();
+     }
+ 
+-    public void next(Video video) {
++    public synchronized void next(Video video) {
++        if (!accepts(video)) return;
+         if (Video.isEmpty(video)) {
+             return;
+         }
+@@ -111,7 +137,8 @@ public class Playlist {
+         stripPrevItem();
+     }
+ 
+-    public void remove(Video video) {
++    public synchronized void remove(Video video) {
++        if (!accepts(video)) return;
+         if (Video.isEmpty(video)) {
+             return;
+         }
+@@ -142,7 +169,8 @@ public class Playlist {
+         }
+     }
+ 
+-    public boolean contains(Video video) {
++    public synchronized boolean contains(Video video) {
++        if (!accepts(video)) return false;
+         if (Video.isEmpty(video)) {
+             return false;
+         }
+@@ -150,7 +178,8 @@ public class Playlist {
+         return mPlaylist.contains(video);
+     }
+ 
+-    public boolean containsAfterCurrent(Video video) {
++    public synchronized boolean containsAfterCurrent(Video video) {
++        if (!accepts(video)) return false;
+         if (Video.isEmpty(video)) {
+             return false;
+         }
+@@ -186,7 +215,8 @@ public class Playlist {
+      *
+      * @return The next video in the playlist.
+      */
+-    public Video getNext() {
++    public synchronized Video getNext() {
++        if (!active()) return null;
+         if (mCurrentIndex >= 0 && (mCurrentIndex + 1) < mPlaylist.size()) {
+             return mPlaylist.get(mCurrentIndex + 1);
+         }
+@@ -200,7 +230,8 @@ public class Playlist {
+      *
+      * @return The previous video in the playlist.
+      */
+-    public Video getPrevious() {
++    public synchronized Video getPrevious() {
++        if (!active()) return null;
+         if ((mCurrentIndex - 1) >= 0) {
+             return mPlaylist.get(mCurrentIndex - 1);
+         }
+@@ -208,7 +239,8 @@ public class Playlist {
+         return null;
+     }
+ 
+-    public void setCurrent(Video video) {
++    public synchronized void setCurrent(Video video) {
++        if (!accepts(video)) return;
+         if (Video.isEmpty(video)) {
+             return;
+         }
+@@ -223,7 +255,8 @@ public class Playlist {
+         }
+     }
+ 
+-    public Video getCurrent() {
++    public synchronized Video getCurrent() {
++        if (!active()) return null;
+         if (mCurrentIndex < mPlaylist.size() && mCurrentIndex >= 0) {
+             return mPlaylist.get(mCurrentIndex);
+         }
+@@ -231,11 +264,13 @@ public class Playlist {
+         return null;
+     }
+ 
+-    public List<Video> getAll() {
+-        return Collections.unmodifiableList(mPlaylist);
++    public synchronized List<Video> getAll() {
++        if (!active()) return Collections.emptyList();
++        return Collections.unmodifiableList(new ArrayList<>(mPlaylist));
+     }
+ 
+-    public List<Video> getAllReversed() {
++    public synchronized List<Video> getAllReversed() {
++        if (!active()) return Collections.emptyList();
+         List<Video> reversed = new ArrayList<>(mPlaylist.size());
+         for (int i = mPlaylist.size() - 1; i >= 0; i--) {
+             reversed.add(mPlaylist.get(i));
+@@ -244,28 +279,31 @@ public class Playlist {
+         return reversed;
+     }
+ 
+-    public List<Video> getChangedItems() {
+-        return Collections.unmodifiableList(mSyncedItems);
++    public synchronized List<Video> getChangedItems() {
++        if (!active()) return Collections.emptyList();
++        return Collections.unmodifiableList(new ArrayList<>(mSyncedItems));
+     }
+ 
+-    public boolean hasNext() {
++    public synchronized boolean hasNext() {
+         return getNext() != null;
+     }
+ 
+-    public List<Video> getAllAfterCurrent() {
++    public synchronized List<Video> getAllAfterCurrent() {
++        if (!active()) return Collections.emptyList();
+         if (mCurrentIndex == -1) {
+-            return mPlaylist;
++            return new ArrayList<>(mPlaylist);
+         }
+ 
+         int fromIndex = mCurrentIndex + 1;
+         if (fromIndex > 0 && fromIndex < mPlaylist.size()) {
+-            return mPlaylist.subList(fromIndex, mPlaylist.size());
++            return new ArrayList<>(mPlaylist.subList(fromIndex, mPlaylist.size()));
+         }
+ 
+         return null;
+     }
+ 
+-    public void removeAllAfterCurrent() {
++    public synchronized void removeAllAfterCurrent() {
++        if (!active()) return;
+         if (mCurrentIndex == -1) {
+             return;
+         }
+@@ -320,14 +358,15 @@ public class Playlist {
+         }
+     }
+ 
+-    public void onNewSession() {
++    public synchronized void onNewSession() {
+         mSyncedItems.clear();
+     }
+ 
+     /**
+      * Since all items are clones (saves memory) we need to sync sometimes.
+      */
+-    public void sync(Video origin) {
++    public synchronized void sync(Video origin) {
++        if (!accepts(origin)) return;
+         if (origin == null) {
+             return;
+         }
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Video.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Video.java
+index 38ffb6fb786a602b9d71fc12fe633039e8aa57d4..db9c55ab021df181fe4b9b2fa157bcf3c4e3f865 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Video.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Video.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.app.models.data;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.content.Context;
+ import android.text.TextUtils;
+ 
+@@ -34,6 +35,11 @@ import java.util.List;
+  * Video is an object that holds the various metadata associated with a single video.
+  */
+ public final class Video {
++    // A delayed pause/end must keep the session of the original playback object, even if copied.
++    private final transient Object mProfileSession;
++    public Object profileSession() { return mProfileSession; }
++    public boolean isCurrentProfile() { return MelloProfiles.isCurrent(mProfileSession); }
++
+     public static final String PLAYLIST_LIKED_MUSIC = "LM";
+     public static final String TERTIARY_TEXT_DELIM = "•";
+     public static final long MAX_LIVE_DURATION_MS = 24 * 60 * 60 * 1_000;
+@@ -105,7 +111,11 @@ public final class Video {
+     public List<NotificationState> notificationStates;
+ 
+     public Video() {
+-       // NOP
++        mProfileSession = MelloProfiles.current();
++    }
++
++    private Video(Object profileSession) {
++        mProfileSession = profileSession;
+     }
+ 
+     private Video(
+@@ -117,6 +127,7 @@ public final class Video {
+             final String bgImageUrl,
+             final String cardImageUrl,
+             final String author) {
++        this();
+         this.id = id;
+         this.category = category;
+         this.title = title;
+@@ -166,7 +177,7 @@ public final class Video {
+     }
+ 
+     public static Video from(Video item) {
+-        Video video = new Video();
++        Video video = new Video(item.mProfileSession);
+ 
+         video.id = item.id;
+         video.title = item.title;
+@@ -776,6 +787,7 @@ public final class Video {
+     }
+ 
+     public void sync(Video video) {
++        if (video == null || mProfileSession != video.mProfileSession || !isCurrentProfile()) return;
+         if (video == null) {
+             return;
+         }
+@@ -868,7 +880,7 @@ public final class Video {
+      * Creating lightweight copy of origin.
+      */
+     public Video copy() {
+-        Video video = new Video();
++        Video video = new Video(mProfileSession);
+         video.videoId = videoId;
+         video.playlistId = playlistId;
+         video.playlistIndex = playlistIndex;
+@@ -977,7 +989,7 @@ public final class Video {
+     }
+ 
+     public void sync(VideoStateService.State state) {
+-        if (state != null) {
++        if (state != null && state.video != null && state.video.mProfileSession == mProfileSession && isCurrentProfile()) {
+             long realDurationMs = state.durationMs != -1 ? state.durationMs : getDurationMs();
+             if (realDurationMs > 0) {
+                 percentWatched = state.positionMs / (realDurationMs / 100f);
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/RemoteController.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/RemoteController.java
+index cde811a3b5f43d85b424dfbb556354bfe80a3b94..18748faafd60b222b6d73e1c1109b478f5cb7fb2 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/RemoteController.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/RemoteController.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.content.Context;
+ import android.database.ContentObserver;
+ import android.os.Handler;
+@@ -44,6 +45,14 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+     private Disposable mPostStateAction;
+     private Disposable mPostVolumeAction;
+     private boolean mConnected;
++    private Object mListeningOwner;
++
++    public void profileChanged() {
++        if (MelloProfiles.isCurrent(mListeningOwner)) return;
++        stopListening();
++        mRetryDelayMs = RETRY_MIN_MS;
++        tryListening();
++    }
+     private long mNewVideoPositionMs;
+     private Disposable mActionDown;
+     private Disposable mActionUp;
+@@ -66,7 +75,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+ 
+     @Override
+     public void onNewVideo(Video item) {
+-        if (item != null) {
++        if (item != null && item.isCurrentProfile() && item.profileSession() == mListeningOwner) {
+             Log.d(TAG, "Open video. Is remote connected: %s", mConnected);
+             item.isRemote = mConnected;
+         }
+@@ -84,7 +93,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+ 
+     @Override
+     public void onVideoLoaded(Video item) {
+-        if (getPlayer() == null) {
++        if (getPlayer() == null || item == null || !item.isCurrentProfile() || item.profileSession() != mListeningOwner) {
+             return;
+         }
+ 
+@@ -232,7 +241,10 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+     }
+ 
+     private void tryListening() {
+-        if (mRemoteControlData.isRemoteListeningEnabled()) {
++        Object owner = MelloProfiles.current();
++        if (mListeningOwner != owner) stopListening();
++        if (owner != null && mRemoteControlData.isRemoteListeningEnabled()) {
++            mListeningOwner = owner;
+             startListening();
+         } else {
+             stopListening();
+@@ -248,6 +260,8 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+     }
+ 
+     private void startListeningInt() {
++        Object owner = mListeningOwner;
++        if (!MelloProfiles.isCurrent(owner) || !mRemoteControlData.isRemoteListeningEnabled()) return;
+         if (mListeningAction != null && !mListeningAction.isDisposed()) {
+             return;
+         }
+@@ -257,14 +271,17 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+         mListeningAction = mRemoteControlService.getCommandObserve()
+                 .subscribe(
+                         command -> {
++                            if (owner != mListeningOwner || !MelloProfiles.isCurrent(owner)) return;
+                             mRetryDelayMs = RETRY_MIN_MS;
+                             processCommand(command);
+                         },
+                         error -> {
++                            if (owner != mListeningOwner || !MelloProfiles.isCurrent(owner)) return;
+                             Log.e(TAG, "startListening error: %s", error.getMessage());
+                             scheduleRelisten();
+                         },
+                         () -> {
++                            if (owner != mListeningOwner || !MelloProfiles.isCurrent(owner)) return;
+                             Log.d(TAG, "Remote session has been closed. Reconnecting...");
+                             scheduleRelisten();
+                         }
+@@ -272,7 +289,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+     }
+ 
+     private void scheduleRelisten() {
+-        if (!mRemoteControlData.isRemoteListeningEnabled()) {
++        if (!MelloProfiles.isCurrent(mListeningOwner) || !mRemoteControlData.isRemoteListeningEnabled()) {
+             return;
+         }
+ 
+@@ -289,6 +306,10 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+     }
+ 
+     private void stopListening() {
++        mListeningOwner = null;
++        mConnected = false;
++        mNewVideoPositionMs = 0;
++        RxHelper.disposeActions(mActionDown, mActionUp);
+         RxHelper.disposeActions(mListeningAction, mPostStartPlayAction, mPostStateAction, mPostVolumeAction);
+         unregisterVolumeObserver();
+         Utils.removeCallbacks(mStartListeningInt, mRelisten);
+@@ -300,6 +321,8 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+      * Returns true when the command was handled by music.
+      */
+     private boolean processByMusic(Command command) {
++        Object owner = mListeningOwner;
++        if (!MelloProfiles.isCurrent(owner)) return false;
+         Context context = getContext();
+         int type = command.getType();
+         if (context == null || !TubioMusicLauncher.isInstalled(context)) {
+@@ -329,7 +352,10 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+                 }
+                 TubioMusicLauncher.launch(context, command.getVideoId(), command.getPlaylistId());
+                 if (command.getCurrentTimeMs() > 1_000) {
+-                    Utils.postDelayed(() -> TubioMusicLauncher.musicCommand(TubioMusicLauncher.CMD_SEEK, command.getCurrentTimeMs()), 2_500);
++                    Utils.postDelayed(() -> {
++                        if (MelloProfiles.isCurrent(owner) && owner == mListeningOwner)
++                            TubioMusicLauncher.musicCommand(TubioMusicLauncher.CMD_SEEK, command.getCurrentTimeMs());
++                    }, 2_500);
+                 }
+                 break;
+             case Command.TYPE_PLAY:
+@@ -357,12 +383,16 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+         }
+ 
+         // Tell the phone what music is doing (after the command had a moment to apply)
+-        Utils.postDelayed(this::postMusicState, opening ? 1_800 : 300);
++        Utils.postDelayed(() -> {
++            if (MelloProfiles.isCurrent(owner) && owner == mListeningOwner) postMusicState();
++        }, opening ? 1_800 : 300);
+         return true;
+     }
+ 
+     private void postMusicState() {
++        Object owner = mListeningOwner;
+         TubioMusicLauncher.musicState((videoId, positionMs, durationMs, playing) -> {
++            if (!MelloProfiles.isCurrent(owner) || owner != mListeningOwner) return;
+             int state = playing ? RemoteControlService.STATE_PLAYING : RemoteControlService.STATE_PAUSED;
+             if (videoId != null) {
+                 postStartPlaying(videoId, positionMs, durationMs, state);
+@@ -373,6 +403,8 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+     }
+ 
+     private void processCommand(Command command) {
++        Object owner = mListeningOwner;
++        if (!MelloProfiles.isCurrent(owner)) return;
+         switch (command.getType()) {
+             case Command.TYPE_IDLE:
+             case Command.TYPE_UNDEFINED:
+@@ -554,7 +586,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+                 //    MessageHelpers.showLongMessage(getActivity(), getActivity().getString(R.string.device_connected, command.getDeviceName()));
+                 //}
+                 registerVolumeObserver();
+-                mRemoteControlData.setConnectedBefore(true);
++                mRemoteControlData.setConnectedBefore(owner, true);
+                 break;
+             case Command.TYPE_DISCONNECTED:
+                 // NOTE: there are possible false calls when mobile client unloaded from the memory.
+@@ -567,7 +599,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+                 //    MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.device_disconnected, command.getDeviceName()));
+                 //}
+                 unregisterVolumeObserver();
+-                mRemoteControlData.setConnectedBefore(false);
++                mRemoteControlData.setConnectedBefore(owner, false);
+                 break;
+             case Command.TYPE_IDLE:
+                 // Already connected
+@@ -606,12 +638,18 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+                     final int resultKey = key;
+ 
+                     if (isLongAction) {
+-                        mActionDown = RxHelper.runAsync(() ->
+-                                Utils.sendKey(new KeyEvent(KeyEvent.ACTION_DOWN, resultKey)));
+-                        mActionUp = RxHelper.runAsync(() ->
+-                                Utils.sendKey(new KeyEvent(KeyEvent.ACTION_UP, resultKey)), 500);
++                        mActionDown = RxHelper.runAsync(() -> {
++                            if (MelloProfiles.isCurrent(owner) && owner == mListeningOwner)
++                                Utils.sendKey(new KeyEvent(KeyEvent.ACTION_DOWN, resultKey));
++                        });
++                        mActionUp = RxHelper.runAsync(() -> {
++                            if (MelloProfiles.isCurrent(owner) && owner == mListeningOwner)
++                                Utils.sendKey(new KeyEvent(KeyEvent.ACTION_UP, resultKey));
++                        }, 500);
+                     } else {
+-                        mActionDown = RxHelper.runAsync(() -> Utils.sendKey(resultKey));
++                        mActionDown = RxHelper.runAsync(() -> {
++                            if (MelloProfiles.isCurrent(owner) && owner == mListeningOwner) Utils.sendKey(resultKey);
++                        });
+                     }
+                 }
+                 break;
+@@ -626,6 +664,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+     }
+ 
+     private void openNewVideo(Video newVideo) {
++        if (newVideo == null || !newVideo.isCurrentProfile() || newVideo.profileSession() != mListeningOwner) return;
+         if (Video.equals(getVideo(), newVideo) && getViewManager().isPlayerInForeground() && getPlayer() != null) { // same video already playing
+             if (mNewVideoPositionMs > 0) {
+                 getPlayer().setPositionMs(mNewVideoPositionMs);
+@@ -643,7 +682,10 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+         // Device wake fix when player isn't started yet or been closed
+         if (getPlayer() == null || !Utils.checkActivity(getActivity())) {
+             //new Handler(Looper.myLooper()).postDelayed(() -> getViewManager().movePlayerToForeground(), 5_000);
+-            Utils.postDelayed(() -> getViewManager().movePlayerToForeground(), 5_000);
++            Object owner = mListeningOwner;
++            Utils.postDelayed(() -> {
++                if (MelloProfiles.isCurrent(owner) && owner == mListeningOwner) getViewManager().movePlayerToForeground();
++            }, 5_000);
+         }
+     }
+ 
+@@ -652,9 +694,11 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+             return;
+         }
+ 
++        Object owner = mListeningOwner;
+         mVolumeObserver = new ContentObserver(Utils.sHandler) {
+             @Override
+             public void onChange(boolean selfChange) {
++                if (owner != mListeningOwner || !MelloProfiles.isCurrent(owner)) return;
+                 if (System.currentTimeMillis() - mVolumeSelfChangeMs > 1_000) {
+                     postVolumeChange(Utils.getVolume(getContext(), getPlayer()));
+                 }
+@@ -677,6 +721,6 @@ public class RemoteController extends BasePlayerController implements OnDataChan
+     }
+ 
+     private boolean isRemoteDisabled() {
+-        return !mRemoteControlData.isRemoteListeningEnabled() || !isConnectedBefore() || isEmbedPlayer();
++        return !MelloProfiles.isCurrent(mListeningOwner) || !mRemoteControlData.isRemoteListeningEnabled() || !isConnectedBefore() || isEmbedPlayer();
+     }
+ }
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/SuggestionsController.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/SuggestionsController.java
+index b40f477cf29c530ef10d0d462ee3276657192abd..8c12c81c0a6abe77a5e7702c7f161bd179577f7f 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/SuggestionsController.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/SuggestionsController.java
+@@ -198,9 +198,12 @@ public class SuggestionsController extends BasePlayerController {
+ 
+         MediaGroup mediaGroup = group.getMediaGroup();
+ 
++        Video origin = getVideo();
++        if (origin == null || !origin.isCurrentProfile()) return;
+         Disposable continueAction = mContentService.continueGroupObserve(mediaGroup)
+                 .subscribe(
+                         continueMediaGroup -> {
++                            if (origin != getVideo() || !origin.isCurrentProfile() || getPlayer() == null) return;
+                             getPlayer().showProgressBar(false);
+ 
+                             VideoGroup videoGroup = VideoGroup.from(group, continueMediaGroup);
+@@ -245,6 +248,7 @@ public class SuggestionsController extends BasePlayerController {
+     }
+ 
+     public void loadSuggestions(Video video) {
++        if (video == null || !video.isCurrentProfile()) return;
+         if (isEmbedPlayer()) {
+             return;
+         }
+@@ -269,8 +273,12 @@ public class SuggestionsController extends BasePlayerController {
+ 
+         Disposable metadataAction = observable
+                 .subscribe(
+-                        callback::onMetadata,
++                        result -> {
++                            if (video == getVideo() && video.isCurrentProfile() && getPlayer() != null)
++                                callback.onMetadata(result);
++                        },
+                         error -> {
++                            if (video != getVideo() || !video.isCurrentProfile()) return;
+                             // Usual errors here is something with title parsing
+                             String message = error.getMessage();
+                             Log.e(TAG, "loadSuggestions error: %s", message);
+@@ -863,6 +871,7 @@ public class SuggestionsController extends BasePlayerController {
+     }
+ 
+     private void disposeActions() {
++        Utils.removeCallbacks(mChapterHandler);
+         RxHelper.disposeActions(mActions);
+         mChapters = null;
+         mNextSectionVideo = null;
+@@ -887,6 +896,7 @@ public class SuggestionsController extends BasePlayerController {
+ 
+         Disposable dislikeAction = dislikeDataObserve.subscribe(
+                 dislikeData -> {
++                    if (video != getVideo() || !video.isCurrentProfile() || getPlayer() == null) return;
+                     video.sync(dislikeData);
+                     getPlayer().setVideo(video);
+                 },
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/VideoLoaderController.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/VideoLoaderController.java
+index 23e9e99fff8c4cd768d24258fafde7f6f7999713..c0cb9ed4078ddcb82f98b7217171051493266bca 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/VideoLoaderController.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/VideoLoaderController.java
+@@ -31,7 +31,7 @@ import io.reactivex.disposables.Disposable;
+ public class VideoLoaderController extends BasePlayerController {
+     private static final String TAG = VideoLoaderController.class.getSimpleName();
+     private static final int MIN_SHUFFLE_SIZE = 30;
+-    private final Playlist mPlaylist;
++    private Playlist mPlaylist;
+     private Video mPendingVideo;
+     private SuggestionsController mSuggestionsController;
+     private ErrorFixerController mErrorFixerController;
+@@ -73,10 +73,13 @@ public class VideoLoaderController extends BasePlayerController {
+ 
+     @Override
+     public void onNewVideo(Video item) {
+-        if (item == null) {
++        if (item == null || !item.isCurrentProfile()) {
+             return;
+         }
+ 
++        // Never keep the singleton captured in the controller constructor across a switch.
++        mPlaylist = Playlist.instance();
++        if (!item.isCurrentProfile()) return;
+         item.isShuffled = false;
+ 
+         if (!item.fromQueue && !item.belongsToPlaybackQueue()) {
+@@ -114,6 +117,7 @@ public class VideoLoaderController extends BasePlayerController {
+ 
+     @Override
+     public void onVideoLoaded(Video video) {
++        if (video == null || !video.isCurrentProfile()) return;
+         if (getPlayer() == null) {
+             return;
+         }
+@@ -205,6 +209,7 @@ public class VideoLoaderController extends BasePlayerController {
+      * Force load and play!
+      */
+     private void loadVideo(Video item) {
++        if (item == null || !item.isCurrentProfile()) return;
+         if (getPlayer() != null && item != null) {
+             mPlaylist.setCurrent(item);
+             getPlayer().setVideo(item);
+@@ -217,6 +222,7 @@ public class VideoLoaderController extends BasePlayerController {
+      * Force load suggestions.
+      */
+     private void loadSuggestions(Video item) {
++        if (item == null || !item.isCurrentProfile()) return;
+         if (getPlayer() == null) {
+             return;
+         }
+@@ -229,7 +235,7 @@ public class VideoLoaderController extends BasePlayerController {
+     }
+ 
+     private void waitMetadataSync(Video current, boolean showLoadingMsg) {
+-        if (current == null) {
++        if (current == null || !current.isCurrentProfile()) {
+             return;
+         }
+ 
+@@ -249,6 +255,7 @@ public class VideoLoaderController extends BasePlayerController {
+     }
+ 
+     private void loadFormatInfo(Video video) {
++        if (video == null || !video.isCurrentProfile()) return;
+         if (getPlayer() == null) {
+             return;
+         }
+@@ -263,8 +270,10 @@ public class VideoLoaderController extends BasePlayerController {
+         // TUBIO: a prefetch of another video doesn't run ahead of this one; one of this video is waited for (cached)
+         FormatInfoPrefetcher.onVideoOpened(video);
+         mFormatInfoAction = FormatInfoPrefetcher.fetch(video.videoId)
+-                .subscribe(this::processFormatInfo,
+-                           error -> {
++                .subscribe(info -> {
++                               if (video == getVideo() && video.isCurrentProfile()) processFormatInfo(info);
++                           }, error -> {
++                               if (video != getVideo() || !video.isCurrentProfile() || getPlayer() == null) return;
+                                getPlayer().showProgressBar(false);
+                                mErrorFixerController.runFormatErrorAction(error);
+                            });
+@@ -365,6 +374,7 @@ public class VideoLoaderController extends BasePlayerController {
+     }
+ 
+     private void openVideoInt(Video item) {
++        if (item == null || !item.isCurrentProfile()) return;
+         if (item == null) {
+             return;
+         }
+@@ -385,6 +395,13 @@ public class VideoLoaderController extends BasePlayerController {
+         return RxHelper.isAnyActionRunning(mFormatInfoAction);
+     }
+ 
++    public void profileChanged() {
++        mPendingVideo = null;
++        disposeActions();
++        Utils.removeCallbacks(mOnApplyPlaybackMode, mShowProgressBar);
++        mPlaylist = Playlist.instance();
++    }
++
+     private void disposeActions() {
+         MediaServiceManager.instance().disposeActions();
+         RxHelper.disposeActions(mFormatInfoAction);
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/VideoStateController.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/VideoStateController.java
+index 455437f294df690dd5ae60992f43a9521caf47f0..e2e5a87589330c2bde964ccda5acd3439d74d1c3 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/VideoStateController.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/VideoStateController.java
+@@ -35,7 +35,27 @@ public class VideoStateController extends BasePlayerController {
+     private boolean mIsPlayBlocked;
+     private int mTickleCount;
+     private boolean mIncognito;
+-    private final Runnable mUpdateHistory = this::saveState;
++    private Runnable mUpdateHistory;
++    public boolean isIncognitoSession() { return mIncognito; }
++
++    private void scheduleHistory(long delayMs) {
++        Utils.removeCallbacks(mUpdateHistory);
++        mUpdateHistory = null;
++        Video origin = getVideo();
++        if (origin == null || !origin.isCurrentProfile() || mIncognito || isMutedEmbed()) return;
++        long consent = getGeneralData().getHistoryRevision();
++        if (getGeneralData().getHistoryState() == GeneralData.HISTORY_DISABLED) return;
++        mUpdateHistory = new Runnable() {
++            @Override public void run() {
++                if (mUpdateHistory != this) return;
++                mUpdateHistory = null;
++                if (origin == getVideo() && origin.isCurrentProfile() &&
++                        consent == getGeneralData().getHistoryRevision()) saveState();
++            }
++        };
++        if (delayMs > 0) Utils.postDelayed(mUpdateHistory, delayMs);
++        else Utils.post(mUpdateHistory);
++    }
+     private long mNewVideoTimeMs;
+     @Nullable
+     private Boolean mRestoreLiveEdge;
+@@ -199,7 +219,7 @@ public class VideoStateController extends BasePlayerController {
+     @Override
+     public void onSeekPositionChanged(long positionMs) {
+         // Need a delay while player internal state changed
+-        Utils.post(mUpdateHistory);
++        scheduleHistory(0);
+         mRestoreLiveEdge = false;
+     }
+ 
+@@ -232,10 +252,11 @@ public class VideoStateController extends BasePlayerController {
+ 
+     @Override
+     public void onPlay() {
++        Utils.removeCallbacks(mUpdateHistory);
++        mUpdateHistory = null;
+         setPlayEnabled(true);
+         showHideScreensaver(false);
+-        // throttle seeking calls
+-        Utils.removeCallbacks(mUpdateHistory);
++
+ 
+         if (shouldRestoreLiveEdge()) {
+             trySeekToLiveEdge();
+@@ -247,7 +268,10 @@ public class VideoStateController extends BasePlayerController {
+         setPlayEnabled(false);
+         showHideScreensaver(true);
+         // throttle seeking calls
+-        Utils.postDelayed(mUpdateHistory, 10_000);
++        // Keep the local checkpoint if the account changes before the deferred network update.
++        if (getVideo() != null && getVideo().isCurrentProfile() && !isMutedEmbed() && !mIncognito &&
++                getGeneralData().getHistoryState() != GeneralData.HISTORY_DISABLED) savePosition();
++        scheduleHistory(10_000);
+     }
+ 
+     @Override
+@@ -321,7 +345,7 @@ public class VideoStateController extends BasePlayerController {
+     }
+ 
+     private void onSpeedClicked(boolean enabled) {
+-        if (getPlayer() == null || getVideo() == null) {
++        if (getPlayer() == null || getVideo() == null || !getVideo().isCurrentProfile()) {
+             return;
+         }
+ 
+@@ -353,7 +377,9 @@ public class VideoStateController extends BasePlayerController {
+         // boolean isStream = Math.abs(player.getDuration() - player.getCurrentPosition()) < 10_000;
+         settingsPresenter.appendCategory(AppDialogUtil.createSpeedListCategory(getContext(), getPlayer()));
+ 
++        Video origin = getVideo();
+         settingsPresenter.showDialog(getContext().getString(R.string.video_speed), () -> {
++            if (origin == null || origin != getVideo() || !origin.isCurrentProfile()) return;
+             State state = getStateService().getByVideoId(getVideo() != null ? getVideo().videoId : null);
+             if (state != null && getPlayerData().isSpeedPerVideoEnabled()) {
+                 getStateService().save(new State(state.video, state.positionMs, state.durationMs, getPlayerData().getSpeed(getVideo().channelId)));
+@@ -363,11 +389,13 @@ public class VideoStateController extends BasePlayerController {
+ 
+     @Override
+     public void onFinish() {
++        Utils.removeCallbacks(mUpdateHistory);
++        mUpdateHistory = null;
+         mIncognito = false;
+     }
+ 
+     private void clearStateOfNextVideo() {
+-        if (getVideo() != null && getVideo().nextMediaItem != null) {
++        if (getVideo() != null && getVideo().isCurrentProfile() && getVideo().nextMediaItem != null) {
+             resetPosition(Video.from(getVideo().nextMediaItem));
+         }
+     }
+@@ -376,7 +404,7 @@ public class VideoStateController extends BasePlayerController {
+      * Reset position of currently opened music and live videos.
+      */
+     private void resetPositionIfNeeded(Video item) {
+-        if (getStateService() == null || item == null) {
++        if (getStateService() == null || item == null || !item.isCurrentProfile()) {
+             return;
+         }
+ 
+@@ -415,7 +443,7 @@ public class VideoStateController extends BasePlayerController {
+     }
+ 
+     private void resetPosition(Video video) {
+-        if (video == null) {
++        if (video == null || !video.isCurrentProfile() || mIncognito || getGeneralData().getHistoryState() == GeneralData.HISTORY_DISABLED) {
+             return;
+         }
+ 
+@@ -426,12 +454,14 @@ public class VideoStateController extends BasePlayerController {
+             if (getPlayerData().isSpeedPerVideoEnabled()) {
+                 getStateService().save(new State(video, 0, state.durationMs, state.speed));
+             } else {
+-                getStateService().removeByVideoId(video.videoId);
++                getStateService().removeForSession(video.profileSession(), video.videoId);
+             }
+         }
+     }
+ 
+     private void enableIncognitoIfNeeded(Video item) {
++        Utils.removeCallbacks(mUpdateHistory);
++        mUpdateHistory = null;
+         if (item == null) {
+             return;
+         }
+@@ -439,6 +469,7 @@ public class VideoStateController extends BasePlayerController {
+         // Enable incognito per session
+         // Reset to default when player finished
+         if (item.incognito) {
++            MediaServiceManager.instance().cancelPendingHistory();
+             mIncognito = true;
+             item.incognito = false;
+         }
+@@ -480,6 +511,8 @@ public class VideoStateController extends BasePlayerController {
+     }
+ 
+     private void saveState() {
++        if (getVideo() == null || !getVideo().isCurrentProfile() || mIncognito ||
++                getGeneralData().getHistoryState() == GeneralData.HISTORY_DISABLED) return;
+         // Skip mini player, but don't save for the previews (mute enabled)
+         if (isMutedEmbed()) {
+             return;
+@@ -519,7 +552,7 @@ public class VideoStateController extends BasePlayerController {
+     private void savePosition() {
+         Video video = getVideo();
+ 
+-        if (video == null || getPlayer() == null || !getPlayer().containsMedia()) {
++        if (video == null || !video.isCurrentProfile() || mIncognito || isMutedEmbed() || getGeneralData().getHistoryState() == GeneralData.HISTORY_DISABLED || getPlayer() == null || !getPlayer().containsMedia()) {
+             return;
+         }
+ 
+@@ -549,7 +582,7 @@ public class VideoStateController extends BasePlayerController {
+     private void restorePosition() {
+         Video item = getVideo();
+ 
+-        if (getPlayer() == null || item == null) {
++        if (getPlayer() == null || item == null || !item.isCurrentProfile()) {
+             return;
+         }
+ 
+@@ -613,7 +646,7 @@ public class VideoStateController extends BasePlayerController {
+     }
+ 
+     private void restoreSpeedAndPositionIfNeeded() {
+-        if (getPlayer() == null || getVideo() == null) {
++        if (getPlayer() == null || getVideo() == null || !getVideo().isCurrentProfile()) {
+             return;
+         }
+ 
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/service/VideoStateService.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/service/VideoStateService.java
+index 8a0ac9ef74395df35dcd61c453ccfc3099c5d3e9..d67b2c38c832ffdd3d8f9d81b3d659a34513ddaf 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/service/VideoStateService.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/service/VideoStateService.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.service;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.annotation.SuppressLint;
+ import android.content.Context;
+ import androidx.annotation.NonNull;
+@@ -11,6 +12,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
+ import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
+ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+ 
++import java.util.ArrayList;
++import java.util.Collections;
+ import java.util.List;
+ 
+ public class VideoStateService implements ProfileChangeListener {
+@@ -18,21 +21,11 @@ public class VideoStateService implements ProfileChangeListener {
+     private static VideoStateService sInstance;
+     private static final int LOW_RAM_STATE_MAX_SIZE = 50;
+     private static final int HIGH_RAM_STATE_MAX_SIZE = 300;
+-    private static final long PERSIST_DELAY_MS = 10_000;
+-    // Don't store state inside Video object.
+-    // As one video might correspond to multiple Video objects.
+-    //private final Map<String, State> mStates = Helpers.createLRUMap(MAX_PERSISTENT_STATE_SIZE);
++    private Object mOwner;
+     private final List<State> mStates;
+     private final AppPrefs mPrefs;
+     private static final String DELIM = "&si;";
+     private boolean mIsHistoryBroken;
+-    private final Runnable mPersistStateInt = () -> {
+-        try {
+-            persistStateInt();
+-        } catch (OutOfMemoryError e) {
+-            // NOP
+-        }
+-    };
+     private long mSessionStartTimeMs;
+ 
+     private VideoStateService(Context context) {
+@@ -43,7 +36,7 @@ public class VideoStateService implements ProfileChangeListener {
+         restoreState();
+     }
+ 
+-    public static VideoStateService instance(Context context) {
++    public static synchronized VideoStateService instance(Context context) {
+         if (sInstance == null && context != null) {
+             sInstance = new VideoStateService(context.getApplicationContext());
+         }
+@@ -51,86 +44,99 @@ public class VideoStateService implements ProfileChangeListener {
+         return sInstance;
+     }
+ 
+-    public List<State> getStates() {
+-        return mStates;
++    private boolean active() {
++        if (mOwner != mPrefs.profileSession()) restoreState();
++        return MelloProfiles.isCurrent(mOwner);
+     }
+ 
+-    public @Nullable State getLastState() {
+-        if (isEmpty()) {
+-            return null;
+-        }
++    public synchronized List<State> getStates() {
++        return active() ? Collections.unmodifiableList(new ArrayList<>(mStates)) : Collections.emptyList();
++    }
+ 
+-        return mStates.get(mStates.size() - 1);
++    public synchronized @Nullable State getLastState() {
++        return active() && !mStates.isEmpty() ? mStates.get(mStates.size() - 1) : null;
+     }
+ 
+-    public State getByVideoId(String videoId) {
+-        for (State state : mStates) {
+-            if (Helpers.equals(videoId, state.video.videoId)) {
+-                return state;
++    public synchronized State getByVideoId(String videoId) {
++        if (videoId != null && active()) {
++            for (State state : mStates) {
++                if (Helpers.equals(videoId, state.video.videoId)) return state;
+             }
+         }
+-
+         return null;
+     }
+ 
+-    public void removeByVideoId(String videoId) {
++    public synchronized void removeByVideoId(String videoId) {
++        removeForSession(mPrefs.profileSession(), videoId);
++    }
++
++    public synchronized void removeForSession(Object owner, String videoId) {
++        if (videoId == null || !active() || owner != mOwner) return;
+         Helpers.removeIf(mStates, state -> Helpers.equals(state.video.videoId, videoId));
+         persistState();
+     }
+ 
+-    public boolean isEmpty() {
+-        return mStates.isEmpty();
++    public synchronized boolean isEmpty() {
++        return !active() || mStates.isEmpty();
+     }
+ 
+-    public void save(State state) {
++    public synchronized void save(State state) {
++        if (state == null || state.video == null || !active() || state.video.profileSession() != mOwner) return;
+         mStates.add(state);
+         persistState();
+     }
+ 
+-    public void clear() {
++    public synchronized void clear() {
++        clearForSession(mPrefs.profileSession());
++    }
++
++    public synchronized void clearForSession(Object owner) {
++        if (!active() || owner != mOwner) return;
+         mStates.clear();
+         persistState();
+     }
+ 
+-    public void setHistoryBroken(boolean isBroken) {
+-        mIsHistoryBroken = isBroken;
++    public synchronized void setHistoryBroken(boolean isBroken) {
++        setHistoryBrokenForSession(mPrefs.profileSession(), isBroken);
+     }
+ 
+-    public boolean isHistoryBroken() {
+-        return mIsHistoryBroken;
++    public synchronized void setHistoryBrokenForSession(Object owner, boolean isBroken) {
++        if (!active() || owner != mOwner || isBroken == mIsHistoryBroken) return;
++        mIsHistoryBroken = isBroken;
++        persistState();
+     }
+ 
+-    public long getSessionStartTimeMs() {
+-        return mSessionStartTimeMs;
++    public synchronized boolean isHistoryBroken() { return active() && mIsHistoryBroken; }
++
++    public synchronized long getSessionStartTimeMs() {
++        return active() ? mSessionStartTimeMs : 0;
+     }
+ 
+     private void restoreState() {
+         mStates.clear();
+-        String data = mPrefs.getStateUpdaterData();
+-
+-        String[] split = Helpers.splitData(data);
+-
+-        setStateData(Helpers.parseStr(split, 0));
+-        mIsHistoryBroken = Helpers.parseBoolean(split, 1);
++        mIsHistoryBroken = false;
+         mSessionStartTimeMs = System.currentTimeMillis();
+-    }
+-
+-    private void persistStateInt() {
+-        if (mIsHistoryBroken) {
+-            mPrefs.setStateUpdaterData(Helpers.mergeData(getStateData(), mIsHistoryBroken));
+-        } else {
+-            // Eliminate additional string creation with the merge
+-            mPrefs.setStateUpdaterData(getStateData());
++        mOwner = mPrefs.profileSession();
++        if (mOwner == null) return;
++        String[] split = Helpers.splitData(mPrefs.getStateUpdaterData(mOwner));
++        setStateDataSafe(Helpers.parseStr(split, 0));
++        mIsHistoryBroken = Helpers.parseBoolean(split, 1);
++        if (!MelloProfiles.isCurrent(mOwner)) {
++            mOwner = null;
++            mStates.clear();
++            mIsHistoryBroken = false;
+         }
+     }
+ 
+-    public void persistNow() {
+-        Utils.post(mPersistStateInt);
++    public synchronized void persistNow() {
++        // Never run the old callback against a different profile's mutable state.
++        if (MelloProfiles.isCurrent(mOwner)) persistState();
+     }
+ 
+     private void persistState() {
+-        // Improve memory and disc usage
+-        Utils.postDelayed(mPersistStateInt, PERSIST_DELAY_MS);
++        if (!MelloProfiles.isCurrent(mOwner)) return;
++        String serialized = getStateData();
++        mPrefs.setStateUpdaterData(mOwner, mIsHistoryBroken ? Helpers.mergeData(serialized, true) : serialized);
+     }
+ 
+     public static class State {
+@@ -204,15 +210,15 @@ public class VideoStateService implements ProfileChangeListener {
+     }
+ 
+     @Override
+-    public void onProfileChanged() {
+-        restoreState();
++    public synchronized void onProfileChanged() {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+     }
+ 
+     private void setStateDataSafe(String data) {
+         try {
+             setStateData(data);
+-        } catch (ArrayIndexOutOfBoundsException e) { // weird issue (NVidia Shield)
+-            e.printStackTrace();
++        } catch (RuntimeException malformed) {
++            mStates.clear();
+         }
+     }
+ 
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/PlaybackPresenter.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/PlaybackPresenter.java
+index 3bd80cc1ec8c299a8073154ad5b8718c42905e0a..d185e827283f6dae13716004778a4b66c7ca4d3a 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/PlaybackPresenter.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/PlaybackPresenter.java
+@@ -110,7 +110,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
+     }
+ 
+     public void openVideo(Video video) {
+-        if (video == null) {
++        if (video == null || !video.isCurrentProfile()) {
+             return;
+         }
+ 
+@@ -131,7 +131,25 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
+     }
+ 
+     public Video getVideo() {
+-        return mVideo != null ? mVideo.get() : null;
++        Video video = mVideo != null ? mVideo.get() : null;
++        return video != null && video.isCurrentProfile() ? video : null;
++    }
++
++    /** Revoke old queues and player work even if browsing switches A -> B -> A. */
++    public static void profileChanged() {
++        Playlist.instance();
++        com.liskovsoft.smartyoutubetv2.common.misc.FormatInfoPrefetcher.profileChanged();
++        PlaybackPresenter presenter = sInstance;
++        if (presenter == null) return;
++        presenter.getController(RemoteController.class).profileChanged();
++        Video held = presenter.mVideo == null ? null : presenter.mVideo.get();
++        if (held != null && held.isCurrentProfile()) return;
++        presenter.getController(VideoLoaderController.class).profileChanged();
++        presenter.getController(SuggestionsController.class).onFinish();
++        presenter.getController(VideoStateController.class).onFinish();
++        presenter.mVideo = null;
++        presenter.mIsEmbedPlayerStarted = false;
++        presenter.forceFinish();
+     }
+ 
+     public boolean isRunningInBackground() {
+@@ -202,7 +220,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
+ 
+         // Fix playing the previous video when switching between embed and fullscreen players.
+         // E.g. when the user pressed back on the Channel content screen
+-        if (view != null && view.getVideo() != null && mIsEmbedPlayerStarted) {
++        if (view != null && view.getVideo() != null && view.getVideo().isCurrentProfile() && mIsEmbedPlayerStarted) {
+             mVideo = new WeakReference<>(view.getVideo());
+             Playlist.instance().add(view.getVideo()); // don't show queue
+         }
+@@ -231,6 +249,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
+ 
+     @Override
+     public void onNewVideo(Video video) {
++        if (video == null || !video.isCurrentProfile()) return;
+         process(listener -> listener.onNewVideo(video));
+         mVideo = new WeakReference<>(video);
+         mIsEmbedPlayerStarted = true;
+@@ -371,6 +390,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
+ 
+     @Override
+     public void onVideoLoaded(Video item) {
++        if (item == null || !item.isCurrentProfile()) return;
+         process(listener -> listener.onVideoLoaded(item));
+     }
+ 
+@@ -385,6 +405,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
+ 
+     @Override
+     public void onSuggestionItemClicked(Video item) {
++        if (item == null || !item.isCurrentProfile()) return;
+         process(listener -> listener.onSuggestionItemClicked(item));
+     }
+ 
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/SplashPresenter.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/SplashPresenter.java
+index e849073b03511c5722ffe9274bd1d2c3faf77236..8e4816bbccccce2169423666c6d8c9f023777e71 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/SplashPresenter.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/SplashPresenter.java
+@@ -224,21 +224,8 @@ public class SplashPresenter extends BasePresenter<SplashView> {
+     }
+ 
+     private void initIntentChain() {
+-        mIntentChain.add(intent -> {
+-            String accountName = IntentExtractor.extractAccountName(intent);
+-
+-            if (accountName != null) {
+-                List<Account> accounts = getSignInService().getAccounts();
+-                for (Account account : accounts) {
+-                    if (Helpers.equals(account.getName(), accountName)) {
+-                        AccountSelectionPresenter.instance(getContext()).selectAccount(account);
+-                        break;
+-                    }
+-                }
+-            }
+-
+-            return false;
+-        });
++        // A display-name extra cannot authorize changing an app-local profile.
++        // Link/search handling continues under the user-selected account.
+ 
+         mIntentChain.add(intent -> {
+             String searchText = IntentExtractor.extractSearchText(intent);
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/AccountSelectionPresenter.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/AccountSelectionPresenter.java
+index ac8b417f5b195066c031b7ef923970b46d5d008f..b705679ce8fad6c5d928a103a3f2e23c7d5064db 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/AccountSelectionPresenter.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/AccountSelectionPresenter.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.annotation.SuppressLint;
+ import android.content.Context;
+ 
+@@ -45,7 +46,7 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
+     }
+ 
+     public void show(boolean force) {
+-        if (!AccountsData.instance(getContext()).isSelectAccountOnBootEnabled() && !force) {
++        if (MelloProfiles.current() != null && !AccountsData.instance(getContext()).isSelectAccountOnBootEnabled() && !force) {
+             // user don't want to see the picker on boot
+             return;
+         }
+@@ -87,7 +88,10 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
+             }
+         }
+ 
+-        int index = accounts.indexOf(current);
++        int index = -1;
++        for (int i = 0; i < accounts.size(); i++) {
++            if (accounts.get(i) == current) { index = i; break; }
++        }
+ 
+         int nextIndex = index + 1;
+         // null == 'without account'
+@@ -96,14 +100,15 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
+     }
+ 
+     public void selectAccount(Account account) {
++        Object before = MelloProfiles.selection();
++        if (before == null || (account == null ? MelloProfiles.isGuest() : account == getSelectedAccount())) return;
++        GeneralData generalData = GeneralData.instance(getContext());
+         mSignInService.selectAccount(account);
++        Object active = MelloProfiles.current();
++        if (before == MelloProfiles.selection() || active == null) return;
+         Utils.updateChannels(getContext());
++        if (MelloProfiles.isGuest() || !MelloProfiles.isCurrent(active)) return;
+ 
+-        // Account history might be turned off (common issue).
+-        GeneralData generalData = GeneralData.instance(getContext());
+-        int historyState = generalData.getHistoryState();
+-        if (historyState != GeneralData.HISTORY_AUTO) {
+-            MediaServiceManager.instance().enableHistory(historyState != GeneralData.HISTORY_DISABLED);
+-        }
++        generalData.applyHistoryOnSelection(active);
+     }
+ }
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/menu/providers/channelgroup/ChannelGroupServiceWrapper.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/menu/providers/channelgroup/ChannelGroupServiceWrapper.java
+index 654a5b115aad49b5d62d28683da092c545cf8f56..0eb1d32a993f6b26d98be6325f1ee9abbb737e83 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/menu/providers/channelgroup/ChannelGroupServiceWrapper.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/dialogs/menu/providers/channelgroup/ChannelGroupServiceWrapper.java
+@@ -85,11 +85,8 @@ public class ChannelGroupServiceWrapper implements ProfileChangeListener {
+     }
+ 
+     private void restoreState() {
+-        String data = mPrefs.getChannelGroupData();
+-        if (data != null) {
+-            mPrefs.setChannelGroupData(null);
+-            getService().exportData(data);
+-        }
++        // The provider owns its versioned records. No read, transfer or deletion of legacy pins.
++        mService = null;
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java
+index ad3dacf28e82d0912a73689d7d4c11227a769cca..f03b33131381be02d751ec2f84c4aab992045452 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.app.presenters.service;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.annotation.SuppressLint;
+ import android.content.Context;
+ 
+@@ -22,6 +23,7 @@ public class SidebarService implements ProfileChangeListener {
+     private static SidebarService sInstance;
+     private final Context mContext;
+     private List<Video> mPinnedItems;
++    private Object mOwner;
+     private final Map<Integer, Integer> mDefaultSections = new LinkedHashMap<>();
+     private final AppPrefs mPrefs;
+     private boolean mIsSettingsSectionEnabled;
+@@ -44,12 +46,14 @@ public class SidebarService implements ProfileChangeListener {
+         return sInstance;
+     }
+ 
+-    public Collection<Video> getPinnedItems() {
+-        return Collections.unmodifiableList(mPinnedItems);
++    public synchronized Collection<Video> getPinnedItems() {
++        if (mOwner != mPrefs.profileSession()) restoreState();
++        return Collections.unmodifiableList(new java.util.ArrayList<>(mPinnedItems));
+     }
+ 
+-    public int addPinnedItem(Video item) {
+-        if (mPinnedItems.contains(item)) {
++    public synchronized int addPinnedItem(Video item) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
++        if (item == null || !item.isCurrentProfile() || item.profileSession() != mOwner || mPinnedItems.contains(item)) {
+             return -1;
+         }
+ 
+@@ -65,12 +69,19 @@ public class SidebarService implements ProfileChangeListener {
+         return idx;
+     }
+ 
+-    public void removePinnedItem(Video item) {
++    public synchronized void removePinnedItem(Video item) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
++        if (item == null || !item.isCurrentProfile() || item.profileSession() != mOwner) return;
+         mPinnedItems.remove(item);
+         persistState();
+     }
+ 
+-    public void enableSection(int sectionId, boolean enabled) {
++    public synchronized void enableSection(int sectionId, boolean enabled) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
++        setSection(sectionId, enabled);
++    }
++
++    private void setSection(int sectionId, boolean enabled) {
+         if (enabled) {
+             if (sectionId == MediaGroup.TYPE_SETTINGS) {
+                 mIsSettingsSectionEnabled = true; // prevent Settings lock
+@@ -106,7 +117,7 @@ public class SidebarService implements ProfileChangeListener {
+         persistState();
+     }
+ 
+-    public Map<Integer, Integer> getDefaultSections() {
++    public synchronized Map<Integer, Integer> getDefaultSections() {
+         return mDefaultSections;
+     }
+ 
+@@ -128,12 +139,14 @@ public class SidebarService implements ProfileChangeListener {
+     /**
+      * Contains sections and pinned items!
+      */
+-    public boolean isSectionPinned(int sectionId) {
++    public synchronized boolean isSectionPinned(int sectionId) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         Video section = Helpers.findFirst(mPinnedItems, item -> getSectionId(item) == sectionId);
+         return section != null; // by default enable all pinned items
+     }
+ 
+-    public int getSectionIndex(int sectionId) {
++    public synchronized int getSectionIndex(int sectionId) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         // 1) Distinguish section from pinned item
+         // 2) Add pinned items after the sections
+ 
+@@ -142,7 +155,8 @@ public class SidebarService implements ProfileChangeListener {
+         return index;
+     }
+ 
+-    public void renameSection(int sectionId, String newTitle) {
++    public synchronized void renameSection(int sectionId, String newTitle) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         int index = findPinnedItemIndex(sectionId);
+         if (index != -1) {
+             Video video = mPinnedItems.get(index);
+@@ -151,19 +165,23 @@ public class SidebarService implements ProfileChangeListener {
+         }
+     }
+ 
+-    public void moveSectionUp(int sectionId) {
++    public synchronized void moveSectionUp(int sectionId) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         shiftSection(sectionId, -1);
+     }
+ 
+-    public void moveSectionDown(int sectionId) {
++    public synchronized void moveSectionDown(int sectionId) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         shiftSection(sectionId, 1);
+     }
+ 
+-    public boolean canMoveSectionUp(int sectionId) {
++    public synchronized boolean canMoveSectionUp(int sectionId) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         return canShiftSection(sectionId, -1);
+     }
+ 
+-    public boolean canMoveSectionDown(int sectionId) {
++    public synchronized boolean canMoveSectionDown(int sectionId) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         return canShiftSection(sectionId, 1);
+     }
+ 
+@@ -207,23 +225,27 @@ public class SidebarService implements ProfileChangeListener {
+         return index;
+     }
+ 
+-    public void setBootSectionId(int sectionId) {
++    public synchronized void setBootSectionId(int sectionId) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         mBootSectionId = sectionId;
+ 
+         persistState();
+     }
+ 
+-    public int getBootSectionId() {
++    public synchronized int getBootSectionId() {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         return mBootSectionId;
+     }
+ 
+-    public void enableSettingsSection(boolean enabled) {
++    public synchronized void enableSettingsSection(boolean enabled) {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         mIsSettingsSectionEnabled = enabled;
+ 
+         persistState();
+     }
+ 
+-    public boolean isSettingsSectionEnabled() {
++    public synchronized boolean isSettingsSectionEnabled() {
++        if (mOwner != mPrefs.profileSession()) restoreState();
+         return mIsSettingsSectionEnabled;
+     }
+ 
+@@ -322,7 +344,8 @@ public class SidebarService implements ProfileChangeListener {
+     }
+ 
+     private void restoreState() {
+-        String data = mPrefs.getSidebarData();
++        mOwner = mPrefs.profileSession();
++        String data = mPrefs.getSidebarData(mOwner);
+ 
+         String[] split = Helpers.splitData(data);
+ 
+@@ -330,37 +353,23 @@ public class SidebarService implements ProfileChangeListener {
+         mBootSectionId = Helpers.parseInt(split, 1, MediaGroup.TYPE_HOME);
+         mIsSettingsSectionEnabled = Helpers.parseBoolean(split, 2, true);
+ 
+-        transferOldPinnedItems();
+-
+         if (mPinnedItems.isEmpty()) {
+             initPinnedItems();
+         }
+ 
+         // Backward compatibility
+-        enableSection(MediaGroup.TYPE_SETTINGS, true);
++        setSection(MediaGroup.TYPE_SETTINGS, true);
+         ensureMoreSection();
+ 
+         cleanupPinnedItems();
+     }
+ 
+-    private void transferOldPinnedItems() {
+-        if (mPinnedItems != null && !mPinnedItems.isEmpty()) {
+-            return;
+-        }
+-
+-        List<Video> oldPinnedItems = GeneralData.instance(mContext).getOldPinnedItems();
+-
+-        if (oldPinnedItems != null && !oldPinnedItems.isEmpty()) {
+-            mPinnedItems = oldPinnedItems;
+-        }
+-    }
+-
+-    public void persistState() {
+-        mPrefs.setSidebarData(Helpers.mergeData(mPinnedItems, mBootSectionId, mIsSettingsSectionEnabled));
++    public synchronized void persistState() {
++        mPrefs.setSidebarData(mOwner, Helpers.mergeData(mPinnedItems, mBootSectionId, mIsSettingsSectionEnabled));
+     }
+ 
+     @Override
+-    public void onProfileChanged() {
++    public synchronized void onProfileChanged() {
+         restoreState();
+     }
+ }
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/settings/AccountSettingsPresenter.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/settings/AccountSettingsPresenter.java
+index fb951d279dc8d77832e8f5a56939034c2897c48d..07b3a41ce0f5f9aed5b333b81ac894e1e6ef6ef5 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/settings/AccountSettingsPresenter.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/settings/AccountSettingsPresenter.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.annotation.SuppressLint;
+ import android.content.Context;
+ import android.graphics.drawable.Drawable;
+@@ -68,7 +69,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
+         appendSelectAccountSection(accounts, icons, settingsPresenter);
+         appendSignInButton(settingsPresenter);
+         appendSignOutSection(accounts, icons, settingsPresenter);
+-        appendProtectAccountWithPassword(settingsPresenter);
++        if (getSignInService().getSelectedAccount() != null) appendProtectAccountWithPassword(settingsPresenter);
+         appendSeparateSettings(settingsPresenter);
+         appendSelectAccountOnBoot(settingsPresenter);
+ 
+@@ -194,13 +195,14 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
+     }
+ 
+     private void showAddPasswordDialog(AppDialogPresenter settingsPresenter) {
++        final Object ticket = MelloProfiles.selection();
+         settingsPresenter.closeDialog();
+         SimpleEditDialog.showPassword(
+                 getContext(),
+                 getContext().getString(R.string.enter_account_password),
+                 null,
+                 newValue -> {
+-                    AccountsData.instance(getContext()).setAccountPassword(newValue);
++                    if (!AccountsData.instance(getContext()).protect(ticket, newValue)) return false;
+                     BrowsePresenter.instance(getContext()).updateSections();
+                     //onSuccess.run();
+                     return true;
+@@ -208,6 +210,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
+     }
+ 
+     private void showRemovePasswordDialog(AppDialogPresenter settingsPresenter) {
++        final Object ticket = MelloProfiles.selection();
+         String password = AccountsData.instance(getContext()).getAccountPassword();
+ 
+         if (password == null) {
+@@ -220,8 +223,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
+                 getContext().getString(R.string.enter_account_password),
+                 null,
+                 newValue -> {
+-                    if (Utils.passwordMatch(password, newValue)) {
+-                        AccountsData.instance(getContext()).setAccountPassword(null);
++                    if (AccountsData.instance(getContext()).verify(ticket, newValue, true)) {
+                         BrowsePresenter.instance(getContext()).updateSections();
+                         //onSuccess.run();
+                         return true;
+@@ -231,6 +233,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
+     }
+ 
+     public void showCheckPasswordDialog() {
++        final Object ticket = MelloProfiles.selection();
+         String password = AccountsData.instance(getContext()).getAccountPassword();
+ 
+         if (password == null) {
+@@ -242,8 +245,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
+                 getContext().getString(R.string.enter_account_password),
+                 null,
+                 newValue -> {
+-                    if (Utils.passwordMatch(password, newValue)) {
+-                        AccountsData.instance(getContext()).setPasswordAccepted(true);
++                    if (AccountsData.instance(getContext()).verify(ticket, newValue, false)) {
+                         BrowsePresenter.instance(getContext()).updateSections();
+                         //onSuccess.run();
+                         return true;
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/FormatInfoPrefetcher.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/FormatInfoPrefetcher.java
+index 19f899b3e4ee00bbc2dece89d1a22a4df357a63e..e0cc6898485a38e46222c830199a42da77788771 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/FormatInfoPrefetcher.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/FormatInfoPrefetcher.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.misc;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.os.Handler;
+ import android.os.Looper;
+ 
+@@ -66,7 +67,7 @@ public final class FormatInfoPrefetcher {
+         sHandler.removeCallbacks(sPrefetch);
+         sPending = null;
+ 
+-        if (video == null || video.videoId == null || video.isUpcoming) {
++        if (video == null || !video.isCurrentProfile() || video.videoId == null || video.isUpcoming) {
+             return;
+         }
+ 
+@@ -80,7 +81,7 @@ public final class FormatInfoPrefetcher {
+         sHandler.removeCallbacks(sPrefetch);
+         sPending = null;
+ 
+-        if (video == null || !Helpers.equals(video.videoId, sLastVideoId)) {
++        if (video == null || !video.isCurrentProfile() || !Helpers.equals(video.videoId, sLastVideoId)) {
+             RxHelper.disposeActions(sAction);
+             sLastVideoId = null;
+         }
+@@ -89,6 +90,13 @@ public final class FormatInfoPrefetcher {
+     /**
+      * Stop a pending prefetch (e.g. the screen is closing).
+      */
++    public static void profileChanged() {
++        cancel();
++        RxHelper.disposeActions(sAction);
++        sLastVideoId = null;
++        sLastTimeMs = 0;
++    }
++
+     public static void cancel() {
+         sHandler.removeCallbacks(sPrefetch);
+         sPending = null;
+@@ -98,10 +106,15 @@ public final class FormatInfoPrefetcher {
+      * The stream info of the video, fetched in turn with the other player fetches. Not run when disposed before its turn.
+      */
+     public static Observable<MediaItemFormatInfo> fetch(String videoId) {
++        Object owner = MelloProfiles.current();
+         return RxHelper.create(emitter -> {
+             MediaItemFormatInfo formatInfo;
+ 
+             synchronized (sGate) {
++                if (!MelloProfiles.isCurrent(owner)) {
++                    emitter.onComplete();
++                    return;
++                }
+                 if (emitter.isDisposed()) {
+                     Log.d(TAG, "Skip the dropped fetch of %s", videoId);
+                     return;
+@@ -110,7 +123,9 @@ public final class FormatInfoPrefetcher {
+                 formatInfo = YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(videoId);
+             }
+ 
+-            if (formatInfo != null) {
++            if (!MelloProfiles.isCurrent(owner)) {
++                emitter.onComplete();
++            } else if (formatInfo != null) {
+                 emitter.onNext(formatInfo);
+                 emitter.onComplete();
+             } else {
+@@ -124,7 +139,7 @@ public final class FormatInfoPrefetcher {
+         sPending = null;
+ 
+         // Same card again shortly after: the request is in flight or cached. Re-firing would cancel it.
+-        if (video == null || (video.videoId.equals(sLastVideoId) && System.currentTimeMillis() - sLastTimeMs < REPEAT_MS)) {
++        if (video == null || !video.isCurrentProfile() || (video.videoId.equals(sLastVideoId) && System.currentTimeMillis() - sLastTimeMs < REPEAT_MS)) {
+             return;
+         }
+ 
+@@ -148,7 +163,7 @@ public final class FormatInfoPrefetcher {
+     }
+ 
+     private static boolean isPrefetchable(Video video) {
+-        return video != null
++        return video != null && video.isCurrentProfile()
+                 && video.videoId != null
+                 && !video.isUpcoming
+                 && !video.isLive; // live info expires fast and is cheap to skip
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/MediaServiceManager.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/MediaServiceManager.java
+index f9a5410b0e9de0611d93594db3f8903b02dc43fa..53a242d273bb4289fedaa9c35474e3549d84966e 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/MediaServiceManager.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/MediaServiceManager.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.misc;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.content.Context;
+ import android.util.Pair;
+ 
+@@ -26,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
+ import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
+ import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
+ import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
++import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+ import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
+ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+@@ -55,6 +57,8 @@ public class MediaServiceManager implements OnAccountChange {
+     private Disposable mPlaylistGroupAction;
+     private Disposable mPlaylistInfosAction;
+     private Disposable mHistoryAction;
++    private volatile Object mHistoryJob;
++    private volatile Object mResumeHistoryJob;
+     private static final int MIN_GRID_GROUP_SIZE = 13;
+     private static final int MIN_ROW_GROUP_SIZE = 5;
+     private static final int MIN_SCALED_GRID_GROUP_SIZE = 35;
+@@ -132,7 +136,7 @@ public class MediaServiceManager implements OnAccountChange {
+     }
+ 
+     public void loadMetadata(Video video, OnMetadata onMetadata, OnError onError, OnComplete onComplete) {
+-        if (video == null) {
++        if (video == null || !video.isCurrentProfile()) {
+             return;
+         }
+ 
+@@ -152,15 +156,16 @@ public class MediaServiceManager implements OnAccountChange {
+ 
+         mMetadataAction = observable
+                 .subscribe(
+-                        onMetadata::onMetadata,
++                        result -> { if (video.isCurrentProfile()) onMetadata.onMetadata(result); },
+                         error -> {
++                            if (!video.isCurrentProfile()) return;
+                             Log.e(TAG, "loadMetadata error: %s", error.getMessage());
+                             if (onError != null) {
+                                 onError.onError(error);
+                             }
+                         },
+                         () -> {
+-                            if (onComplete != null) {
++                            if (video.isCurrentProfile() && onComplete != null) {
+                                 onComplete.onComplete();
+                             }
+                         }
+@@ -168,7 +173,7 @@ public class MediaServiceManager implements OnAccountChange {
+     }
+ 
+     public void loadChannelUploads(Video item, OnMediaGroup onMediaGroup) {
+-        if (item == null) {
++        if (item == null || !item.isCurrentProfile()) {
+             return;
+         }
+ 
+@@ -176,7 +181,8 @@ public class MediaServiceManager implements OnAccountChange {
+     }
+ 
+     public void loadChannelUploads(MediaItem item, OnMediaGroup onMediaGroup) {
+-        if (item == null) {
++        Object owner = MelloProfiles.current();
++        if (item == null || owner == null) {
+             return;
+         }
+ 
+@@ -186,22 +192,24 @@ public class MediaServiceManager implements OnAccountChange {
+ 
+         mUploadsAction = observable
+                 .subscribe(
+-                        onMediaGroup::onMediaGroup,
++                        result -> { if (MelloProfiles.isCurrent(owner)) onMediaGroup.onMediaGroup(result); },
+                         error -> {
+-                            onMediaGroup.onMediaGroup(null);
++                            if (MelloProfiles.isCurrent(owner)) onMediaGroup.onMediaGroup(null);
+                             Log.e(TAG, "loadChannelUploads error: %s", error.getMessage());
+                         }
+                 );
+     }
+ 
+     public void loadSubscribedChannels(OnMediaGroup onMediaGroup) {
++        Object owner = MelloProfiles.current();
++        if (owner == null) return;
+         RxHelper.disposeActions(mSubscribedChannelsAction);
+ 
+         Observable<MediaGroup> observable = mContentService.getSubscribedChannelsByNewContentObserve();
+ 
+         mSubscribedChannelsAction = observable
+                 .subscribe(
+-                        onMediaGroup::onMediaGroup,
++                        result -> { if (MelloProfiles.isCurrent(owner)) onMediaGroup.onMediaGroup(result); },
+                         error -> Log.e(TAG, "loadSubscribedChannels error: %s", error.getMessage())
+                 );
+     }
+@@ -211,7 +219,7 @@ public class MediaServiceManager implements OnAccountChange {
+     }
+ 
+     private void loadChannelRows(Video item, OnMediaGroupList onMediaGroupList, OnError onError, OnComplete onComplete) {
+-        if (item == null) {
++        if (item == null || !item.isCurrentProfile()) {
+             return;
+         }
+ 
+@@ -222,15 +230,16 @@ public class MediaServiceManager implements OnAccountChange {
+ 
+         mRowsAction = observable
+                 .subscribe(
+-                        onMediaGroupList::onMediaGroupList,
++                        result -> { if (item.isCurrentProfile()) onMediaGroupList.onMediaGroupList(result); },
+                         error -> {
++                            if (!item.isCurrentProfile()) return;
+                             Log.e(TAG, "loadChannelRows error: %s", error.getMessage());
+                             if (onError != null) {
+                                 onError.onError(error);
+                             }
+                         },
+                         () -> {
+-                            if (onComplete != null) {
++                            if (item.isCurrentProfile() && onComplete != null) {
+                                 onComplete.onComplete();
+                             }
+                         }
+@@ -245,7 +254,7 @@ public class MediaServiceManager implements OnAccountChange {
+     }
+ 
+     public void loadFormatInfo(Video item, OnFormatInfo onFormatInfo) {
+-        if (item == null) {
++        if (item == null || !item.isCurrentProfile()) {
+             return;
+         }
+ 
+@@ -255,13 +264,13 @@ public class MediaServiceManager implements OnAccountChange {
+ 
+         mFormatInfoAction = observable
+                 .subscribe(
+-                        onFormatInfo::onFormatInfo,
++                        result -> { if (item.isCurrentProfile()) onFormatInfo.onFormatInfo(result); },
+                         error -> Log.e(TAG, "loadFormatInfo error: %s", error.getMessage())
+                 );
+     }
+ 
+     public void loadPlaylists(Video item, OnMediaGroup onPlaylistGroup) {
+-        if (item == null) {
++        if (item == null || !item.isCurrentProfile()) {
+             return;
+         }
+ 
+@@ -271,19 +280,21 @@ public class MediaServiceManager implements OnAccountChange {
+ 
+         mPlaylistGroupAction = observable
+                 .subscribe(
+-                        onPlaylistGroup::onMediaGroup,
++                        result -> { if (item.isCurrentProfile()) onPlaylistGroup.onMediaGroup(result); },
+                         error -> Log.e(TAG, "loadPlaylists error: %s", error.getMessage())
+                 );
+     }
+ 
+     public void getPlaylistInfos(OnPlaylistInfos onPlaylistInfos) {
++        Object owner = MelloProfiles.current();
++        if (owner == null) return;
+         RxHelper.disposeActions(mPlaylistInfosAction);
+ 
+         Observable<List<PlaylistInfo>> observable = mItemService.getPlaylistsInfoObserve(null);
+ 
+         mPlaylistInfosAction = observable
+                 .subscribe(
+-                        onPlaylistInfos::onPlaylistInfos,
++                        result -> { if (MelloProfiles.isCurrent(owner)) onPlaylistInfos.onPlaylistInfos(result); },
+                         error -> Log.e(TAG, "getPlaylistInfos error: %s", error.getMessage())
+                 );
+     }
+@@ -308,6 +319,14 @@ public class MediaServiceManager implements OnAccountChange {
+         }
+     }
+ 
++    private void cancelProfileActions() {
++        disposeActions();
++        cancelPendingHistory();
++        RxHelper.disposeActions(mFormatInfoAction, mPlaylistGroupAction, mPlaylistInfosAction);
++        mContinuations.clear();
++        com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter.profileChanged();
++    }
++
+     public void disposeActions() {
+         RxHelper.disposeActions(mMetadataAction, mUploadsAction, mRowsAction, mSubscribedChannelsAction);
+     }
+@@ -355,44 +374,70 @@ public class MediaServiceManager implements OnAccountChange {
+     }
+ 
+     public void enableHistory(boolean enable) {
+-        if (enable) { // don't disable history for other clients
+-            RxHelper.runAsyncUser(() -> mContentService.enableHistory(true));
+-        }
++        final Object owner = MelloProfiles.current();
++        final long consent = GeneralData.resumeHistoryRevision(owner);
++        final Object request = new Object();
++        mResumeHistoryJob = request;
++        if (!enable || consent < 0 || !mSignInService.isSigned()) return;
++        RxHelper.runAsyncUser(() -> {
++            if (request == mResumeHistoryJob && MelloProfiles.isCurrent(owner) &&
++                    GeneralData.resumeHistoryRevision(owner) == consent && mSignInService.isSigned()) {
++                mContentService.enableHistory(true);
++            }
++        });
+     }
+ 
+     public void clearHistory(Context context, Runnable onFinish) {
+-        RxHelper.runAsyncUser(mContentService::clearHistory, onFinish);
+-        VideoStateService.instance(context).clear(); // even for the logged users this needed too
++        Object owner = MelloProfiles.current();
++        if (owner == null) return;
++        VideoStateService.instance(context).clearForSession(owner);
++        RxHelper.runAsyncUser(() -> {
++            if (MelloProfiles.isCurrent(owner) && mSignInService.isSigned()) mContentService.clearHistory();
++        }, () -> {
++            if (MelloProfiles.isCurrent(owner) && onFinish != null) onFinish.run();
++        });
+     }
+ 
+     public void clearSearchHistory() {
+-        RxHelper.runAsyncUser(mContentService::clearSearchHistory);
++        Object owner = MelloProfiles.current();
++        if (owner != null) RxHelper.runAsyncUser(() -> {
++            if (MelloProfiles.isCurrent(owner) && mSignInService.isSigned()) mContentService.clearSearchHistory();
++        });
+     }
+ 
+     public void removeSearchTag(String tag) {
+-        RxHelper.runAsyncUser(() -> mContentService.removeSearchTag(tag));
++        Object owner = MelloProfiles.current();
++        if (owner != null) RxHelper.runAsyncUser(() -> {
++            if (MelloProfiles.isCurrent(owner) && mSignInService.isSigned()) mContentService.removeSearchTag(tag);
++        });
+     }
+ 
+-    public void updateHistory(Video video, long positionMs) {
+-        if (video == null || RxHelper.isAnyActionRunning(mHistoryAction)) {
+-            return;
+-        }
+-
++    public void cancelPendingHistory() {
++        mHistoryJob = null;
++        mResumeHistoryJob = null;
+         RxHelper.disposeActions(mHistoryAction);
++    }
+ 
+-        Observable<Void> historyObservable;
+-
+-        if (video.mediaItem != null) {
+-            historyObservable = mItemService.updateHistoryPositionObserve(video.mediaItem, positionMs / 1_000f);
+-        } else { // video launched form ATV channels
+-            historyObservable = mItemService.updateHistoryPositionObserve(video.videoId, positionMs / 1_000f);
+-        }
+-
+-        mHistoryAction = RxHelper.execute(historyObservable, error -> setHistoryBroken(true), () -> setHistoryBroken(false));
++    public void updateHistory(Video video, long positionMs) {
++        if (video == null || !video.isCurrentProfile() || !mSignInService.isSigned() ||
++                RxHelper.isAnyActionRunning(mHistoryAction)) return;
++        final Object owner = video.profileSession();
++        final Object job = new Object();
++        mHistoryJob = job;
++        RxHelper.disposeActions(mHistoryAction);
++        Observable<Void> historyObservable = Observable.defer(() -> {
++            if (job != mHistoryJob || !MelloProfiles.isCurrent(owner)) return Observable.<Void>empty();
++            return video.mediaItem != null
++                    ? mItemService.updateHistoryPositionObserve(video.mediaItem, positionMs / 1_000f)
++                    : mItemService.updateHistoryPositionObserve(video.videoId, positionMs / 1_000f);
++        });
++        mHistoryAction = RxHelper.execute(historyObservable,
++                error -> { if (job == mHistoryJob) setHistoryBroken(owner, true); },
++                () -> { if (job == mHistoryJob) setHistoryBroken(owner, false); });
+     }
+ 
+     public void hideNotification(Video item) {
+-        if (item != null && item.belongsToNotifications()) {
++        if (item != null && item.isCurrentProfile() && item.belongsToNotifications()) {
+             RxHelper.execute(mNotificationsService.hideNotificationObserve(item.mediaItem));
+         }
+     }
+@@ -410,13 +455,14 @@ public class MediaServiceManager implements OnAccountChange {
+     }
+ 
+     public void addRemoveFromWatchLaterPlaylist(Video video, boolean isAdd) {
+-        if (video == null || !mSignInService.isSigned()) {
++        if (video == null || !video.isCurrentProfile() || !mSignInService.isSigned()) {
+             return;
+         }
+ 
+         Disposable playlistsInfoAction = mItemService.getPlaylistsInfoObserve(video.videoId)
+                 .subscribe(
+                         videoPlaylistInfos -> {
++                            if (!video.isCurrentProfile() || videoPlaylistInfos.isEmpty()) return;
+                             PlaylistInfo watchLater = videoPlaylistInfos.get(0);
+ 
+                             // BUG: YT not marked Watch later as selected
+@@ -427,7 +473,8 @@ public class MediaServiceManager implements OnAccountChange {
+                             Observable<Void> editObserve = isAdd ? mItemService.addToPlaylistObserve(watchLater.getPlaylistId(), video.videoId)
+                                    : mItemService.removeFromPlaylistObserve(watchLater.getPlaylistId(), video.videoId);
+ 
+-                            RxHelper.execute(editObserve);
++                            RxHelper.execute(Observable.defer(() -> video.isCurrentProfile() ?
++                                    editObserve : Observable.<Void>empty()));
+                         },
+                         error -> {
+                             // Fallback to something on error
+@@ -461,7 +508,11 @@ public class MediaServiceManager implements OnAccountChange {
+ 
+     @Override
+     public void onAccountChanged(Account account) {
++        if (account != getSelectedAccount()) return;
++        Object ticket = MelloProfiles.selection();
++        cancelProfileActions();
+         for (AccountChangeListener listener : mAccountListeners) {
++            if (ticket != MelloProfiles.selection()) break;
+             listener.onAccountChanged(account);
+         }
+     }
+@@ -471,6 +522,7 @@ public class MediaServiceManager implements OnAccountChange {
+      * Channels could be of two types: regular (usr channel) and playlist channel (contains single row, try search: 'Mon mix')
+      */
+     public static void chooseChannelPresenter(Context context, Video item) {
++        if (item == null || !item.isCurrentProfile()) return;
+         if (item.hasVideo() || item.hasReloadPageKey()) { // a channel item from Channels section
+             ChannelPresenter.instance(context).openChannel(item);
+             return;
+@@ -496,25 +548,26 @@ public class MediaServiceManager implements OnAccountChange {
+                     ChannelUploadsPresenter.instance(context).setChannel(item);
+                 }
+                 // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
+-                Utils.postDelayed(() -> ChannelUploadsPresenter.instance(context).update(firstGroup), 100);
++                Utils.postDelayed(() -> { if (item.isCurrentProfile()) ChannelUploadsPresenter.instance(context).update(firstGroup); }, 100);
+             } else if (type == MediaGroup.TYPE_CHANNEL) {
+                 if (atomicIndex.incrementAndGet() == 0) {
+                     ChannelPresenter.instance(context).clear();
+                     ChannelPresenter.instance(context).setChannel(item);
+                 }
+                 // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
+-                Utils.postDelayed(() -> ChannelPresenter.instance(context).updateRows(groups), 100);
++                Utils.postDelayed(() -> { if (item.isCurrentProfile()) ChannelPresenter.instance(context).updateRows(groups); }, 100);
+             } else {
+                 MessageHelpers.showMessage(context, "Unknown type of channel");
+             }
+         }, error -> LoadingManager.showLoading(context, false), () -> LoadingManager.showLoading(context, false));
+     }
+ 
+-    private void setHistoryBroken(boolean isBroken) {
++    private void setHistoryBroken(Object owner, boolean isBroken) {
++        if (!MelloProfiles.isCurrent(owner)) return;
+         VideoStateService stateService = VideoStateService.instance(null);
+ 
+         if (stateService != null) {
+-            stateService.setHistoryBroken(isBroken);
++            stateService.setHistoryBrokenForSession(owner, isBroken);
+         }
+     }
+ }
+\ No newline at end of file
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/StreamReminderService.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/StreamReminderService.java
+index 0459bd12676012cbca9462d655ba81c6ce50c8ec..208fc1774268a374891bcb2cc6114a92a2cfe82d 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/StreamReminderService.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/StreamReminderService.java
+@@ -93,9 +93,11 @@ public class StreamReminderService implements TickleListener {
+ 
+     private void processMetadata(Pair<Video, MediaItemFormatInfo> metadata) {
+         Video origin = metadata.first;
++        if (origin == null || !origin.isCurrentProfile() || !mGeneralData.containsPendingStream(origin)) return;
+         MediaItemFormatInfo formatInfo = metadata.second;
+         if (formatInfo.containsMedia() && formatInfo.getVideoId() != null) {
+             Video video = new Video();
++            if (video.profileSession() != origin.profileSession() || !video.isCurrentProfile()) return;
+             video.title = formatInfo.getTitle();
+             video.videoId = formatInfo.getVideoId();
+             video.isPending = true;
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/AccountsData.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/AccountsData.java
+index f746485c166829fd3ec8169ed6c56c88e9f50c17..5b3e9394db66d355cbca1220c8dcab851f4e8223 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/AccountsData.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/AccountsData.java
+@@ -2,130 +2,53 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
+ 
+ import android.annotation.SuppressLint;
+ import android.content.Context;
+-import androidx.annotation.NonNull;
+-import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+-import com.liskovsoft.sharedutils.helpers.Helpers;
+-import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+-import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
++import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
+ 
+-import java.util.HashMap;
+-import java.util.Map;
++/** Credential material never goes through the legacy display-name keyed password map. */
++public class AccountsData implements com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener {
++    @Override public void onAccountChanged(com.liskovsoft.mediaserviceinterfaces.oauth.Account account) {
++        // The owner authority, not a late notification, revokes all former access.
++    }
+ 
+-public class AccountsData implements AccountChangeListener {
+-    private static final String ACCOUNTS_DATA = "accounts_data";
++    private static final String SELECT_ON_BOOT = "mello_profiles_on_boot";
+     @SuppressLint("StaticFieldLeak")
+     private static AccountsData sInstance;
+-    private final Context mContext;
+-    private final AppPrefs mAppPrefs;
+-    private boolean mIsSelectAccountOnBootEnabled;
+-    private boolean mIsPasswordAccepted;
+-    private final Map<String, PasswordItem> mPasswords = new HashMap<>();
+-
+-    private static class PasswordItem {
+-        public String accountName;
+-        public String password;
+-
+-        public PasswordItem(String accountName, String password) {
+-            this.accountName = accountName;
+-            this.password = password;
+-        }
+-
+-        public static PasswordItem fromString(String specs) {
+-            String[] split = Helpers.splitObj(specs);
+-
+-            if (split == null || split.length != 2) {
+-                return new PasswordItem(null, null);
+-            }
+-
+-            return new PasswordItem(Helpers.parseStr(split[0]), Helpers.parseStr(split[1]));
+-        }
+-
+-        @NonNull
+-        @Override
+-        public String toString() {
+-            return Helpers.mergeObj(accountName, password);
+-        }
+-    }
++    private final AppPrefs mPrefs;
+ 
+     private AccountsData(Context context) {
+-        mContext = context;
+-        mAppPrefs = AppPrefs.instance(mContext);
+-        MediaServiceManager.instance().addAccountListener(this);
+-        restoreState();
++        mPrefs = AppPrefs.instance(context.getApplicationContext());
+     }
+ 
+-    public static AccountsData instance(Context context) {
+-        if (sInstance == null) {
+-            sInstance = new AccountsData(context.getApplicationContext());
+-        }
+-
++    public static synchronized AccountsData instance(Context context) {
++        if (sInstance == null) sInstance = new AccountsData(context);
+         return sInstance;
+     }
+ 
+-    public void selectAccountOnBoot(boolean select) {
+-        mIsSelectAccountOnBootEnabled = select;
+-        persistState();
+-    }
+-
+-    public boolean isSelectAccountOnBootEnabled() {
+-        return mIsSelectAccountOnBootEnabled;
+-    }
++    public void selectAccountOnBoot(boolean select) { mPrefs.putBoolean(SELECT_ON_BOOT, select); }
++    public boolean isSelectAccountOnBootEnabled() { return mPrefs.getBoolean(SELECT_ON_BOOT, true); }
+ 
+-    public void setAccountPassword(String password) {
+-        mPasswords.put(getAccountName(), new PasswordItem(getAccountName(), password));
+-
+-        persistState();
+-    }
+-
+-    public String getAccountPassword() {
+-        if (getAccountName() == null) {
+-            return null;
+-        }
+-
+-        PasswordItem passwordItem = mPasswords.get(getAccountName());
+-
+-        return passwordItem != null ? passwordItem.password : null;
+-    }
++    /** Compatibility with existing callers that check presence. This is NOT a usable PIN. */
++    public String getAccountPassword() { return MelloProfiles.hasLock() ? "protected" : null; }
+ 
+     public boolean isPasswordAccepted() {
+-        return mIsPasswordAccepted || getAccountPassword() == null;
++        return MelloProfiles.selection() != null && (!MelloProfiles.hasLock() || MelloProfiles.current() != null);
+     }
+ 
+     public void setPasswordAccepted(boolean accepted) {
+-        mIsPasswordAccepted = accepted;
+-    }
+-
+-    private void restoreState() {
+-        String data = mAppPrefs.getData(ACCOUNTS_DATA);
+-
+-        String[] split = Helpers.splitData(data);
+-
+-        mIsSelectAccountOnBootEnabled = Helpers.parseBoolean(split, 0, true);
+-        // mIsAccountProtectedWithPassword
+-        // mAccountPassword
+-        String[] passwords = Helpers.parseArray(split, 3);
+-
+-        if (passwords != null) {
+-            for (String passwordSpec : passwords) {
+-                PasswordItem item = PasswordItem.fromString(passwordSpec);
+-                mPasswords.put(item.accountName, item);
+-            }
+-        }
+-    }
+-
+-    private void persistState() {
+-        mAppPrefs.setData(ACCOUNTS_DATA, Helpers.mergeData(
+-                mIsSelectAccountOnBootEnabled, null, null, Helpers.mergeArray(mPasswords.values().toArray())
+-        ));
++        // No boolean assertion can grant access.
++        if (!accepted && MelloProfiles.lock()) YouTubeSignInService.instance().protectionChanged();
+     }
+ 
+-    private String getAccountName() {
+-        Account account = MediaServiceManager.instance().getSelectedAccount();
+-        return account != null ? account.getName() : null;
++    public boolean protect(Object selection, String value) {
++        if (!MelloProfiles.protect(selection, value)) return false;
++        YouTubeSignInService.instance().protectionChanged();
++        return true;
+     }
+ 
+-    @Override
+-    public void onAccountChanged(Account account) {
+-        mIsPasswordAccepted = false;
++    public boolean verify(Object selection, String value, boolean removeLock) {
++        if (!MelloProfiles.unlock(selection, value, removeLock)) return false;
++        YouTubeSignInService.instance().protectionChanged();
++        return true;
+     }
+ }
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/AppPrefs.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/AppPrefs.java
+index a93212293439ae5ae28de0f533e626395cce4616..02cbbd08504cf96327c629c018ed923a0cc16afd 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/AppPrefs.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/AppPrefs.java
+@@ -1,8 +1,8 @@
+ package com.liskovsoft.smartyoutubetv2.common.prefs;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.annotation.SuppressLint;
+ import android.content.Context;
+-import android.text.TextUtils;
+ 
+ import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+ import com.liskovsoft.sharedutils.misc.WeakHashSet;
+@@ -16,7 +16,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
+     private static final String PREFS_DIR = "app_prefs";
+     @SuppressLint("StaticFieldLeak")
+     private static AppPrefs sInstance;
+-    private static final String ANONYMOUS_PROFILE_NAME = "anonymous";
+     private static final String MULTI_PROFILES = "multi_profiles";
+     private static final String STATE_UPDATER_DATA = "state_updater_data";
+     private static final String CHANNEL_GROUP_DATA = "channel_group_data";
+@@ -24,7 +23,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
+     private static final String VIEW_MANAGER_DATA = "view_manager_data";
+     private static final String WEB_PROXY_URI = "web_proxy_uri";
+     private static final String WEB_PROXY_ENABLED = "web_proxy_enabled";
+-    private static final String LAST_PROFILE_NAME = "last_profile_name";
+     private String mBootResolution;
+     private final WeakHashSet<ProfileChangeListener> mListeners = new WeakHashSet<>();
+ 
+@@ -36,6 +34,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
+         //super(context, R.xml.app_prefs); // IndexOutOfBoundsException on Google Streamer
+         super(context);
+ 
++        MelloProfiles.prepare(context);
+         initProfiles();
+     }
+ 
+@@ -45,7 +44,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
+ 
+     @Override
+     public void onAccountChanged(Account account) {
+-        selectProfile(account);
++        if (account != MediaServiceManager.instance().getSelectedAccount()) return;
+         onProfileChanged();
+     }
+ 
+@@ -79,60 +78,49 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
+         mBootResolution = resolution;
+     }
+ 
+-    public String getStateUpdaterData() {
+-        // Always use multiple profiles for the history
+-        return getData(getProfileKey(STATE_UPDATER_DATA, true));
++    public Object profileSession() {
++        return MelloProfiles.current();
+     }
+ 
+-    public void setStateUpdaterData(String data) {
+-        // Always use multiple profiles for the history
+-        setData(getProfileKey(STATE_UPDATER_DATA, true), data);
+-    }
+-
+-    public String getChannelGroupData() {
+-        // Always use multiple profiles
+-        return getData(getProfileKey(CHANNEL_GROUP_DATA,  true));
+-    }
+-
+-    public void setChannelGroupData(String data) {
+-        // Always use multiple profiles
+-        setData(getProfileKey(CHANNEL_GROUP_DATA,  true), data);
+-    }
++    public String getStateUpdaterData() { return getStateUpdaterData(profileSession()); }
++    public String getStateUpdaterData(Object owner) { return MelloProfiles.read(owner, STATE_UPDATER_DATA); }
++    public void setStateUpdaterData(String data) { setStateUpdaterData(profileSession(), data); }
++    public void setStateUpdaterData(Object owner, String data) { MelloProfiles.write(owner, STATE_UPDATER_DATA, data); }
+ 
+-    public String getSidebarData() {
+-        // Always use multiple profiles
+-        return getData(getProfileKey(SIDEBAR_DATA,  true));
+-    }
++    public String getChannelGroupData() { return MelloProfiles.read(profileSession(), CHANNEL_GROUP_DATA); }
++    public void setChannelGroupData(String data) { MelloProfiles.write(profileSession(), CHANNEL_GROUP_DATA, data); }
+ 
+-    public void setSidebarData(String data) {
+-        // Always use multiple profiles
+-        setData(getProfileKey(SIDEBAR_DATA,  true), data);
+-    }
++    public String getSidebarData() { return getSidebarData(profileSession()); }
++    public String getSidebarData(Object owner) { return MelloProfiles.read(owner, SIDEBAR_DATA); }
++    public void setSidebarData(String data) { setSidebarData(profileSession(), data); }
++    public void setSidebarData(Object owner, String data) { MelloProfiles.write(owner, SIDEBAR_DATA, data); }
+ 
+     public String getProfileData(String key) {
+-        //String data = getData(getProfileKey(key, isMultiProfilesEnabled()));
++        if (isMultiProfilesEnabled()) return MelloProfiles.read(profileSession(), "setting." + key);
++        if ("mello_general_v1".equals(key)) return MelloProfiles.readDeviceSettings(key);
++        return getData(key);
++    }
+ 
+-        // Fallback to non-profile settings
+-        //return data != null ? data : getData(key);
++    public void setProfileData(String key, String data) { setProfileData(profileSession(), key, data); }
+ 
+-        return getData(getProfileKey(key, isMultiProfilesEnabled()));
++    void setProfileData(Object owner, String key, String data) {
++        if (!MelloProfiles.isCurrent(owner)) return;
++        if (isMultiProfilesEnabled()) MelloProfiles.write(owner, "setting." + key, data);
++        else if ("mello_general_v1".equals(key)) MelloProfiles.writeDeviceSettings(owner, key, data);
++        else setData(key, data);
+     }
+ 
+-    public void setProfileData(String key, String data) {
+-        setData(getProfileKey(key, isMultiProfilesEnabled()), data);
++    // Read only device restrictions. SharedPreferencesBase.getData() would migrate and remove
++    // the old preference even on a read. Never use a name-derived key or write this source.
++    String readLegacySettings(String key) {
++        if (!"general_data".equals(key) && !"device_link_data".equals(key)) return null;
++        java.io.File dir = com.liskovsoft.sharedutils.helpers.FileHelpers.getFilesDir(getContext());
++        if (dir == null) return null;
++        java.io.File old = new java.io.File(dir, PREFS_DIR + "/" + key);
++        String data = com.liskovsoft.sharedutils.helpers.FileHelpers.getFileContents(old);
++        return data != null ? data : getString(key, null);
+     }
+ 
+-    //public String getData(String key) {
+-    //    // Don't sync hash here. Hashes won't match.
+-    //    return getString(key, null);
+-    //}
+-    //
+-    //public void setData(String key, String data) {
+-    //    if (checkData(key, data)) {
+-    //        putString(key, data);
+-    //    }
+-    //}
+-
+     public String getWebProxyUri() {
+         return getString(WEB_PROXY_URI, "");
+     }
+@@ -149,20 +137,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
+         putBoolean(WEB_PROXY_ENABLED, enabled);
+     }
+ 
+-    private String getProfileName() {
+-        return getString(LAST_PROFILE_NAME, null);
+-    }
+-
+-    private void setProfileName(String profileName) {
+-        putString(LAST_PROFILE_NAME, profileName);
+-    }
+-
+-    private void selectProfile(Account account) {
+-        String profileName = account != null && account.getName() != null ? account.getName().replace(" ", "_") : ANONYMOUS_PROFILE_NAME;
+-
+-        setProfileName(profileName);
+-    }
+-
+     private void onProfileChanged() {
+         mListeners.forEach(ProfileChangeListener::onProfileChanged);
+     }
+@@ -183,24 +157,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
+         mListeners.remove(listener);
+     }
+ 
+-    //private String getProfileKey(String key) {
+-    //    String profileName = getProfileName();
+-    //    if (!TextUtils.isEmpty(profileName)) {
+-    //        key = profileName + "_" + key;
+-    //    }
+-    //
+-    //    return key;
+-    //}
+-
+-    private String getProfileKey(String key, boolean isMultiProfilesEnabled) {
+-        String profileName = getProfileName();
+-        if (!TextUtils.isEmpty(profileName) && isMultiProfilesEnabled) {
+-            key = profileName + "_" + key;
+-        }
+-
+-        return key;
+-    }
+-    
+     @Override
+     protected String getPrefsDir() {
+         return PREFS_DIR;
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/GeneralData.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/GeneralData.java
+index d642bfbb076c8e8fabbc8ca525d45c89457c8885..e9c3eb203b563d0daf4b14110e008071582e6191 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/GeneralData.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/GeneralData.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.prefs;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.content.Context;
+ 
+ import com.liskovsoft.sharedutils.helpers.Helpers;
+@@ -14,7 +15,7 @@ import java.util.Map;
+ 
+ public class GeneralData implements ProfileChangeListener {
+     public static final int SCREENSAVER_TIMEOUT_NEVER = 0;
+-    private static final String GENERAL_DATA = "general_data";
++    private static final String GENERAL_DATA = "mello_general_v1";
+     public static final int EXIT_NONE = 0;
+     public static final int EXIT_DOUBLE_BACK = 1;
+     public static final int EXIT_SINGLE_BACK = 2;
+@@ -33,7 +34,7 @@ public class GeneralData implements ProfileChangeListener {
+     public static final int ACTION_SPEED_TOGGLE = 5;
+     public static final int ACTION_FAST_FORWARD_REWIND = 6;
+     public static final int ACTION_SEARCH = 7;
+-    private static GeneralData sInstance;
++    private static volatile GeneralData sInstance;
+     private final AppPrefs mPrefs;
+     private String mBackupZipName;
+     private int mAppExitShortcut;
+@@ -66,7 +67,39 @@ public class GeneralData implements ProfileChangeListener {
+     private String mMasterPassword;
+     private boolean mIsChildModeEnabled;
+     private boolean mIsHistoryEnabled;
+-    private int mHistoryState;
++    private volatile int mHistoryState;
++    private volatile long mHistoryRevision;
++    private Object mOwner;
++    private Object mPendingHistorySelection;
++
++    /** Account notifications may arrive before or after the picker returns. A previous
++     * owner's in-memory preference must never authorize a new profile. */
++    public void applyHistoryOnSelection(Object owner) {
++        synchronized (this) {
++            if (!MelloProfiles.isCurrent(owner) || MelloProfiles.isGuest()) return;
++            if (mOwner != owner) {
++                mPendingHistorySelection = owner;
++                return;
++            }
++            mPendingHistorySelection = null;
++            if (getHistoryState() != HISTORY_ENABLED) return;
++        }
++        if (MelloProfiles.isCurrent(owner)) {
++            com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.instance().enableHistory(true);
++        }
++    }
++
++    public long getHistoryRevision() { return mHistoryRevision; }
++
++    /** Only explicit opt-in may resume server history. Never create settings on an Rx worker. */
++    public static long resumeHistoryRevision(Object owner) {
++        GeneralData current = sInstance;
++        if (current == null) return -1;
++        synchronized (current) {
++            return current.mOwner == owner && MelloProfiles.isCurrent(owner) &&
++                    current.getHistoryState() == HISTORY_ENABLED ? current.mHistoryRevision : -1;
++        }
++    }
+     private boolean mIsAltAppIconEnabled;
+     private int mVersionCode;
+     private boolean mIsSelectChannelSectionEnabled;
+@@ -291,66 +324,76 @@ public class GeneralData implements ProfileChangeListener {
+         persistState();
+     }
+ 
+-    public String getLastPlaylistId() {
+-        return mLastPlaylistId;
++    private void persistWatchContext() {
++        if (MelloProfiles.isCurrent(mOwner)) {
++            MelloProfiles.write(mOwner, "watch.context", Helpers.mergeData(
++                    mLastPlaylistId, mLastPlaylistTitle, mPlaylistOrder, mPendingStreams, mSelectedItems));
++        }
+     }
+ 
+-    public void setLastPlaylistId(String playlistId) {
++    public synchronized String getLastPlaylistId() {
++        return MelloProfiles.isCurrent(mOwner) ? mLastPlaylistId : null;
++    }
++
++    public synchronized void setLastPlaylistId(String playlistId) {
++        if (!MelloProfiles.isCurrent(mOwner)) return;
+         mLastPlaylistId = playlistId;
+-        persistState();
++        persistWatchContext();
+     }
+ 
+-    public String getLastPlaylistTitle() {
+-        return mLastPlaylistTitle;
++    public synchronized String getLastPlaylistTitle() {
++        return MelloProfiles.isCurrent(mOwner) ? mLastPlaylistTitle : null;
+     }
+ 
+-    public void setLastPlaylistTitle(String playlistTitle) {
++    public synchronized void setLastPlaylistTitle(String playlistTitle) {
++        if (!MelloProfiles.isCurrent(mOwner)) return;
+         mLastPlaylistTitle = playlistTitle;
+-        persistState();
++        persistWatchContext();
+     }
+ 
+-    public int getPlaylistOrder(String playlistId) {
+-        Integer order = mPlaylistOrder.get(playlistId);
++    public synchronized int getPlaylistOrder(String playlistId) {
++        Integer order = MelloProfiles.isCurrent(mOwner) ? mPlaylistOrder.get(playlistId) : null;
+         return order != null ? order : -1; // default order unpredictable (depends on site prefs)
+     }
+ 
+-    public void setPlaylistOrder(String playlistId, int playlistOrder) {
++    public synchronized void setPlaylistOrder(String playlistId, int playlistOrder) {
++        if (!MelloProfiles.isCurrent(mOwner)) return;
+         if (playlistOrder == -1) {
+             mPlaylistOrder.remove(playlistId);
+         } else {
+             mPlaylistOrder.put(playlistId, playlistOrder);
+         }
+-        persistState();
++        persistWatchContext();
+     }
+ 
+-    public List<Video> getPendingStreams() {
+-        return Collections.unmodifiableList(mPendingStreams);
++    public synchronized List<Video> getPendingStreams() {
++        return MelloProfiles.isCurrent(mOwner) ? Collections.unmodifiableList(new java.util.ArrayList<>(mPendingStreams)) : Collections.emptyList();
+     }
+ 
+-    public boolean containsPendingStream(Video video) {
+-        if (video == null || video.videoId == null) {
++    public synchronized boolean containsPendingStream(Video video) {
++        if (video == null || video.profileSession() != mOwner || !video.isCurrentProfile() || video.videoId == null) {
+             return false;
+         }
+ 
+         return Helpers.containsIf(mPendingStreams, item -> video.videoId.equals(item.videoId));
+     }
+ 
+-    public void addPendingStream(Video video) {
+-        if (video == null || video.videoId == null || containsPendingStream(video)) {
++    public synchronized void addPendingStream(Video video) {
++        if (video == null || video.profileSession() != mOwner || !video.isCurrentProfile() || video.videoId == null || containsPendingStream(video)) {
+             return;
+         }
+ 
+         mPendingStreams.add(video);
+-        persistState();
++        persistWatchContext();
+     }
+ 
+-    public void removePendingStream(Video video) {
+-        if (video == null || video.videoId == null || !containsPendingStream(video)) {
++    public synchronized void removePendingStream(Video video) {
++        if (video == null || video.profileSession() != mOwner || !video.isCurrentProfile() || video.videoId == null || !containsPendingStream(video)) {
+             return;
+         }
+ 
+         Helpers.removeIf(mPendingStreams, item -> video.videoId.equals(item.videoId));
+-        persistState();
++        persistWatchContext();
+     }
+ 
+     public boolean isGlobalClockEnabled() {
+@@ -367,9 +410,11 @@ public class GeneralData implements ProfileChangeListener {
+     }
+ 
+     public void setSettingsPassword(String password) {
++        if (!MelloProfiles.isCurrent(mOwner)) return;
+         mSettingsPassword = password;
+ 
+-        persistState();
++        Utils.removeCallbacks(mPersistStateInt);
++        persistStateInt();
+     }
+ 
+     public String getMasterPassword() {
+@@ -377,29 +422,39 @@ public class GeneralData implements ProfileChangeListener {
+     }
+ 
+     public void setMasterPassword(String password) {
++        if (!MelloProfiles.isCurrent(mOwner)) return;
+         mMasterPassword = password;
+ 
+-        persistState();
++        Utils.removeCallbacks(mPersistStateInt);
++        persistStateInt();
+     }
+ 
+     public boolean isChildModeEnabled() {
+-        return mIsChildModeEnabled;
++        return MelloProfiles.isUnavailable() || mIsChildModeEnabled;
+     }
+ 
+     public void setChildModeEnabled(boolean enable) {
++        if (!MelloProfiles.isCurrent(mOwner)) return;
+         mIsChildModeEnabled = enable;
+ 
+-        persistState();
++        Utils.removeCallbacks(mPersistStateInt);
++        persistStateInt();
+     }
+ 
+     public int getHistoryState() {
+-        return mHistoryState;
++        return MelloProfiles.isUnavailable() ? HISTORY_DISABLED : mHistoryState;
+     }
+ 
+-    public void setHistoryState(int historyState) {
++    public synchronized void setHistoryState(int historyState) {
++        if (!MelloProfiles.isCurrent(mOwner)) return;
++        if (mHistoryState != historyState) {
++            mHistoryRevision++;
++            com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.instance().cancelPendingHistory();
++        }
+         mHistoryState = historyState;
+ 
+-        persistState();
++        Utils.removeCallbacks(mPersistStateInt);
++        persistStateInt();
+     }
+ 
+     public boolean isAltAppIconEnabled() {
+@@ -454,22 +509,24 @@ public class GeneralData implements ProfileChangeListener {
+         persistState();
+     }
+ 
+-    public Video getSelectedItem(int sectionId) {
+-        return mSelectedItems.get(sectionId);
++    public synchronized Video getSelectedItem(int sectionId) {
++        return MelloProfiles.isCurrent(mOwner) ? mSelectedItems.get(sectionId) : null;
+     }
+ 
+-    public void setSelectedItem(int sectionId, Video item) {
+-        if (item == null) {
++    public synchronized void setSelectedItem(int sectionId, Video item) {
++        if (item == null || item.profileSession() != mOwner || !item.isCurrentProfile()) {
+             return;
+         }
+ 
+         mSelectedItems.put(sectionId, item);
+ 
+-        persistState();
++        persistWatchContext();
+     }
+ 
+-    public void removeSelectedItem(int sectionId) {
++    public synchronized void removeSelectedItem(int sectionId) {
++        if (!MelloProfiles.isCurrent(mOwner)) return;
+         mSelectedItems.remove(sectionId);
++        persistWatchContext();
+     }
+ 
+     public List<String> getChangelog() {
+@@ -576,7 +633,10 @@ public class GeneralData implements ProfileChangeListener {
+      * Happened inside cleanupPinnedItems()
+      */
+     private synchronized void restoreState() {
++        mOwner = mPrefs.profileSession();
++        mHistoryRevision++;
+         String data = mPrefs.getProfileData(GENERAL_DATA);
++        String[] personal = Helpers.splitData(MelloProfiles.read(mOwner, "watch.context"));
+ 
+         String[] split = Helpers.splitData(data);
+ 
+@@ -586,14 +646,14 @@ public class GeneralData implements ProfileChangeListener {
+         mAppExitShortcut = Helpers.parseInt(split, 3, EXIT_DOUBLE_BACK);
+         mIsReturnToLauncherEnabled = Helpers.parseBoolean(split, 4, false);
+         mBackgroundShortcut = Helpers.parseInt(split, 5, BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK);
+-        mOldPinnedItems = Helpers.parseList(split, 6, Video::fromString);
++        mOldPinnedItems = Collections.emptyList(); // No imports from unowned profiles.
+         mIsHideShortsFromSubscriptionsEnabled = Helpers.parseBoolean(split, 7, false);
+         mFastForwardRewindAction = Helpers.parseInt(split, 8, ACTION_UNDEFINED);
+         //mScreenDimmingTimeoutMs = Helpers.parseInt(split, 9, 1);
+         mIsProxyEnabled = Helpers.parseBoolean(split, 10, false);
+         mIsBridgeCheckEnabled = Helpers.parseBoolean(split, 11, true);
+         mIsOkButtonLongPressDisabled = Helpers.parseBoolean(split, 12, false);
+-        mLastPlaylistId = Helpers.parseStr(split, 13);
++        mLastPlaylistId = Helpers.parseStr(personal, 0);
+         //String selectedSections = Helpers.parseStr(split, 14);
+         mIsHideUpcomingEnabled = Helpers.parseBoolean(split, 15, false);
+         mPageUpDownAction = Helpers.parseInt(split, 16, ACTION_UNDEFINED);
+@@ -608,10 +668,10 @@ public class GeneralData implements ProfileChangeListener {
+         mIsHideShortsFromHistoryEnabled = Helpers.parseBoolean(split, 25, false);
+         mIsScreensaverDisabled = Helpers.parseBoolean(split, 26, true);
+         mIsVPNEnabled = Helpers.parseBoolean(split, 27, false);
+-        mLastPlaylistTitle = Helpers.parseStr(split, 28);
+-        mPlaylistOrder = Helpers.parseMap(split, 29, Helpers::parseStr, Helpers::parseInt);
++        mLastPlaylistTitle = Helpers.parseStr(personal, 1);
++        mPlaylistOrder = Helpers.parseMap(personal, 2, Helpers::parseStr, Helpers::parseInt);
+         //String pendingStreams = Helpers.parseStr(split, 30);
+-        mPendingStreams = Helpers.parseList(split, 30, Video::fromString);
++        mPendingStreams = Helpers.parseList(personal, 3, Video::fromString);
+         mIsGlobalClockEnabled = Helpers.parseBoolean(split, 31, true);
+         //mTimeFormat = Helpers.parseInt(split, 32, -1);
+         mSettingsPassword = Helpers.parseStr(split, 33);
+@@ -646,7 +706,7 @@ public class GeneralData implements ProfileChangeListener {
+         mIsFullscreenModeEnabled = Helpers.parseBoolean(split, 60, true);
+         //mIsHideWatchedFromWatchLaterEnabled = Helpers.parseBoolean(split, 61, false);
+         mIsRememberPinnedPositionEnabled = Helpers.parseBoolean(split, 62, false);
+-        mSelectedItems = Helpers.parseMap(split, 63, Helpers::parseInt, Video::fromString);
++        mSelectedItems = Helpers.parseMap(personal, 4, Helpers::parseInt, Video::fromString);
+         mIsFirstUseTooltipEnabled = Helpers.parseBoolean(split, 64, true);
+         mIsDeviceSpecificBackupEnabled = Helpers.parseBoolean(split, 65, false);
+         //mIsAutoBackupEnabled = Helpers.parseBoolean(split, 66, false);
+@@ -656,6 +716,17 @@ public class GeneralData implements ProfileChangeListener {
+         mLocalDriveBackupFreqDays = Helpers.parseInt(split, 70, 1);
+         //mIsRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
+         mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 72, true);
++        if (data == null) {
++            // Preserve device-level restrictions only. Do not deserialize old videos, playlist
++            // IDs, old pins, highlights, pending streams, passwords by account or queues.
++            String device = MelloProfiles.readDeviceSettings(GENERAL_DATA);
++            String[] legacy = Helpers.splitData(device != null ? device : mPrefs.readLegacySettings("general_data"));
++            mSettingsPassword = Helpers.parseStr(legacy, 33);
++            mIsChildModeEnabled = Helpers.parseBoolean(legacy, 34, false);
++            mMasterPassword = Helpers.parseStr(legacy, 41);
++            if (!Helpers.parseBoolean(legacy, 35, true) ||
++                    Helpers.parseInt(legacy, 47, HISTORY_AUTO) == HISTORY_DISABLED) mHistoryState = HISTORY_DISABLED;
++        }
+     }
+ 
+     public void persistNow() {
+@@ -666,27 +737,34 @@ public class GeneralData implements ProfileChangeListener {
+         Utils.postDelayed(mPersistStateInt, 10_000);
+     }
+ 
+-    private void persistStateInt() {
++    private synchronized void persistStateInt() {
++        if (!MelloProfiles.isCurrent(mOwner)) return;
+         // Zero index is skipped. Selected sections were there.
+-        mPrefs.setProfileData(GENERAL_DATA, Helpers.mergeData(mBackupZipName, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled,
+-                mBackgroundShortcut, mOldPinnedItems, mIsHideShortsFromSubscriptionsEnabled,
+-                mFastForwardRewindAction, null, mIsProxyEnabled, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, mLastPlaylistId,
++        mPrefs.setProfileData(mOwner, GENERAL_DATA, Helpers.mergeData(mBackupZipName, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled,
++                mBackgroundShortcut, null, mIsHideShortsFromSubscriptionsEnabled,
++                mFastForwardRewindAction, null, mIsProxyEnabled, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, null,
+                 null, mIsHideUpcomingEnabled, mPageUpDownAction, null, mChannelUpDownAction, null, null, null, null, null,
+-                mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, mIsScreensaverDisabled, mIsVPNEnabled, mLastPlaylistTitle,
+-                mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled, null, mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled,
++                mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, mIsScreensaverDisabled, mIsVPNEnabled, null,
++                null, null, mIsGlobalClockEnabled, null, mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled,
+                 mScreensaverTimeoutMs, null, mIsAltAppIconEnabled, mVersionCode, mIsSelectChannelSectionEnabled, mMasterPassword,
+                 null, mIsOldUpdateNotificationsEnabled, mScreensaverDimmingPercents, mNextPreviousAction, mIsRemapPlayToOKEnabled,
+                 mHistoryState, mIsRememberSubscriptionsPositionEnabled, null, mIsRemapNumbersToSpeedEnabled, mDpadUpDownAction,
+                 null, null, mIsRemapDpadLeftToVolumeEnabled, null,
+                 mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
+-                mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled, null,
++                mIsRememberPinnedPositionEnabled, null, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled, null,
+                 null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null,
+                 mIsRemapSToSpeedToggleEnabled));
+     }
+ 
+     @Override
+     public void onProfileChanged() {
+-        Utils.removeCallbacks(mPersistStateInt);
+-        restoreState();
++        Object pending;
++        synchronized (this) {
++            Utils.removeCallbacks(mPersistStateInt);
++            restoreState();
++            pending = mPendingHistorySelection;
++            mPendingHistorySelection = null;
++        }
++        if (pending != null) applyHistoryOnSelection(pending);
+     }
+ }
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/RemoteControlData.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/RemoteControlData.java
+index 8e9f5b2a3d7838e9bf26e84cd54b2ad19fe0ac2e..6917f4348b7df66f93d0e4e2b103390e5b266026 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/RemoteControlData.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/RemoteControlData.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.common.prefs;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.annotation.SuppressLint;
+ import android.content.Context;
+ import com.liskovsoft.sharedutils.helpers.Helpers;
+@@ -9,20 +10,31 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase;
+ import java.util.UUID;
+ 
+ public class RemoteControlData extends DataChangeBase {
+-    private static final String DEVICE_LINK_DATA = "device_link_data";
++    private static final String DEVICE_LINK_DATA = "mello_device_link_v1";
+     @SuppressLint("StaticFieldLeak")
+     private static RemoteControlData sInstance;
+     private final Context mContext;
+     private final AppPrefs mAppPrefs;
+     private boolean mIsDeviceLinkEnabled;
+-    private boolean mIsRunInBackgroundEnabled;
+     private boolean mIsFinishOnDisconnectEnabled;
+     private boolean mIsConnectMessagesEnabled;
+     private boolean mIsRemoteHistoryDisabled;
+     private Video mLastVideo;
+     private boolean mIsConnectedBefore;
++    // A phone pairing is not a local account identity. Never replay a video across a lock,
++    // owner change or process death, even if the new owner has the same display name.
++    private Object mSession;
++
++    private boolean bindSession() {
++        Object owner = MelloProfiles.current();
++        if (mSession != owner) {
++            mSession = owner;
++            mLastVideo = null;
++            mIsConnectedBefore = false;
++        }
++        return owner != null;
++    }
+     private boolean mIsDialEnabled;
+-    private boolean mDialDefaultApplied;
+     private String mDialUdn;
+ 
+     private RemoteControlData(Context context) {
+@@ -31,7 +43,7 @@ public class RemoteControlData extends DataChangeBase {
+         restoreState();
+     }
+ 
+-    public static RemoteControlData instance(Context context) {
++    public static synchronized RemoteControlData instance(Context context) {
+         if (sInstance == null) {
+             sInstance = new RemoteControlData(context.getApplicationContext());
+         }
+@@ -39,90 +51,111 @@ public class RemoteControlData extends DataChangeBase {
+         return sInstance;
+     }
+ 
+-    public void enableDeviceLink(boolean select) {
++    public synchronized void enableDeviceLink(boolean select) {
++        Object owner = mAppPrefs.profileSession();
++        if (!save(owner, select, mIsFinishOnDisconnectEnabled, mIsConnectMessagesEnabled, mIsRemoteHistoryDisabled, mIsDialEnabled, mDialUdn)) return;
+         mIsDeviceLinkEnabled = select;
+-        persistState();
++        onDataChange();
+     }
+ 
+-    public boolean isDeviceLinkEnabled() {
++    public synchronized boolean isDeviceLinkEnabled() {
+         // Merge device link and background service (saves memory)
+-        return mIsDeviceLinkEnabled;
++        return mAppPrefs.profileSession() != null && mIsDeviceLinkEnabled;
+     }
+ 
+-    public void enableFinishOnDisconnect(boolean enable) {
++    public synchronized void enableFinishOnDisconnect(boolean enable) {
++        Object owner = mAppPrefs.profileSession();
++        if (!save(owner, mIsDeviceLinkEnabled, enable, mIsConnectMessagesEnabled, mIsRemoteHistoryDisabled, mIsDialEnabled, mDialUdn)) return;
+         mIsFinishOnDisconnectEnabled = enable;
+-        persistState();
++        onDataChange();
+     }
+ 
+-    public boolean isFinishOnDisconnectEnabled() {
+-        return mIsFinishOnDisconnectEnabled;
++    public synchronized boolean isFinishOnDisconnectEnabled() {
++        return mAppPrefs.profileSession() != null && mIsFinishOnDisconnectEnabled;
+     }
+ 
+-    public void enableConnectMessages(boolean enable) {
++    public synchronized void enableConnectMessages(boolean enable) {
++        Object owner = mAppPrefs.profileSession();
++        if (!save(owner, mIsDeviceLinkEnabled, mIsFinishOnDisconnectEnabled, enable, mIsRemoteHistoryDisabled, mIsDialEnabled, mDialUdn)) return;
+         mIsConnectMessagesEnabled = enable;
+-        persistState();
++        onDataChange();
+     }
+ 
+-    public boolean isConnectMessagesEnabled() {
+-        return mIsConnectMessagesEnabled;
++    public synchronized boolean isConnectMessagesEnabled() {
++        return mAppPrefs.profileSession() != null && mIsConnectMessagesEnabled;
+     }
+ 
+-    public void disableRemoteHistory(boolean disable) {
++    public synchronized void disableRemoteHistory(boolean disable) {
++        Object owner = mAppPrefs.profileSession();
++        if (!save(owner, mIsDeviceLinkEnabled, mIsFinishOnDisconnectEnabled, mIsConnectMessagesEnabled, disable, mIsDialEnabled, mDialUdn)) return;
+         mIsRemoteHistoryDisabled = disable;
+-        persistState();
++        onDataChange();
+     }
+ 
+-    public boolean isRemoteHistoryDisabled() {
+-        return mIsRemoteHistoryDisabled;
++    public synchronized boolean isRemoteHistoryDisabled() {
++        return mAppPrefs.profileSession() == null || mIsRemoteHistoryDisabled;
+     }
+ 
+-    public Video getLastVideo() {
+-        return mLastVideo;
++    public synchronized Video getLastVideo() {
++        return bindSession() && mLastVideo != null && mLastVideo.isCurrentProfile() ? mLastVideo : null;
+     }
+ 
+-    public void setLastVideo(Video video) {
++    public synchronized void setLastVideo(Video video) {
++        if (!bindSession() || (video != null && video.profileSession() != mSession)) return;
+         mLastVideo = video;
+-        persistState();
+     }
+ 
+-    public void enableDial(boolean enable) {
++    public synchronized void enableDial(boolean enable) {
++        Object owner = mAppPrefs.profileSession();
++        if (!save(owner, mIsDeviceLinkEnabled, mIsFinishOnDisconnectEnabled, mIsConnectMessagesEnabled, mIsRemoteHistoryDisabled, enable, mDialUdn)) return;
+         mIsDialEnabled = enable;
+-        persistState();
++        onDataChange();
+     }
+ 
+-    public boolean isDialEnabled() {
+-        return mIsDialEnabled;
++    public synchronized boolean isDialEnabled() {
++        return mAppPrefs.profileSession() != null && mIsDialEnabled;
+     }
+ 
+     /**
+      * The lounge listener (background service) is needed for "Link with TV code" and for casting over DIAL.
+      */
+-    public boolean isRemoteListeningEnabled() {
+-        return mIsDeviceLinkEnabled || mIsDialEnabled;
++    public synchronized boolean isRemoteListeningEnabled() {
++        return mAppPrefs.profileSession() != null && (mIsDeviceLinkEnabled || mIsDialEnabled);
+     }
+ 
+     /**
+      * Stable unique device name for DIAL discovery.
+      */
+-    public String getDialUdn() {
++    public synchronized String getDialUdn() {
+         if (mDialUdn == null) {
+-            mDialUdn = UUID.randomUUID().toString();
+-            persistState();
++            Object owner = mAppPrefs.profileSession();
++            if (owner == null) return null;
++            String udn = UUID.randomUUID().toString();
++            if (!save(owner, mIsDeviceLinkEnabled, mIsFinishOnDisconnectEnabled,
++                    mIsConnectMessagesEnabled, mIsRemoteHistoryDisabled, mIsDialEnabled, udn)) return null;
++            mDialUdn = udn;
++            onDataChange();
+         }
+         return mDialUdn;
+     }
+ 
+-    public void setConnectedBefore(boolean connected) {
++    public synchronized void setConnectedBefore(boolean connected) {
++        setConnectedBefore(MelloProfiles.current(), connected);
++    }
++
++    public synchronized void setConnectedBefore(Object owner, boolean connected) {
++        if (!bindSession() || owner != mSession) return;
+         mIsConnectedBefore = connected;
+-        persistState();
++        if (!connected) mLastVideo = null;
+     }
+ 
+-    public boolean isConnectedBefore() {
+-        return mIsConnectedBefore;
++    public synchronized boolean isConnectedBefore() {
++        return bindSession() && mIsConnectedBefore;
+     }
+ 
+     private void restoreState() {
+-        String data = mAppPrefs.getData(DEVICE_LINK_DATA);
++        String data = MelloProfiles.readDeviceSettings(DEVICE_LINK_DATA);
++        if (data == null) data = mAppPrefs.readLegacySettings("device_link_data");
+ 
+         String[] split = Helpers.splitData(data);
+ 
+@@ -132,33 +165,19 @@ public class RemoteControlData extends DataChangeBase {
+         mIsFinishOnDisconnectEnabled = Helpers.parseBoolean(split, 3, false);
+         mIsConnectMessagesEnabled = Helpers.parseBoolean(split, 4, false);
+         mIsRemoteHistoryDisabled = Helpers.parseBoolean(split, 5, false);
+-        mLastVideo = Helpers.parseItem(split, 6, Video::fromString);
+-        mIsConnectedBefore = Helpers.parseBoolean(split, 7, false);
++        // Legacy slots 6 and 7 lack an owner and are never read.
+         mIsDialEnabled = Helpers.parseBoolean(split, 8, true);
+         mDialUdn = Helpers.parseStr(split, 9);
+-        boolean dialDefaultApplied = Helpers.parseBoolean(split, 10, false);
+-
+-        // TUBIO: phones on the same network find the TV in their cast menu out of the box. Applied once, so an
+-        // install that saved "off" before this default existed gets it too; turning it off afterwards sticks.
+-        if (!dialDefaultApplied) {
+-            mIsDialEnabled = true;
+-            mDialDefaultApplied = true;
+-            persistStateQuiet();
+-        } else {
+-            mDialDefaultApplied = true;
+-        }
++        // Preserve an existing explicit DIAL-off value, including older settings for
++        // which the default marker is absent. Construction must not write on startup.
+     }
+ 
+-    private void persistStateQuiet() {
+-        mAppPrefs.setData(DEVICE_LINK_DATA, Helpers.mergeData(
+-                null, null, mIsDeviceLinkEnabled, mIsFinishOnDisconnectEnabled, mIsConnectMessagesEnabled,
+-                mIsRemoteHistoryDisabled, mLastVideo, mIsConnectedBefore, mIsDialEnabled, mDialUdn, mDialDefaultApplied
+-        ));
+-    }
+-
+-    private void persistState() {
+-        persistStateQuiet();
+-
+-        onDataChange();
++    // Stage complete values instead of mutating and then trying to persist fields.
++    // A rejected or revoked mutation must never hitch a ride on the next valid edit.
++    private boolean save(Object owner, boolean link, boolean finish, boolean messages,
++                         boolean historyDisabled, boolean dial, String udn) {
++        return MelloProfiles.isCurrent(owner) && MelloProfiles.writeDeviceSettings(owner, DEVICE_LINK_DATA,
++                Helpers.mergeData(null, null, link, finish, messages, historyDisabled,
++                        null, null, dial, udn, true));
+     }
+ }
+diff --git a/leanbackassistant/src/main/java/com/liskovsoft/leanbackassistant/search/SearchableActivity.java b/leanbackassistant/src/main/java/com/liskovsoft/leanbackassistant/search/SearchableActivity.java
+index a7220a488f1065456b2a31c8579703e3869f7bc8..78de001b18b067bfb3e65c5e7ae7fdbe8eed41b4 100644
+--- a/leanbackassistant/src/main/java/com/liskovsoft/leanbackassistant/search/SearchableActivity.java
++++ b/leanbackassistant/src/main/java/com/liskovsoft/leanbackassistant/search/SearchableActivity.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.leanbackassistant.search;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.app.Activity;
+ import android.content.Intent;
+ import android.net.Uri;
+@@ -20,7 +21,7 @@ public class SearchableActivity extends Activity {
+     @Override
+     protected void onCreate(@Nullable Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+-        Log.d(TAG, "Search data " + getIntent().getData());
++        Object owner = MelloProfiles.current();
+ 
+         if (getIntent() != null && getIntent().getData() != null) {
+             Uri uri = getIntent().getData();
+@@ -33,11 +34,9 @@ public class SearchableActivity extends Activity {
+ 
+                 String url = obtainVideoOrChannelUrl(id);
+ 
+-                if (url != null) {
++                if (url != null && MelloProfiles.isCurrent(owner)) {
+                     Intent intent = AppUtil.getInstance(this).createAppIntent(url);
+-                    Log.d(TAG, "Starting search intent: " + intent);
+-
+-                    startActivity(intent);
++                    if (MelloProfiles.isCurrent(owner)) startActivity(intent);
+                 } else {
+                     Log.e(TAG, "Cannot find video id inside the url: %s", uri);
+                 }
+diff --git a/leanbackassistant/src/main/java/com/liskovsoft/leanbackassistant/search/VideoContentProvider.java b/leanbackassistant/src/main/java/com/liskovsoft/leanbackassistant/search/VideoContentProvider.java
+index ada188908ef888cc071d41eb2af4e0d229c488dd..854c80656d7379ff83a485fa9556f0c1152d1d13 100644
+--- a/leanbackassistant/src/main/java/com/liskovsoft/leanbackassistant/search/VideoContentProvider.java
++++ b/leanbackassistant/src/main/java/com/liskovsoft/leanbackassistant/search/VideoContentProvider.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.leanbackassistant.search;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.app.SearchManager;
+ import android.content.ContentProvider;
+ import android.content.ContentValues;
+@@ -20,7 +21,9 @@ import com.liskovsoft.sharedutils.rx.SchedulerProvider;
+ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+ import io.reactivex.disposables.CompositeDisposable;
+ 
+-import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.concurrent.atomic.AtomicInteger;
+ import java.util.List;
+ 
+ /**
+@@ -60,8 +63,15 @@ public class VideoContentProvider extends ContentProvider {
+     };
+     private CompositeDisposable mDisposable;
+     private SchedulerProvider mSchedulerProvider;
+-    private static List<MediaItem> sCachedMediaItems = new ArrayList<>();
+-    private MediaGroup mSearch;
++    // Each cursor has opaque, short-lived row handles. Provider item IDs can be colliding,
++    // repeated under another owner or carried by old launcher intents.
++    private static final AtomicInteger ROW_HANDLE = new AtomicInteger(
++            new java.security.SecureRandom().nextInt(Integer.MAX_VALUE - 1) + 1);
++    private static final class Results {
++        final Object owner = MelloProfiles.current();
++        final Map<Integer, MediaItem> rows = new HashMap<>();
++    }
++    private static volatile Results sLatest;
+ 
+     @Override
+     public boolean onCreate() {
+@@ -119,70 +129,48 @@ public class VideoContentProvider extends ContentProvider {
+         }
+     }
+ 
+-    public static MediaItem findVideoWithId(int id) {
+-        if (sCachedMediaItems == null) {
++    public static synchronized MediaItem findVideoWithId(int id) {
++        Results latest = sLatest;
++        if (latest == null || !MelloProfiles.isCurrent(latest.owner)) {
++            sLatest = null;
+             return null;
+         }
+-
+-        for (MediaItem video : sCachedMediaItems) {
+-            if (video != null && video.getId() == id) {
+-                return video;
+-            }
+-        }
+-
+-        return null;
++        return latest.rows.remove(id);
+     }
+ 
+     private Cursor search(String query, int limit) {
+-        MatrixCursor matrixCursor = new MatrixCursor(queryProjection);
+-
+-        List<MediaGroup> searchRows = YouTubeServiceManager.instance().getContentService().getSearch(query);
+-        mSearch = searchRows != null && !searchRows.isEmpty() ? searchRows.get(0) : null;
+-
+-        if (mSearch != null) {
+-            List<MediaItem> mediaItems = mSearch.getMediaItems();
+-
+-            Log.d(TAG, "Search result received: " + mediaItems);
+-
+-            sCachedMediaItems.clear();
+-
+-            apply(matrixCursor, mediaItems, limit);
+-        } else {
+-            Log.e(TAG, "Search is empty");
+-        }
+-
+-
+-        return matrixCursor;
+-    }
+-
+-    private void nextSearch(MatrixCursor cursor, int limit) {
+-        mSearch = YouTubeServiceManager.instance().getContentService().continueGroup(mSearch);
+-
+-        if (mSearch != null) {
+-            List<MediaItem> mediaItems = mSearch.getMediaItems();
+-
+-            Log.d(TAG, "Next search result received: " + mediaItems);
+-
+-            apply(cursor, mediaItems, limit);
+-        } else {
+-            Log.e(TAG, "Next search is empty");
++        Results request = new Results();
++        synchronized (VideoContentProvider.class) {
++            sLatest = request;
+         }
+-    }
+-
+-    private void apply(MatrixCursor matrixCursor, List<MediaItem> mediaItems, int limit) {
+-        if (mediaItems != null) {
+-            int idx = 0;
+-
+-            for (MediaItem mediaItem : mediaItems) {
+-                matrixCursor.addRow(convertVideoIntoRow(mediaItem));
+-                idx++;
+-            }
+-
+-            sCachedMediaItems.addAll(mediaItems);
+-
+-            if (idx < limit) {
+-                nextSearch(matrixCursor, limit - idx);
++        MatrixCursor empty = new MatrixCursor(queryProjection);
++        if (!MelloProfiles.isCurrent(request.owner) || query == null || query.trim().isEmpty()) return empty;
++        List<MediaGroup> rows = YouTubeServiceManager.instance().getContentService().getSearch(query);
++        MediaGroup group = rows != null && !rows.isEmpty() ? rows.get(0) : null;
++        MatrixCursor cursor = new MatrixCursor(queryProjection);
++        Map<Integer, MediaItem> cache = new HashMap<>();
++        int capacity = Math.min(SEARCH_LIMIT, Math.max(0, limit));
++        for (int page = 0; page < 4 && group != null && cache.size() < capacity; page++) {
++            if (sLatest != request || !MelloProfiles.isCurrent(request.owner)) return empty;
++            List<MediaItem> items = group.getMediaItems();
++            if (items == null || items.isEmpty()) break;
++            for (MediaItem item : items) {
++                if (cache.size() >= capacity) break;
++                if (item == null) continue;
++                int handle = ROW_HANDLE.updateAndGet(previous -> previous == Integer.MAX_VALUE ? 1 : previous + 1);
++                cursor.addRow(convertVideoIntoRow(item, handle));
++                cache.put(handle, item);
+             }
++            if (cache.size() >= capacity || page == 3 || sLatest != request ||
++                    !MelloProfiles.isCurrent(request.owner)) break;
++            MediaGroup next = YouTubeServiceManager.instance().getContentService().continueGroup(group);
++            if (next == group) break;
++            group = next;
++        }
++        synchronized (VideoContentProvider.class) {
++            if (sLatest != request || !MelloProfiles.isCurrent(request.owner)) return empty;
++            request.rows.putAll(cache);
++            return cursor;
+         }
+     }
+ 
+@@ -202,9 +190,9 @@ public class VideoContentProvider extends ContentProvider {
+         return mDisposable;
+     }
+ 
+-    private Object[] convertVideoIntoRow(MediaItem mediaItem) {
++    private Object[] convertVideoIntoRow(MediaItem mediaItem, int handle) {
+         return new Object[] {
+-            mediaItem.getId(),
++            handle,
+             mediaItem.getTitle(),
+             mediaItem.getSecondTitle(),
+             mediaItem.getCardImageUrl(),
+@@ -220,7 +208,7 @@ public class VideoContentProvider extends ContentProvider {
+             mediaItem.getProductionDate(),
+             mediaItem.getDurationMs(),
+             "GLOBALSEARCH",
+-            mediaItem.getId()
++            handle
+         };
+     }
+ 
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/MainApplication.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/MainApplication.java
+index f28c578e8c45e238c345324de239f3290ce4cff9..149fddd84caf419ac506ab8640aa8bf301f6550d 100644
+--- a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/MainApplication.java
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/MainApplication.java
+@@ -144,7 +144,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
+             }
+         });
+ 
+-        TubioBridge.setAccount(new TubioMusicAccount());
++        MelloMusicAccounts.install(this);
+ 
+         TubioMusicLauncher.setBridge(new TubioMusicLauncher.Bridge() {
+             @Override
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/MelloMusicAccounts.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/MelloMusicAccounts.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a7195715a1869058ab5a3debf7e07175ab4ef76
+--- /dev/null
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/MelloMusicAccounts.java
+@@ -0,0 +1,20 @@
++package com.liskovsoft.smartyoutubetv2.tv.ui.main;
++
++import android.content.Context;
++import com.convx.music.ui.tv.TubioBridge;
++import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
++
++/** Use a new object per selection. A captured old menu callback cannot follow the active owner. */
++final class MelloMusicAccounts {
++    private static final AppPrefs.ProfileChangeListener LISTENER = MelloMusicAccounts::rebind;
++    private MelloMusicAccounts() {}
++
++    static void install(Context app) {
++        AppPrefs.instance(app).addListener(LISTENER);
++        rebind();
++    }
++
++    private static void rebind() {
++        TubioBridge.setAccount(TubioMusicAccount.forCurrentProfile());
++    }
++}
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/TubioMusicAccount.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/TubioMusicAccount.java
+index ab6252a866759c0b4443b155e34295e7da821c21..7eba13a1f1876e4f3b522c4262537f0b687acc01 100644
+--- a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/TubioMusicAccount.java
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/main/TubioMusicAccount.java
+@@ -1,5 +1,6 @@
+ package com.liskovsoft.smartyoutubetv2.tv.ui.main;
+ 
++import com.liskovsoft.youtubeapi.service.internal.MelloProfiles;
+ import android.content.Context;
+ 
+ import androidx.annotation.NonNull;
+@@ -17,7 +18,8 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Map;
+-import java.util.concurrent.ConcurrentHashMap;
++import java.util.Collections;
++import java.util.HashMap;
+ 
+ /**
+  * The current Tubio profile's account for Tubio Music: the same TV QR sign-in as the video side,
+@@ -26,7 +28,20 @@ import java.util.concurrent.ConcurrentHashMap;
+ final class TubioMusicAccount implements TubioBridge.AccountProvider {
+     private static final int MAX_PAGES = 4;
+     /** Opening a playlist needs the item it was listed with. */
+-    private final Map<String, MediaItem> mPlaylists = new ConcurrentHashMap<>();
++    private final Object mOwner = MelloProfiles.current();
++    private volatile Map<String, MediaItem> mPlaylists = Collections.emptyMap();
++
++    static TubioMusicAccount forCurrentProfile() { return new TubioMusicAccount(); }
++
++    private boolean current() {
++        if (MelloProfiles.isCurrent(mOwner)) return true;
++        mPlaylists = Collections.emptyMap();
++        return false;
++    }
++
++    private void requireSignedIn() {
++        if (!isSignedIn()) throw new IllegalStateException("Music profile changed. Reopen Music.");
++    }
+ 
+     private static ServiceManager service() {
+         return YouTubeServiceManager.instance();
+@@ -34,11 +49,12 @@ final class TubioMusicAccount implements TubioBridge.AccountProvider {
+ 
+     @Override
+     public boolean isSignedIn() {
+-        return service().getSignInService().isSigned();
++        return current() && service().getSignInService().isSigned() && current();
+     }
+ 
+     @Override
+     public void openSignIn(@NonNull Context context) {
++        if (!current()) return;
+         SignInActivity.openedFromMusic();
+         YTSignInPresenter.instance(context).start();
+     }
+@@ -46,18 +62,22 @@ final class TubioMusicAccount implements TubioBridge.AccountProvider {
+     @NonNull
+     @Override
+     public List<TubioBridge.AccountItem> likedSongs() {
++        if (!isSignedIn()) return Collections.emptyList();
+         // The first row of the music section is the account's liked music.
+         List<MediaGroup> rows = service().getContentService().getMusicObserve().blockingFirst();
+-        return rows == null || rows.isEmpty() ? new ArrayList<>() : songs(rows.get(0));
++        return !current() || rows == null || rows.isEmpty() ? new ArrayList<>() : songs(rows.get(0));
+     }
+ 
+     @NonNull
+     @Override
+     public List<TubioBridge.AccountItem> playlists() {
++        if (!isSignedIn()) return Collections.emptyList();
++        mPlaylists = Collections.emptyMap();
++        Map<String, MediaItem> fresh = new HashMap<>();
+         List<TubioBridge.AccountItem> result = new ArrayList<>();
+         MediaGroup group = service().getContentService().getPlaylistsObserve().blockingFirst();
+ 
+-        if (group == null || group.getMediaItems() == null) {
++        if (!current() || group == null || group.getMediaItems() == null) {
+             return result;
+         }
+ 
+@@ -65,29 +85,32 @@ final class TubioMusicAccount implements TubioBridge.AccountProvider {
+             String id = item.getPlaylistId() != null ? item.getPlaylistId() : item.getReloadPageKey();
+ 
+             if (id != null) {
+-                mPlaylists.put(id, item);
++                if (!current()) return Collections.emptyList();
++                if (fresh.put(id, item) != null) return Collections.emptyList();
+                 result.add(toAccountItem(id, item));
+             }
+         }
+ 
+-        return result;
++        if (!current()) return Collections.emptyList();
++        mPlaylists = Collections.unmodifiableMap(fresh);
++        return current() ? result : Collections.emptyList();
+     }
+ 
+     @NonNull
+     @Override
+     public List<TubioBridge.AccountItem> playlistTracks(@NonNull String playlistId) {
+-        if (!mPlaylists.containsKey(playlistId)) {
+-            playlists();
+-        }
+-
++        if (!isSignedIn()) return Collections.emptyList();
++        // Never re-resolve an old menu's naked playlist ID in a new account.
+         MediaItem playlist = mPlaylists.get(playlistId);
+-
+-        return playlist == null ? new ArrayList<>() : songs(service().getContentService().getGroup(playlist));
++        if (playlist == null || !current()) return Collections.emptyList();
++        return songs(service().getContentService().getGroup(playlist));
+     }
+ 
+     @Override
+     public void setLiked(@NonNull String videoId, boolean liked) {
++        requireSignedIn();
+         MediaItem item = Video.from(videoId).toMediaItem();
++        requireSignedIn();
+ 
+         if (liked) {
+             service().getMediaItemService().setLike(item);
+@@ -98,11 +121,18 @@ final class TubioMusicAccount implements TubioBridge.AccountProvider {
+ 
+     @Override
+     public void addToPlaylist(@NonNull String playlistId, @NonNull String videoId) {
++        requireSignedIn();
++        MediaItem playlist = mPlaylists.get(playlistId);
++        if (playlist == null || !playlistId.equals(playlist.getPlaylistId())) {
++            throw new IllegalStateException("Select a playlist from this account.");
++        }
++        requireSignedIn();
+         service().getMediaItemService().addToPlaylistObserve(playlistId, videoId).blockingSubscribe();
+     }
+ 
+     @Override
+     public void setSubscribed(@NonNull String channelId, boolean subscribed) {
++        requireSignedIn();
+         if (subscribed) {
+             service().getMediaItemService().subscribe(channelId);
+         } else {
+@@ -110,7 +140,8 @@ final class TubioMusicAccount implements TubioBridge.AccountProvider {
+         }
+     }
+ 
+-    private static List<TubioBridge.AccountItem> songs(MediaGroup group) {
++    private List<TubioBridge.AccountItem> songs(MediaGroup group) {
++        if (!current()) return Collections.emptyList();
+         List<TubioBridge.AccountItem> result = new ArrayList<>();
+         ContentService content = service().getContentService();
+ 
+@@ -121,10 +152,11 @@ final class TubioMusicAccount implements TubioBridge.AccountProvider {
+                 }
+             }
+ 
++            if (!current()) return Collections.emptyList();
+             group = page + 1 < MAX_PAGES ? content.continueGroup(group) : null;
+         }
+ 
+-        return result;
++        return current() ? result : Collections.emptyList();
+     }
+ 
+     private static TubioBridge.AccountItem toAccountItem(String id, MediaItem item) {
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/profiles/ProfilePickerActivity.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/profiles/ProfilePickerActivity.java
+index 2630470e425c4057033750a330930be81fb8f3f6..790a58ca515410fe42dd28f01f88e0ba68b1d0da 100644
+--- a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/profiles/ProfilePickerActivity.java
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/profiles/ProfilePickerActivity.java
+@@ -86,9 +86,7 @@ public class ProfilePickerActivity extends LeanbackActivity implements ProfilePi
+         View guest = addItem(inflater, getString(R.string.tubio_profiles_guest));
+         setupGlass(guest, R.drawable.tubio_profiles_ic_person);
+         guest.setOnClickListener(v -> {
+-            if (presenter.getSelectedAccount() != null) {
+-                presenter.selectAccount(null);
+-            }
++            presenter.selectAccount(null);
+             finish();
+         });
+ 
+diff --git a/smarttubetv/src/main/kotlin/app/tubio/expressive/MelloProfiles.kt b/smarttubetv/src/main/kotlin/app/tubio/expressive/MelloProfiles.kt
+index adcd1d3815f8a7811129d7072e7333df020ec947..23cb2d01b58972c4090a5055e79f4e33b91803da 100644
+--- a/smarttubetv/src/main/kotlin/app/tubio/expressive/MelloProfiles.kt
++++ b/smarttubetv/src/main/kotlin/app/tubio/expressive/MelloProfiles.kt
+@@ -101,7 +101,7 @@ object MelloProfiles {
+                     index = slot,
+                     current = presenter.accounts,
+                     guest = {
+-                        if (presenter.selectedAccount != null) presenter.selectAccount(null)
++                        presenter.selectAccount(null)
+                         host.finish()
+                     },
+                     account = { account ->

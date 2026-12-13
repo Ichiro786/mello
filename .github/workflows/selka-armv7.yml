@@ -69,11 +69,24 @@ jobs:
       - name: Apply pinned Tubio and Selka changes
         working-directory: tubio
         run: |
+          set -euo pipefail
+          (
+            cd ../preview
+            sha256sum -c <<'EOF'
+          bf443ff594e06a3c26e1c8c18209bd582778e514deed4fb663a50a358e8ab0c4  selka-worktree.patch.gz
+          973ceced7dd08ace369f495262413ce85a2b32c1edd6f566079bc2900630563c  mello-profile-core.patch
+          3b867759be52966571a05ca55043bbd5c2721715f6e16901c9c83559c91b0209  mello-profile-tubio.patch
+          EOF
+          )
           git -C MediaServiceCore apply ../patches/MediaServiceCore.patch
           git -C SharedModules apply ../patches/SharedModules.patch
           gzip -dc ../preview/selka-worktree.patch.gz > "$RUNNER_TEMP/selka-worktree.patch"
           git apply --check "$RUNNER_TEMP/selka-worktree.patch"
           git apply "$RUNNER_TEMP/selka-worktree.patch"
+          git -C MediaServiceCore apply --check ../../preview/mello-profile-core.patch
+          git apply --check ../preview/mello-profile-tubio.patch
+          git -C MediaServiceCore apply ../../preview/mello-profile-core.patch
+          git apply ../preview/mello-profile-tubio.patch
 
       - name: Test Kotlin cutover and assemble ARMv7 APK
         working-directory: tubio
