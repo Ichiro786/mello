@@ -1,4 +1,4 @@
-name: Mello Lite ARMv7 (unsigned)
+name: Mello Lite ARMv7 (signed)
 on:
   push:
     branches: ['claude/**']
@@ -70,7 +70,12 @@ jobs:
               --tests 'com.convx.music.OwnedCatalogTest' --tests 'com.convx.music.playback.MusicDownloadLeaseTest' \
               --tests 'com.convx.music.eq.data.EqPresetLedgerTest' --tests 'com.convx.music.playback.smart.MusicMlPolicyTest' \
             :smarttubetv:assembleRelease
-      - name: Test counts and APK inspection (no signing)
+      - name: Test counts, APK inspection and signing
+        env:
+          MELLO_KEYSTORE_BASE64: ${{ secrets.MELLO_KEYSTORE_BASE64 }}
+          MELLO_KEYSTORE_PASSWORD: ${{ secrets.MELLO_KEYSTORE_PASSWORD }}
+          MELLO_KEY_ALIAS: ${{ secrets.MELLO_KEY_ALIAS }}
+          MELLO_KEY_PASSWORD: ${{ secrets.MELLO_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           mkdir -p out
@@ -78,12 +83,20 @@ jobs:
           python3 ../ci/tools/count-tests.py smarttubetv/build/test-results/testReleaseUnitTest music/app/build/test-results/testReleaseUnitTest | tee out/tests.txt | tee -a "$GITHUB_STEP_SUMMARY"
           apk="$(find smarttubetv/build/outputs/apk -name 'Mello-UNSIGNED_*_armeabi-v7a.apk' | head -n1)"
           test -n "$apk"
-          cp "$apk" out/
-          python3 ../ci/tools/verify-lite-apk.py "out/$(basename "$apk")" "$ANDROID_HOME/build-tools/36.0.0" | tee out/apk.json
-          printf '\nAPK: `%s` %s bytes (%.1f MB), unsigned\n' "$(basename "$apk")" "$(stat -c%s "$apk")" "$(echo "$(stat -c%s "$apk")/1000000" | bc -l)" >> "$GITHUB_STEP_SUMMARY"
+          python3 ../ci/tools/verify-lite-apk.py "$apk" "$ANDROID_HOME/build-tools/36.0.0" | tee out/apk.json
+          test -n "$MELLO_KEYSTORE_BASE64" && test -n "$MELLO_KEYSTORE_PASSWORD" && test -n "$MELLO_KEY_ALIAS" && test -n "$MELLO_KEY_PASSWORD"
+          keystore="$RUNNER_TEMP/mello-release.p12"
+          printf '%s' "$MELLO_KEYSTORE_BASE64" | base64 -d > "$keystore"
+          chmod 600 "$keystore"
+          signed="out/$(basename "$apk" | sed 's/Mello-UNSIGNED_/Mello-SIGNED_/')"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -p -f 4 "$apk" "$RUNNER_TEMP/mello-aligned.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$keystore" --ks-key-alias "$MELLO_KEY_ALIAS" --ks-pass env:MELLO_KEYSTORE_PASSWORD --key-pass env:MELLO_KEY_PASSWORD --out "$signed" "$RUNNER_TEMP/mello-aligned.apk"
+          rm -f "$keystore" "$RUNNER_TEMP/mello-aligned.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$signed" | tee out/signing.txt
+          printf '\nAPK: `%s` %s bytes (%.1f MB), signed\n' "$(basename "$signed")" "$(stat -c%s "$signed")" "$(echo "$(stat -c%s "$signed")/1000000" | bc -l)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mello-lite-armv7-UNSIGNED-${{ matrix.build }}
+          name: mello-lite-armv7-SIGNED-${{ matrix.build }}
           path: src/out/
           if-no-files-found: error
           retention-days: 14
