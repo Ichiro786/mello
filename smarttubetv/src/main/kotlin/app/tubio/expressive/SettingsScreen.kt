@@ -1,5 +1,6 @@
 package app.tubio.expressive
 
+import com.liskovsoft.smartyoutubetv2.tv.BuildConfig
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -328,8 +329,15 @@ private fun ColumnScope.SettingDetails(
                     AccountSettingsPresenter.instance(activity).show()
                 }
             }
-            Setting.About -> Link("All settings", "Open the classic settings, including About and licenses") {
-                dispatch(TvAction.LegacySettings)
+            Setting.About -> {
+                Link("All settings", "Open the classic settings, including About and licenses") {
+                    dispatch(TvAction.LegacySettings)
+                }
+                if (BuildConfig.MELLO_DIAGNOSTICS) {
+                    Link("Diagnostics", "Device report, History audit and player measurements", false) {
+                        activity.startActivity(android.content.Intent(activity, app.mello.diagnostics.DiagnosticsActivity::class.java))
+                    }
+                }
             }
             Setting.Sponsor -> Unit
         }

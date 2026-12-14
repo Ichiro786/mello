@@ -58,6 +58,12 @@ jobs:
       - name: Unit tests and unsigned Lite release assembly
         run: |
           set -euo pipefail
+          extra=()
+          if [[ "${{ matrix.build }}" == change ]]; then
+            # Phase 0/1: diagnostics screen and the Media3 spike route, plus their tests.
+            extra=(-PmelloDiagnostics=true :core-player:testReleaseUnitTest
+              :smarttubetv:testReleaseUnitTest --tests 'app.mello.diagnostics.*Test')
+          fi
           gradle --console=plain --no-configuration-cache --max-workers=2 \
             '-Dorg.gradle.jvmargs=-Xmx5g -XX:+UseParallelGC' -Pkotlin.compiler.execution.strategy=in-process \
             -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000 \
@@ -69,7 +75,7 @@ jobs:
               --tests 'com.convx.music.di.MusicStoreRegistryTest' --tests 'com.convx.music.OwnedTvAccountTest' \
               --tests 'com.convx.music.OwnedCatalogTest' --tests 'com.convx.music.playback.MusicDownloadLeaseTest' \
               --tests 'com.convx.music.eq.data.EqPresetLedgerTest' --tests 'com.convx.music.playback.smart.MusicMlPolicyTest' \
-            :smarttubetv:assembleRelease
+            "${extra[@]}" :smarttubetv:assembleRelease
       - name: Test counts, APK inspection and signing
         env:
           MELLO_KEYSTORE_BASE64: ${{ secrets.MELLO_KEYSTORE_BASE64 }}
@@ -80,7 +86,15 @@ jobs:
           set -euo pipefail
           mkdir -p out
           echo "### ${{ matrix.build }}" >> "$GITHUB_STEP_SUMMARY"
-          python3 ../ci/tools/count-tests.py smarttubetv/build/test-results/testReleaseUnitTest music/app/build/test-results/testReleaseUnitTest | tee out/tests.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          results=(smarttubetv/build/test-results/testReleaseUnitTest music/app/build/test-results/testReleaseUnitTest)
+          [[ -d core/player/build/test-results/testReleaseUnitTest ]] && results+=(core/player/build/test-results/testReleaseUnitTest)
+          python3 ../ci/tools/count-tests.py "${results[@]}" | tee out/tests.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          # JUnit XML and HTML reports travel with the APK.
+          mkdir -p out/test-reports
+          for d in "${results[@]}"; do mod="${d%%/build/*}"; mkdir -p "out/test-reports/${mod//\//_}"; cp "$d"/*.xml "out/test-reports/${mod//\//_}/"; done
+          for d in smarttubetv music/app core/player; do
+            [[ -d "$d/build/reports/tests/testReleaseUnitTest" ]] && cp -r "$d/build/reports/tests/testReleaseUnitTest" "out/test-reports/${d//\//_}-html"
+          done
           apk="$(find smarttubetv/build/outputs/apk -name 'Mello-UNSIGNED_*_armeabi-v7a.apk' | head -n1)"
           test -n "$apk"
           python3 ../ci/tools/verify-lite-apk.py "$apk" "$ANDROID_HOME/build-tools/36.0.0" | tee out/apk.json
@@ -101,3 +115,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+  gates:
+    # Phase 0 gates: APK size against the main baseline, and the deletion-gate ledger (report only).
+    needs: lite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: mello-lite-armv7-SIGNED-*
+          path: artifacts
+      - name: APK size gate
+        run: python3 tools/size-gate.py artifacts/mello-lite-armv7-SIGNED-baseline artifacts/mello-lite-armv7-SIGNED-change | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Deletion gates (report only)
+        run: python3 tools/deletion-gates.py | tee -a "$GITHUB_STEP_SUMMARY"

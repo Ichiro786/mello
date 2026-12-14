@@ -1,0 +1,61 @@
+package app.mello.player.metrics
+
+import android.os.SystemClock
+import androidx.media3.common.Format
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.DecoderReuseEvaluation
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+
+/** Feeds a [PlaybackSession] from a Media3 player. */
+class Media3SessionListener(private val session: PlaybackSession) : AnalyticsListener {
+    private fun now() = SystemClock.elapsedRealtime()
+
+    override fun onRenderedFirstFrame(eventTime: AnalyticsListener.EventTime, output: Any, renderTimeMs: Long) =
+        session.onFirstFrame(now())
+
+    override fun onPlaybackStateChanged(eventTime: AnalyticsListener.EventTime, state: Int) {
+        when (state) {
+            Player.STATE_BUFFERING -> session.onBuffering(now())
+            Player.STATE_READY -> session.onReady(now())
+        }
+    }
+
+    override fun onPositionDiscontinuity(
+        eventTime: AnalyticsListener.EventTime,
+        oldPosition: Player.PositionInfo,
+        newPosition: Player.PositionInfo,
+        reason: Int,
+    ) {
+        if (reason == Player.DISCONTINUITY_REASON_SEEK) session.onSeek(now())
+    }
+
+    override fun onDroppedVideoFrames(eventTime: AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) =
+        session.onDroppedFrames(droppedFrames)
+
+    override fun onVideoDecoderInitialized(
+        eventTime: AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long,
+    ) {
+        session.videoDecoder = decoderName
+    }
+
+    override fun onAudioDecoderInitialized(
+        eventTime: AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long,
+    ) {
+        session.audioDecoder = decoderName
+    }
+
+    override fun onVideoInputFormatChanged(eventTime: AnalyticsListener.EventTime, format: Format, decoderReuseEvaluation: DecoderReuseEvaluation?) {
+        session.videoCodec = format.codecs ?: format.sampleMimeType
+        session.width = format.width
+        session.height = format.height
+        session.frameRate = format.frameRate
+    }
+
+    override fun onAudioInputFormatChanged(eventTime: AnalyticsListener.EventTime, format: Format, decoderReuseEvaluation: DecoderReuseEvaluation?) {
+        session.audioCodec = format.codecs ?: format.sampleMimeType
+    }
+
+    override fun onPlayerError(eventTime: AnalyticsListener.EventTime, error: PlaybackException) =
+        session.onError(error.errorCodeName)
+}

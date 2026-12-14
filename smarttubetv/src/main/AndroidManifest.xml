@@ -235,6 +235,17 @@
 
         <!-- Remove to fix Sony wake up bug? android:turnScreenOn="true" -->
 
+        <!-- Phase 0/1 diagnostics (does nothing unless built with -PmelloDiagnostics=true). -->
+        <activity
+            android:name="app.mello.diagnostics.DiagnosticsActivity"
+            android:exported="false"
+            android:theme="@style/App.Theme.Leanback.Player"/>
+        <activity
+            android:name="app.mello.diagnostics.PlayerSpikeActivity"
+            android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
+            android:theme="@style/App.Theme.Leanback.Player"/>
+
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity"
             android:launchMode="singleInstance"

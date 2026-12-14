@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.MelloSourceMix;
 import android.os.Build.VERSION;
 
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
@@ -310,26 +311,33 @@ public class VideoLoaderController extends BasePlayerController {
 
             // 18+ video or the video is hidden/removed
             player.showOverlay(true);
+            MelloSourceMix.record("UNPLAYABLE", formatInfo.isLive());
             loadNextVideo(5_000);
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats() && !preferSabrLive(formatInfo)) {
             Log.d(TAG, "Loading regular video in dash format...");
 
             if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats()) {
+                MelloSourceMix.record("MERGED_DASH_HLS", formatInfo.isLive());
                 player.openMerged(formatInfo, formatInfo.getHlsManifestUrl());
             } else {
+                MelloSourceMix.record("DASH_FORMATS", formatInfo.isLive());
                 player.openDash(formatInfo);
             }
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsSabrFormats()) {
             Log.d(TAG, "Loading video in sabr format...");
+            MelloSourceMix.record("SABR", formatInfo.isLive());
             player.openSabr(formatInfo);
         } else if (acceptDashLive(formatInfo)) {
             Log.d(TAG, "Loading live video (current or past live stream) in dash format...");
+            MelloSourceMix.record("LIVE_DASH_URL", formatInfo.isLive());
             player.openDashUrl(formatInfo.getDashManifestUrl());
         } else if (formatInfo.isLive() && formatInfo.containsHlsUrl()) {
             Log.d(TAG, "Loading live video (current or past live stream) in hls format...");
+            MelloSourceMix.record("LIVE_HLS", formatInfo.isLive());
             player.openHlsUrl(formatInfo.getHlsManifestUrl());
         } else if (formatInfo.containsUrlFormats()) {
             Log.d(TAG, "Loading url list video. This is always LQ...");
+            MelloSourceMix.record("URL_LIST", formatInfo.isLive());
             player.openUrlList(formatInfo.createUrlList());
         } else {
             Log.d(TAG, "Empty format info received. Seems future live translation. No video data to pass to the player.");
@@ -338,6 +346,7 @@ public class VideoLoaderController extends BasePlayerController {
             mSuggestionsController.loadSuggestions(getVideo());
             bgImageUrl = getVideo().getBackgroundUrl();
             player.showOverlay(true);
+            MelloSourceMix.record("NONE_RETRY", formatInfo.isLive());
             reloadVideo(30 * 1_000);
         }
 

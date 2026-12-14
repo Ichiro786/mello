@@ -69,3 +69,7 @@ include ':account-core'
 project(':account-core').projectDir = file('music/feature/account/domain')
 include ':design-system'
 project(':design-system').projectDir = file('music/core/design-system')
+
+// Mello Media3 player core (Phase 1 spike)
+include ':core-player'
+project(':core-player').projectDir = file('core/player')

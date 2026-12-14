@@ -532,7 +532,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         DefaultRenderersFactory renderersFactory = new CustomOverridesRenderersFactory(getContext());
         mPlayer = mPlayerInitializer.createPlayer(getContext(), renderersFactory, trackSelector);
         // Counters only (TTFF, rebuffers, dropped frames, seek time, decoder): adb logcat -s MelloPerf
-        mPlayer.addAnalyticsListener(app.tubio.expressive.MelloPerf.playbackListener());
+        mPlayer.addAnalyticsListener(app.tubio.expressive.MelloPerf.playbackListener(getContext()));
+        app.tubio.expressive.MelloPerf.attachLegacyPlayer(mPlayer);
 
         mExoPlayerController.setPlayer(mPlayer);
     }

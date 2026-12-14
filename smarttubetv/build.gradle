@@ -61,6 +61,9 @@ android {
         buildConfigField "boolean", "EXPRESSIVE_WATCH", "false"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
+        // Phase 0/1 diagnostics screen and Media3 spike route; off unless -PmelloDiagnostics=true.
+        buildConfigField "boolean", "MELLO_DIAGNOSTICS", (providers.gradleProperty("melloDiagnostics").getOrElse("false") == "true").toString()
+        buildConfigField "String", "GIT_COMMIT", "\"" + (System.getenv("GITHUB_SHA") ?: "local").take(12).replaceAll("[^0-9a-zA-Z]", "") + "\""
 
         // More info: http://myhexaville.com/2017/03/10/android-multidex/
         // Additionally, you should extend your application from MultiDexApplication
@@ -184,6 +187,7 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:' + espressoVersion
 
     implementation project(':music')
+    implementation project(':core-player')
     implementation project(':design-system')
     implementation 'androidx.compose.foundation:foundation:1.12.1'
     implementation 'androidx.compose.animation:animation:1.12.1'

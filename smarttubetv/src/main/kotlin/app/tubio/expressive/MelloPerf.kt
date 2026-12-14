@@ -1,6 +1,8 @@
 package app.tubio.expressive
 
 import android.app.Activity
+import android.content.Context
+import android.os.Debug
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -15,6 +17,10 @@ import com.google.android.exoplayer2.Format
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.analytics.AnalyticsListener
 import com.google.android.exoplayer2.analytics.AnalyticsListener.EventTime
+import com.google.android.exoplayer2.SimpleExoPlayer
+import com.liskovsoft.smartyoutubetv2.common.misc.MelloSourceMix
+import com.liskovsoft.smartyoutubetv2.tv.BuildConfig
+import java.lang.ref.WeakReference
 
 /**
  * On-device measurement for the TV checklist. Everything here is counters and durations:
@@ -35,7 +41,8 @@ object MelloPerf {
             list.addLast(line)
             while (list.size > KEEP) list.removeFirst()
         }
-        Log.i(TAG, line)
+        // Log.println: release builds strip Log.i/d/v (proguard-rules.pro). These lines are counters only.
+        Log.println(Log.INFO, TAG, line)
     }
 
     /** Last few summaries, newest last, for Settings > About. */
@@ -90,20 +97,52 @@ object MelloPerf {
 
     // ---------------- Playback ----------------
 
-    @JvmStatic fun playbackListener(): AnalyticsListener = PlaybackListener()
+    @JvmStatic fun playbackListener(): AnalyticsListener = PlaybackListener(null)
 
-    private class PlaybackListener : AnalyticsListener {
+    /** Diagnostics builds also keep each session, in the engine-neutral form shared with Media3. */
+    @JvmStatic fun playbackListener(context: Context?): AnalyticsListener = PlaybackListener(context?.applicationContext)
+
+    /** The bench names the next legacy session after its reference entry; user playback is "user". */
+    @Volatile @JvmStatic var nextLabel: String? = null
+
+    /** The legacy player, for the bench's scripted seeks. Weak: the player owns its lifetime. */
+    @Volatile private var legacyPlayer: WeakReference<SimpleExoPlayer>? = null
+    @JvmStatic fun attachLegacyPlayer(player: SimpleExoPlayer?) { legacyPlayer = player?.let { WeakReference(it) } }
+    @JvmStatic fun legacyPlayer(): SimpleExoPlayer? = legacyPlayer?.get()
+
+    /** The legacy session in progress (diagnostics builds), read by the bench. */
+    @Volatile @JvmStatic var currentShared: app.mello.player.metrics.PlaybackSession? = null
+        private set
+
+    private class PlaybackListener(private val context: Context?) : AnalyticsListener {
         private val session = PlaybackSession()
+        private var shared: app.mello.player.metrics.PlaybackSession? = null
         private var lastState = Player.STATE_IDLE
+
+        private fun startShared(now: Long) {
+            if (context == null || !BuildConfig.MELLO_DIAGNOSTICS) return
+            shared = app.mello.player.metrics.PlaybackSession("legacy", nextLabel ?: "user", now).also {
+                it.sourceKind = MelloSourceMix.lastKind()
+                currentShared = it
+            }
+            nextLabel = null
+        }
 
         private fun flush() {
             session.summary()?.let { remember(playback, it) }
+            val s = shared ?: return
+            shared = null
+            if (currentShared === s) currentShared = null
+            s.pssKb = Debug.getPss()
+            s.close(SystemClock.elapsedRealtime())
+            context?.let { app.mello.diagnostics.DiagnosticsStore.addSession(it, s.toMap()) }
         }
 
         override fun onTimelineChanged(eventTime: EventTime, reason: Int) {
             if (reason == Player.TIMELINE_CHANGE_REASON_RESET) {
                 flush()
                 session.start(eventTime.realtimeMs)
+                startShared(eventTime.realtimeMs)
             }
         }
 
@@ -112,30 +151,60 @@ object MelloPerf {
             if (playbackState == Player.STATE_BUFFERING && (lastState == Player.STATE_IDLE || lastState == Player.STATE_ENDED)) {
                 flush()
                 session.start(now)
+                startShared(now)
             }
             when (playbackState) {
-                Player.STATE_BUFFERING -> session.buffering(now)
-                Player.STATE_READY -> session.ready(now)
+                Player.STATE_BUFFERING -> { session.buffering(now); shared?.onBuffering(now) }
+                Player.STATE_READY -> { session.ready(now); shared?.onReady(now) }
                 Player.STATE_ENDED, Player.STATE_IDLE -> flush()
             }
             lastState = playbackState
         }
 
-        override fun onRenderedFirstFrame(eventTime: EventTime, surface: Surface?) = session.firstFrame(eventTime.realtimeMs)
-        override fun onSeekStarted(eventTime: EventTime) = session.seekStarted(eventTime.realtimeMs)
+        override fun onRenderedFirstFrame(eventTime: EventTime, surface: Surface?) {
+            session.firstFrame(eventTime.realtimeMs)
+            shared?.onFirstFrame(eventTime.realtimeMs)
+        }
+        override fun onSeekStarted(eventTime: EventTime) {
+            session.seekStarted(eventTime.realtimeMs)
+            shared?.onSeek(eventTime.realtimeMs)
+        }
         // A seek inside the buffer never leaves READY, so close it when the player reports it.
         override fun onSeekProcessed(eventTime: EventTime) {
-            if (lastState == Player.STATE_READY) session.ready(eventTime.realtimeMs)
+            if (lastState == Player.STATE_READY) {
+                session.ready(eventTime.realtimeMs)
+                shared?.onReady(eventTime.realtimeMs)
+            }
         }
-        override fun onDroppedVideoFrames(eventTime: EventTime, droppedFrames: Int, elapsedMs: Long) = session.dropped(droppedFrames)
+        override fun onDroppedVideoFrames(eventTime: EventTime, droppedFrames: Int, elapsedMs: Long) {
+            session.dropped(droppedFrames)
+            shared?.onDroppedFrames(droppedFrames)
+        }
         override fun onDecoderInitialized(eventTime: EventTime, trackType: Int, decoderName: String, initializationDurationMs: Long) {
-            if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO) session.decoder(decoderName, initializationDurationMs)
+            if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO) {
+                session.decoder(decoderName, initializationDurationMs)
+                shared?.videoDecoder = decoderName
+            } else if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_AUDIO) {
+                shared?.audioDecoder = decoderName
+            }
         }
         override fun onDecoderInputFormatChanged(eventTime: EventTime, trackType: Int, format: Format) {
-            if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO) session.format(format.height, format.frameRate)
+            if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO) {
+                session.format(format.height, format.frameRate)
+                shared?.apply {
+                    videoCodec = format.codecs ?: format.sampleMimeType
+                    width = format.width
+                    height = format.height
+                    frameRate = format.frameRate
+                }
+            } else if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_AUDIO) {
+                shared?.audioCodec = format.codecs ?: format.sampleMimeType
+            }
         }
         override fun onPlayerError(eventTime: EventTime, error: ExoPlaybackException) {
             session.error(error.type)
+            // The 2.10 type only (SOURCE/RENDERER/UNEXPECTED...): its message can carry URLs.
+            shared?.onError("TYPE_" + error.type)
             flush()
         }
     }
