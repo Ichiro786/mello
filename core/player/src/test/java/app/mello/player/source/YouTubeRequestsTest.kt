@@ -10,8 +10,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+// Robolectric has no runtime for compileSdk 37 yet.
+@Config(sdk = [34])
 class YouTubeRequestsTest {
     private val media = Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback?itag=137")
 

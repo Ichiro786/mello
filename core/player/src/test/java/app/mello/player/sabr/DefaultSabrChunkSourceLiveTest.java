@@ -200,7 +200,13 @@ public class DefaultSabrChunkSourceLiveTest {
         long startNs = System.nanoTime();
 
         try {
-            ((ContainerMediaChunk) chunk).load();
+            // Media3 chunks write to the output the sample stream gives them; the upstream fails before any sample.
+            ContainerMediaChunk media = (ContainerMediaChunk) chunk;
+            media.init(new androidx.media3.exoplayer.source.chunk.BaseMediaChunkOutput(
+                    new int[] {C.TRACK_TYPE_AUDIO},
+                    new androidx.media3.exoplayer.source.SampleQueue[] {
+                            androidx.media3.exoplayer.source.SampleQueue.createWithoutDrm(new androidx.media3.exoplayer.upstream.DefaultAllocator(true, 65536))}));
+            media.load();
             fail();
         } catch (IOException expected) {
             // the upstream's

@@ -31,12 +31,15 @@ class PlaybackSessionTest {
         val s = PlaybackSession("legacy", "vp9-vod", 0)
         s.onError("ERROR_CODE_IO_BAD_HTTP_STATUS")
         val keys = s.toMap().keys
-        assertFalse(keys.any { it.contains("id", ignoreCase = true) || it.contains("url", ignoreCase = true) || it.contains("title", ignoreCase = true) })
+        // Words, not substrings: "videoDecoder" is fine, "videoId", "url" or "title" are not.
+        val words = keys.flatMap { k -> k.split(Regex("(?=[A-Z])")).map { it.lowercase() } }
+        assertFalse(words.any { it in setOf("id", "url", "uri", "title", "account", "email", "token", "cookie") })
     }
 
     @Test fun percentiles() {
-        assertEquals(-1, PlaybackSession.percentile(emptyList(), 50))
-        assertEquals(3, PlaybackSession.percentile(listOf(5, 1, 3), 50))
-        assertEquals(10, PlaybackSession.percentile((1L..10L).toList(), 90))
+        assertEquals(-1L, PlaybackSession.percentile(emptyList(), 50))
+        assertEquals(3L, PlaybackSession.percentile(listOf(5L, 1L, 3L), 50))
+        assertEquals(9L, PlaybackSession.percentile((1L..10L).toList(), 90))
+        assertEquals(10L, PlaybackSession.percentile((1L..10L).toList(), 100))
     }
 }
