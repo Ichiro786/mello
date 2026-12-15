@@ -125,6 +125,8 @@ android {
     }
 
     packagingOptions {
+        // .proto sources that protobuf-lite modules carry as resources; not used at runtime.
+        exclude 'sabr/**/*.proto'
         exclude 'META-INF/CONTRIBUTORS.md'
         exclude 'META-INF/LICENSE.md'
         exclude 'META-INF/NOTICE.md'
