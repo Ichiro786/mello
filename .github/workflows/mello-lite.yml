@@ -59,17 +59,19 @@ jobs:
         run: |
           set -euo pipefail
           extra=()
+          app_tests=(--tests 'app.tubio.expressive.*Test')
           if [[ "${{ matrix.build }}" == change ]]; then
-            # Phase 0/1: diagnostics screen and the Media3 spike route, plus their tests.
-            extra=(-PmelloDiagnostics=true :core-player:testReleaseUnitTest
-              :smarttubetv:testReleaseUnitTest --tests 'app.mello.diagnostics.*Test')
+            # Phase 0/1: diagnostics screen and the Media3 spike route, plus their tests. One
+            # filter list per task: a second mention of the same task would replace the first.
+            extra=(-PmelloDiagnostics=true :core-player:testReleaseUnitTest)
+            app_tests+=(--tests 'app.mello.diagnostics.*Test')
           fi
           gradle --console=plain --no-configuration-cache --max-workers=2 \
             '-Dorg.gradle.jvmargs=-Xmx5g -XX:+UseParallelGC' -Pkotlin.compiler.execution.strategy=in-process \
             -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000 \
             -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false -PmelloUnsignedRelease=true \
             -PexpressiveTv=true -PexpressiveWatch=true -PtubioArmv7=true \
-            :smarttubetv:testReleaseUnitTest --tests 'app.tubio.expressive.*Test' \
+            :smarttubetv:testReleaseUnitTest "${app_tests[@]}" \
             :music:testReleaseUnitTest --tests 'com.convx.music.ui.tubio.MusicHandoffTest' \
               --tests 'com.convx.music.playback.PlaybackSnapshotOwnerTest' --tests 'com.convx.music.playback.MusicLifetimeTest' \
               --tests 'com.convx.music.di.MusicStoreRegistryTest' --tests 'com.convx.music.OwnedTvAccountTest' \
@@ -129,6 +131,8 @@ jobs:
           pattern: mello-lite-armv7-SIGNED-*
           path: artifacts
       - name: APK size gate
-        run: python3 tools/size-gate.py artifacts/mello-lite-armv7-SIGNED-baseline artifacts/mello-lite-armv7-SIGNED-change | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: set -o pipefail; python3 tools/size-gate.py artifacts/mello-lite-armv7-SIGNED-baseline artifacts/mello-lite-armv7-SIGNED-change | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Deletion gates (report only)
-        run: python3 tools/deletion-gates.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: set -o pipefail; python3 tools/deletion-gates.py | tee -a "$GITHUB_STEP_SUMMARY"
