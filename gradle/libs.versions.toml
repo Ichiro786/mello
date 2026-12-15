@@ -127,7 +127,7 @@ media3-cast = { module = "androidx.media3:media3-cast", version.ref = "media3" }
 media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
 media3-dash = { module = "androidx.media3:media3-exoplayer-dash", version.ref = "media3" }
 media3-test-utils = { module = "androidx.media3:media3-test-utils", version.ref = "media3" }
-nextlib-media3ext = { module = "io.github.anilbeesetti:nextlib-media3ext", version = "1.11.1-0.19.0" }
+nextlib-media3ext = { module = "io.github.anilbeesetti:nextlib-media3ext", version = "1.11.0-0.14.0" }
 
 mediarouter = { module = "androidx.mediarouter:mediarouter", version.ref = "mediarouter" }
 cast-framework = { module = "com.google.android.gms:play-services-cast-framework", version.ref = "castFramework" }
