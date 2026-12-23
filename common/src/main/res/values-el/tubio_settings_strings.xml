@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Γραμμή καρτελών επάνω</string>
     <string name="tubio_settings_card_size">Μέγεθος καρτών</string>
     <string name="tubio_remote_vpn_title">Υπάρχει ενεργό VPN σε αυτή την τηλεόραση</string>
-    <string name="tubio_remote_vpn_hint">Όσο είναι ενεργό το VPN, τα τηλέφωνα ίσως δεν βρίσκουν αυτή την τηλεόραση στο μενού μετάδοσης. Στην εφαρμογή VPN εξαιρέστε το Tubio (split tunneling) ή επιτρέψτε συνδέσεις LAN. Η σύνδεση με κωδικό τηλεόρασης λειτουργεί πάντα.</string>
+    <string name="tubio_remote_vpn_hint">Όσο είναι ενεργό το VPN, τα τηλέφωνα ίσως δεν βρίσκουν αυτή την τηλεόραση στο μενού μετάδοσης. Στην εφαρμογή VPN εξαιρέστε το Mello (split tunneling) ή επιτρέψτε συνδέσεις LAN. Η σύνδεση με κωδικό τηλεόρασης λειτουργεί πάντα.</string>
 </resources>

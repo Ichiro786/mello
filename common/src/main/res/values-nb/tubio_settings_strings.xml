@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Fanelinje øverst</string>
     <string name="tubio_settings_card_size">Kortstørrelse</string>
     <string name="tubio_remote_vpn_title">En VPN er aktiv på denne TV-en</string>
-    <string name="tubio_remote_vpn_hint">Mens VPN er på, finner telefoner kanskje ikke denne TV-en i cast-menyen. Ekskluder Tubio i VPN-appen (delt tunnelering) eller tillat LAN-tilkoblinger. Kobling med en TV-kode fungerer alltid.</string>
+    <string name="tubio_remote_vpn_hint">Mens VPN er på, finner telefoner kanskje ikke denne TV-en i cast-menyen. Ekskluder Mello i VPN-appen (delt tunnelering) eller tillat LAN-tilkoblinger. Kobling med en TV-kode fungerer alltid.</string>
 </resources>

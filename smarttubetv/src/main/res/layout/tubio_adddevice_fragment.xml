@@ -21,7 +21,7 @@
             android:layout_height="34dp"
             android:adjustViewBounds="true"
             android:importantForAccessibility="no"
-            android:src="@mipmap/app_logo"/>
+            android:src="@drawable/selka_mark"/>
 
         <TextView
             style="@style/Tubio.Text.LargeTitle"

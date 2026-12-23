@@ -1,42 +1,39 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.signin;
 
-import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
+import androidx.compose.ui.platform.ComposeView;
+import androidx.compose.ui.platform.ViewCompositionStrategy;
 import androidx.fragment.app.Fragment;
 
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
-import com.liskovsoft.smartyoutubetv2.tv.R;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.ConvxMotion;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.TubioFocus;
+
+import app.tubio.expressive.MelloSignInHost;
+import app.tubio.expressive.SignInActions;
+import app.tubio.expressive.SignInModel;
 
 /**
- * Tubio sign-in. QR code (drawn on device) on the left, URL + code chips on the right.
- * Reached only when the user adds a profile ("+" in Who's watching, or Settings > Accounts > Add account).
+ * Mello account linking: a Compose screen with a large on-device QR code, the code and URL
+ * as a fallback, and waiting, success, expiry and error states with Retry and Cancel.
+ * Reached from Profiles ("Add account") and Settings > Accounts. Cancel and Back return there.
+ * The code lives only in {@link SignInModel} memory; it is never logged or saved.
  */
-public class SignInFragment extends Fragment implements SignInView {
+public class SignInFragment extends Fragment implements SignInView, SignInActions {
+    private final Handler mMain = new Handler(Looper.getMainLooper());
+    private final SignInModel mModel = new SignInModel();
     private SignInPresenter mSignInPresenter;
-    private String mFullSignInUrl;
-    private View mRoot;
-    private ImageView mQrView;
-    private TextView mUrlView;
-    private LinearLayout mCodeView;
-    private TextView mStatusView;
-    private View mSpinner;
+    private Runnable mOnSignedIn;
+    private boolean mFinished;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -48,34 +45,9 @@ public class SignInFragment extends Fragment implements SignInView {
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.tubio_signin_fragment, container, false);
-
-        mRoot = view.findViewById(R.id.tubio_signin_root);
-        mQrView = view.findViewById(R.id.tubio_signin_qr);
-        mUrlView = view.findViewById(R.id.tubio_signin_url);
-        mCodeView = view.findViewById(R.id.tubio_signin_code);
-        mStatusView = view.findViewById(R.id.tubio_signin_status);
-        mSpinner = view.findViewById(R.id.tubio_signin_spinner);
-
-        View cancel = view.findViewById(R.id.tubio_signin_cancel);
-        View browser = view.findViewById(R.id.tubio_signin_browser);
-        TubioFocus.attach(cancel, TubioFocus.SCALE_PILL);
-        TubioFocus.attach(browser, TubioFocus.SCALE_PILL);
-        cancel.setOnClickListener(v -> mSignInPresenter.onActionClicked());
-        browser.setOnClickListener(v -> {
-            if (mFullSignInUrl != null) {
-                Utils.openLinkExt(getContext(), mFullSignInUrl);
-            }
-        });
-        browser.setVisibility(View.GONE); // shown once there is a link to open
-        cancel.requestFocus();
-
-        // Nothing code-related is visible until a real code arrives
-        mQrView.setVisibility(View.INVISIBLE);
-
-        mRoot.setAlpha(0f);
-        ConvxMotion.animateFade(mRoot, 1f, ConvxMotion.fadeInDurationMs());
-
+        ComposeView view = new ComposeView(requireContext());
+        view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed.INSTANCE);
+        MelloSignInHost.setContent(view, requireActivity(), mModel, this);
         return view;
     }
 
@@ -83,14 +55,27 @@ public class SignInFragment extends Fragment implements SignInView {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
+        mModel.request();
         mSignInPresenter.onViewInitialized();
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
+        mMain.removeCallbacksAndMessages(null);
         mSignInPresenter.onViewDestroyed();
     }
+
+    private void onMain(Runnable action) {
+        if (Looper.myLooper() == Looper.getMainLooper()) action.run();
+        else mMain.post(action);
+    }
+
+    private boolean alive() {
+        return isAdded() && getActivity() != null && !getActivity().isFinishing();
+    }
+
+    // ----- SignInView (presenter → screen) -----
 
     @Override
     public void showCode(String userCode, String signInUrl) {
@@ -99,74 +84,71 @@ public class SignInFragment extends Fragment implements SignInView {
 
     @Override
     public void showCode(String userCode, String signInUrl, String fullSignInUrl) {
-        if (getContext() == null || mRoot == null || TextUtils.isEmpty(userCode)) {
-            return;
-        }
-
-        if (TextUtils.isEmpty(signInUrl)) {
-            // Presenter reports errors as (message, "")
-            mSpinner.setVisibility(View.GONE);
-            mStatusView.setText(userCode);
-            return;
-        }
-
-        mFullSignInUrl = fullSignInUrl != null ? fullSignInUrl : signInUrl;
-
-        mUrlView.setText(signInUrl.replaceFirst("^https?://", "").replaceFirst("^www\\.", ""));
-        setCodeChips(userCode);
-
-        Bitmap qr = TubioQrCode.encode(mFullSignInUrl);
-        if (qr != null) {
-            BitmapDrawable drawable = new BitmapDrawable(getResources(), qr);
-            drawable.setFilterBitmap(false); // crisp modules when scaled up
-            mQrView.setImageDrawable(drawable);
-            mQrView.setAlpha(0f);
-            mQrView.setVisibility(View.VISIBLE);
-            ConvxMotion.animateArtworkReveal(mQrView, 1f);
-        }
-
-        mSpinner.setVisibility(View.VISIBLE);
-        mStatusView.setText(R.string.tubio_signin_waiting);
-
-        View browser = getView() != null ? getView().findViewById(R.id.tubio_signin_browser) : null;
-        if (browser != null) {
-            browser.setVisibility(View.VISIBLE);
-        }
+        onMain(() -> {
+            if (!alive()) return;
+            if (TextUtils.isEmpty(signInUrl) || TextUtils.isEmpty(userCode)) {
+                // Presenters report errors as (message, ""). The message is not shown: it can
+                // carry request details. Offline is the one cause a viewer can fix from here.
+                mModel.failed(MelloSignInHost.online(getContext()));
+                return;
+            }
+            mModel.code(userCode, signInUrl, fullSignInUrl);
+        });
     }
 
-    private void setCodeChips(String userCode) {
-        mCodeView.removeAllViews();
-
-        String[] groups = userCode.trim().split("[\\s\\-]+");
-        float density = getResources().getDisplayMetrics().density;
-
-        for (String group : groups) {
-            if (group.isEmpty()) {
-                continue;
+    @Override
+    public void showSignedIn(Runnable done) {
+        onMain(() -> {
+            if (!alive()) {
+                done.run();
+                return;
             }
-            TextView chip = new TextView(getContext());
-            chip.setText(group);
-            chip.setTextSize(26);
-            chip.setLetterSpacing(0.14f);
-            chip.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-            chip.setTextColor(ContextCompat.getColor(getContext(), R.color.tubio_text_primary));
-            chip.setGravity(Gravity.CENTER);
-            chip.setBackgroundResource(R.drawable.tubio_glass_pill);
-            int padH = (int) (16 * density);
-            int padV = (int) (8 * density);
-            chip.setPadding(padH, padV, padH, padV);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            int margin = (int) (5 * density);
-            lp.setMargins(margin, 0, margin, 0);
-            mCodeView.addView(chip, lp);
-        }
+            mOnSignedIn = done;
+            mModel.completed();
+        });
     }
 
     @Override
     public void close() {
-        if (getActivity() != null) {
-            getActivity().finish();
-        }
+        onMain(() -> {
+            if (getActivity() != null) {
+                getActivity().finish();
+            }
+        });
+    }
+
+    // ----- SignInActions (screen → presenter) -----
+
+    @Override
+    public void retry() {
+        mModel.request();
+        mSignInPresenter.retry();
+    }
+
+    @Override
+    public void cancel() {
+        mSignInPresenter.stopWaiting();
+        mSignInPresenter.onActionClicked();
+    }
+
+    @Override
+    public void openOnTv(@NonNull String url) {
+        Utils.openLinkExt(getContext(), url);
+    }
+
+    @Override
+    public void expired() {
+        // The screen no longer offers this code: stop polling for it.
+        mSignInPresenter.stopWaiting();
+    }
+
+    @Override
+    public void finished() {
+        if (mFinished) return;
+        mFinished = true;
+        Runnable done = mOnSignedIn;
+        mOnSignedIn = null;
+        if (done != null) done.run();
+        else close();
     }
 }

@@ -318,7 +318,7 @@ private fun MoreResults(
         }
         if (feed.cards.isEmpty()) {
             Spacer(Modifier.height(22.dp))
-            if (feed.loading) Text("Loading…", color = TvColors.Secondary)
+            if (feed.loading) MelloLoadingRow("Loading…")
             else MoreRetry(feed.failed, Modifier.focusRequester(retry).leftToRail()
                 .onFocusChanged { if (it.isFocused) returnToRetry = true }
                 .focusProperties {
@@ -418,7 +418,7 @@ private fun Modifier.moreSelectable(focus: (Boolean) -> Unit, open: () -> Unit):
 
 @Composable
 private fun moreFocus(focused: Boolean) = animateFloatAsState(
-    if (focused) 1f else 0f, tween(if (ValueAnimator.areAnimatorsEnabled()) 115 else 0,
+    if (focused) 1f else 0f, tween(if (MelloMotion.animate()) 115 else 0,
         easing = CubicBezierEasing(.05f, .7f, .1f, 1f)), label = "Category focus",
 )
 

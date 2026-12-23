@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Bilah tab di atas</string>
     <string name="tubio_settings_card_size">Ukuran kartu</string>
     <string name="tubio_remote_vpn_title">VPN aktif di TV ini</string>
-    <string name="tubio_remote_vpn_hint">Saat VPN aktif, ponsel mungkin tidak menemukan TV ini di menu transmisi. Di aplikasi VPN, kecualikan Tubio (split tunneling) atau izinkan koneksi LAN. Menautkan dengan kode TV selalu berfungsi.</string>
+    <string name="tubio_remote_vpn_hint">Saat VPN aktif, ponsel mungkin tidak menemukan TV ini di menu transmisi. Di aplikasi VPN, kecualikan Mello (split tunneling) atau izinkan koneksi LAN. Menautkan dengan kode TV selalu berfungsi.</string>
 </resources>

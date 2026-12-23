@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Ներդիրների գոտին վերևում</string>
     <string name="tubio_settings_card_size">Քարտերի չափը</string>
     <string name="tubio_remote_vpn_title">Այս հեռուստացույցում VPN-ը միացված է</string>
-    <string name="tubio_remote_vpn_hint">Քանի դեռ VPN-ը միացված է, հեռախոսները կարող են չգտնել այս հեռուստացույցը հեռարձակման ցանկում։ VPN հավելվածում բացառեք Tubio-ն (split tunneling) կամ թույլատրեք LAN կապերը։ Հեռուստացույցի կոդով կապակցումը միշտ աշխատում է։</string>
+    <string name="tubio_remote_vpn_hint">Քանի դեռ VPN-ը միացված է, հեռախոսները կարող են չգտնել այս հեռուստացույցը հեռարձակման ցանկում։ VPN հավելվածում բացառեք Mello-ն (split tunneling) կամ թույլատրեք LAN կապերը։ Հեռուստացույցի կոդով կապակցումը միշտ աշխատում է։</string>
 </resources>

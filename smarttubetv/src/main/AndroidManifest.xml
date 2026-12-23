@@ -54,9 +54,9 @@
         android:allowAudioPlaybackCapture="true"
         android:hardwareAccelerated="true"
         android:largeHeap="true"
-        android:banner="@mipmap/app_banner"
-        android:logo="@mipmap/app_logo"
-        android:icon="@mipmap/app_icon"
+        android:banner="@drawable/selka_preview_banner"
+        android:logo="@drawable/selka_mark"
+        android:icon="@drawable/ic_selka_preview"
         android:label="@string/app_name"
         android:theme="@style/App.Theme.Leanback.Browse"
         tools:node="merge"
@@ -173,7 +173,7 @@
 
         <!-- Alt app launcher icon -->
         <activity-alias android:label="@string/app_name"
-                        android:icon="@mipmap/app_icon_alt"
+                        android:icon="@drawable/ic_selka_preview"
                         android:name="com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivityAlt"
                         android:exported="true"
                         android:enabled="false"

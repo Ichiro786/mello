@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Lišta karet nahoře</string>
     <string name="tubio_settings_card_size">Velikost karet</string>
     <string name="tubio_remote_vpn_title">Na této televizi je aktivní VPN</string>
-    <string name="tubio_remote_vpn_hint">Při zapnuté VPN telefony nemusí tuto televizi najít v nabídce odesílání. V aplikaci VPN vylučte Tubio (split tunneling) nebo povolte připojení v místní síti. Propojení kódem z TV funguje vždy.</string>
+    <string name="tubio_remote_vpn_hint">Při zapnuté VPN telefony nemusí tuto televizi najít v nabídce odesílání. V aplikaci VPN vylučte Mello (split tunneling) nebo povolte připojení v místní síti. Propojení kódem z TV funguje vždy.</string>
 </resources>

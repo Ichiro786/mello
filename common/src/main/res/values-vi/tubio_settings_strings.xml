@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Thanh thẻ ở trên cùng</string>
     <string name="tubio_settings_card_size">Kích thước thẻ</string>
     <string name="tubio_remote_vpn_title">TV này đang bật VPN</string>
-    <string name="tubio_remote_vpn_hint">Khi VPN đang bật, điện thoại có thể không tìm thấy TV này trong menu truyền. Trong ứng dụng VPN, hãy loại trừ Tubio (chia đường hầm) hoặc cho phép kết nối LAN. Liên kết bằng mã TV luôn hoạt động.</string>
+    <string name="tubio_remote_vpn_hint">Khi VPN đang bật, điện thoại có thể không tìm thấy TV này trong menu truyền. Trong ứng dụng VPN, hãy loại trừ Mello (chia đường hầm) hoặc cho phép kết nối LAN. Liên kết bằng mã TV luôn hoạt động.</string>
 </resources>

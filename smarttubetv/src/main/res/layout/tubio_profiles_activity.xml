@@ -18,7 +18,7 @@
             android:adjustViewBounds="true"
             android:scaleType="fitCenter"
             android:importantForAccessibility="no"
-            android:src="@mipmap/app_logo"/>
+            android:src="@drawable/selka_mark"/>
 
         <FrameLayout
             android:layout_width="match_parent"

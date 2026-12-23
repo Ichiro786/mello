@@ -474,7 +474,7 @@ public class DialServer {
                 "  <device>\n" +
                 "    <deviceType>urn:dial-multiscreen-org:device:dial:1</deviceType>\n" +
                 "    <friendlyName>" + escapeXml(mFriendlyName) + "</friendlyName>\n" +
-                "    <manufacturer>SmartTube</manufacturer>\n" +
+                "    <manufacturer>Mello</manufacturer>\n" +
                 "    <modelName>" + escapeXml(Build.MODEL) + "</modelName>\n" +
                 "    <UDN>uuid:" + mUdn + "</UDN>\n" +
                 "  </device>\n" +

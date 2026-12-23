@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">แถบแท็บด้านบน</string>
     <string name="tubio_settings_card_size">ขนาดการ์ด</string>
     <string name="tubio_remote_vpn_title">มี VPN ทำงานอยู่บนทีวีนี้</string>
-    <string name="tubio_remote_vpn_hint">ขณะเปิด VPN โทรศัพท์อาจไม่พบทีวีนี้ในเมนูแคสต์ ในแอป VPN ให้ยกเว้น Tubio (split tunneling) หรืออนุญาตการเชื่อมต่อ LAN การลิงก์ด้วยรหัสทีวีใช้งานได้เสมอ</string>
+    <string name="tubio_remote_vpn_hint">ขณะเปิด VPN โทรศัพท์อาจไม่พบทีวีนี้ในเมนูแคสต์ ในแอป VPN ให้ยกเว้น Mello (split tunneling) หรืออนุญาตการเชื่อมต่อ LAN การลิงก์ด้วยรหัสทีวีใช้งานได้เสมอ</string>
 </resources>

@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">上部のタブバー</string>
     <string name="tubio_settings_card_size">カードのサイズ</string>
     <string name="tubio_remote_vpn_title">このテレビでVPNが有効です</string>
-    <string name="tubio_remote_vpn_hint">VPNがオンの間、スマートフォンのキャストメニューにこのテレビが表示されないことがあります。VPNアプリでTubioを除外する（スプリットトンネリング）か、LAN接続を許可してください。テレビコードでのリンクはいつでも使えます。</string>
+    <string name="tubio_remote_vpn_hint">VPNがオンの間、スマートフォンのキャストメニューにこのテレビが表示されないことがあります。VPNアプリでMelloを除外する（スプリットトンネリング）か、LAN接続を許可してください。テレビコードでのリンクはいつでも使えます。</string>
 </resources>

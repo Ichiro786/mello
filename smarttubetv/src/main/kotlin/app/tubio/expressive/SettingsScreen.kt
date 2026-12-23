@@ -119,7 +119,7 @@ fun ExpressiveSettings(state: TvUiState, dispatch: (TvAction) -> Unit) {
     PanelBackHandler(inPanel) { categories[active].requestFocus() }
     Row(Modifier.fillMaxSize().padding(top = 24.dp, end = 48.dp, bottom = 24.dp)) {
         Column(Modifier.fillMaxWidth(.28f).focusGroup()) {
-            Text("Settings", color = TvColors.Text, fontSize = 28.sp, lineHeight = 32.sp,
+            Text("Settings", color = TvColors.Text, fontSize = 32.sp, lineHeight = 38.sp,
                 fontWeight = FontWeight.ExtraBold, maxLines = 1, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(14.dp))
             Setting.entries.forEachIndexed { i, item ->
@@ -139,9 +139,9 @@ fun ExpressiveSettings(state: TvUiState, dispatch: (TvAction) -> Unit) {
                         pendingEntry = true
                     }
                 }
-                Box(Modifier.fillMaxWidth().height(50.dp), contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.fillMaxWidth().height(62.dp), contentAlignment = Alignment.CenterStart) {
                     if (isSelected) Spacer(Modifier.offset(x = (-7).dp)
-                        .size(3.dp, 16.dp).background(TvColors.Apricot, CircleShape))
+                        .size(4.dp, 22.dp).background(TvColors.Apricot, CircleShape))
                     SettingsRow(
                         modifier = Modifier.focusRequester(categories[i])
                             .onFocusChanged { if (it.isFocused) active = i }
@@ -165,10 +165,10 @@ fun ExpressiveSettings(state: TvUiState, dispatch: (TvAction) -> Unit) {
                         onClick = { enterPanel() },
                     ) {
                         MoreIcon(item.icon, if (isSelected) TvColors.Apricot else TvColors.Secondary,
-                            Modifier.size(18.dp))
-                        Spacer(Modifier.width(10.dp))
+                            Modifier.size(22.dp))
+                        Spacer(Modifier.width(12.dp))
                         SettingsLabel(item.label, secondary, Modifier.weight(1f))
-                        MoreIcon(MoreGlyph.Chevron, if (isSelected) TvColors.Apricot else TvColors.Muted, Modifier.size(16.dp))
+                        MoreIcon(MoreGlyph.Chevron, if (isSelected) TvColors.Apricot else TvColors.Muted, Modifier.size(18.dp))
                     }
                 }
             }
@@ -179,7 +179,7 @@ fun ExpressiveSettings(state: TvUiState, dispatch: (TvAction) -> Unit) {
                 .onFocusChanged { inPanel.value = it.hasFocus }.focusGroup()
                 .padding(start = 32.dp, end = 32.dp, top = 21.dp, bottom = 9.dp),
         ) {
-            Text(current.label, color = TvColors.Text, fontSize = 23.sp, lineHeight = 30.sp,
+            Text(current.label, color = TvColors.Text, fontSize = 26.sp, lineHeight = 32.sp,
                 fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(4.dp))
             key(current) {
@@ -241,10 +241,10 @@ private fun ColumnScope.SettingDetails(
         Setting.Appearance -> "Switch the look without changing your account or player."
         Setting.Accessibility -> "Adjust captions, audio language and motion."
         Setting.Account -> "Sign in or choose a profile for this TV."
-        Setting.About -> "Mello $version for Android TV. Based on Tubio and SmartTube. Independent of YouTube and Google."
+        Setting.About -> "Mello $version for Android TV. Built on the open-source SmartTube and Tubio projects; see the full settings for licenses. Independent of YouTube and Google."
         Setting.Sponsor -> return
     }
-    Text(description, color = TvColors.Secondary, fontSize = 13.sp, lineHeight = 18.sp)
+    Text(description, color = TvColors.Secondary, fontSize = 14.sp, lineHeight = 20.sp)
     Spacer(Modifier.height(16.dp))
     Column(Modifier.weight(1f).fillMaxWidth().returnOnLeft(onBack)
         .verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -288,12 +288,27 @@ private fun ColumnScope.SettingDetails(
             Setting.Accessibility -> {
                 MelloSettingsButton(state, MelloSettingGroup.Captions, Modifier.focusRequester(first),
                     onLocked = { dispatch(TvAction.LegacySettings) })
-                val reduceMotion = remember(state.restoreEpoch) { !ValueAnimator.areAnimatorsEnabled() }
-                Link(
-                    "Reduced motion",
-                    (if (reduceMotion) "On" else "Off") + " · Managed in Android accessibility settings",
-                    false,
-                ) {
+                var userReduced by remember(state.restoreEpoch) { mutableStateOf(MelloMotion.userReduced()) }
+                val systemReduced = remember(state.restoreEpoch) { !ValueAnimator.areAnimatorsEnabled() }
+                SettingsRow(
+                    modifier = Modifier.semantics { toggleableState = ToggleableState(userReduced || systemReduced) },
+                    role = Role.Switch,
+                    onClick = {
+                        if (state.acceptsAction()) {
+                            if (protectedSettings(activity)) dispatch(TvAction.LegacySettings)
+                            else {
+                                userReduced = !userReduced
+                                MelloMotion.setUserReduced(activity, userReduced)
+                            }
+                        }
+                    },
+                ) { focused ->
+                    SettingsLabel("Reduce motion",
+                        if (systemReduced) "On · Android animations are turned off"
+                        else "Crossfades instead of lifts, slides and zooms", Modifier.weight(1f))
+                    SettingPill(if (userReduced || systemReduced) "On" else "Off", focused, arrows = false)
+                }
+                Link("Android accessibility", "Animation scale, captions and text size for the whole TV", false) {
                     try {
                         activity.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     } catch (_: ActivityNotFoundException) {
@@ -313,7 +328,7 @@ private fun ColumnScope.SettingDetails(
                     AccountSettingsPresenter.instance(activity).show()
                 }
             }
-            Setting.About -> Link("All settings", "Open the full Tubio settings, including About") {
+            Setting.About -> Link("All settings", "Open the classic settings, including About and licenses") {
                 dispatch(TvAction.LegacySettings)
             }
             Setting.Sponsor -> Unit
@@ -333,7 +348,7 @@ internal fun SettingsRow(
     var focused by remember { mutableStateOf(false) }
     val surface = if (focused) TvColors.Surface3 else fill
     Row(
-        modifier.fillMaxWidth().height(46.dp)
+        modifier.fillMaxWidth().height(56.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -360,10 +375,10 @@ internal fun SettingsRow(
 @Composable
 internal fun SettingsLabel(label: String, note: String, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.Center) {
-        Text(label, fontSize = 14.5.sp, color = TvColors.Text, fontWeight = FontWeight.SemiBold,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, lineHeight = 18.sp)
-        Text(note, fontSize = 11.sp, color = TvColors.Secondary, maxLines = 1,
-            overflow = TextOverflow.Ellipsis, lineHeight = 14.sp)
+        Text(label, fontSize = 16.5.sp, color = TvColors.Text, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, lineHeight = 21.sp)
+        Text(note, fontSize = 12.5.sp, color = TvColors.Secondary, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, lineHeight = 16.sp)
     }
 }
 
@@ -431,14 +446,14 @@ private fun ColumnScope.SponsorSettings(
             else -> "Timeline marks are disabled"
         }
         SettingsLabel("Use SponsorBlock", note, Modifier.weight(1f))
-        Box(Modifier.size(36.dp, 20.dp).background(
+        Box(Modifier.size(42.dp, 24.dp).background(
             if (block.enabled) TvColors.Apricot else TvColors.Surface4, CircleShape,
         ).padding(3.dp), contentAlignment = if (block.enabled) Alignment.CenterEnd else Alignment.CenterStart) {
-            Spacer(Modifier.size(14.dp).background(if (block.enabled) Color(0xFF422408) else TvColors.Muted, CircleShape))
+            Spacer(Modifier.size(18.dp).background(if (block.enabled) Color(0xFF422408) else TvColors.Muted, CircleShape))
         }
     }
     Text("WHAT TO DO WITH EACH SEGMENT", color = TvColors.Muted, fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = .35.sp,
+        fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = .35.sp,
         modifier = Modifier.padding(start = 12.dp, top = 11.dp, bottom = 5.dp))
     LazyColumn(
         Modifier.weight(1f).fillMaxWidth(),
@@ -484,11 +499,11 @@ private fun SettingPill(label: String, focused: Boolean, arrows: Boolean) {
         .background(if (focused) TvColors.Text else TvColors.Surface3, CircleShape)
         .padding(horizontal = if (arrows) 6.dp else 11.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (arrows) Box(Modifier.size(12.dp)) {
+        if (arrows) Box(Modifier.size(14.dp)) {
             if (focused) MoreIcon(MoreGlyph.ChevronLeft, ink, Modifier.fillMaxSize())
         }
-        Text(label, fontSize = 11.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1)
-        if (arrows) Box(Modifier.size(12.dp)) {
+        Text(label, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1)
+        if (arrows) Box(Modifier.size(14.dp)) {
             if (focused) MoreIcon(MoreGlyph.Chevron, ink, Modifier.fillMaxSize())
         }
     }
@@ -496,14 +511,14 @@ private fun SettingPill(label: String, focused: Boolean, arrows: Boolean) {
 
 @Composable
 private fun FooterHelp(segments: Boolean) {
-    Row(Modifier.fillMaxWidth().height(24.dp).padding(start = 12.dp),
+    Row(Modifier.fillMaxWidth().height(28.dp).padding(start = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         @Composable
         fun Hint(key: String, action: String) {
-            Text(key, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold, color = TvColors.Text,
+            Text(key, fontSize = 11.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, color = TvColors.Text,
                 modifier = Modifier.background(TvColors.Surface3, RoundedCornerShape(4.dp))
                     .padding(horizontal = 5.dp, vertical = 2.dp))
-            Text(action, fontSize = 11.sp, color = TvColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(action, fontSize = 12.5.sp, color = TvColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(3.dp))
         }
         if (segments) {

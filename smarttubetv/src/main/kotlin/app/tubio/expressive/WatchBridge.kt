@@ -366,7 +366,7 @@ class WatchBridge(
             enabled(R.id.action_thumbs_down), video.isSubscribed,
             video.subscriberCount.orEmpty(), video.likeCount.orEmpty(), video.description.orEmpty(),
             chapters, shelf, modeLabel, fromAuthor, matching.isNotEmpty(), region, index,
-            !ValueAnimator.areAnimatorsEnabled(), clock, options.state, scope ?: return
+            !MelloMotion.animate(), clock, options.state, scope ?: return
         )
         // Lift the original caption renderer, not a copy of its text.
         val root = this.root ?: return

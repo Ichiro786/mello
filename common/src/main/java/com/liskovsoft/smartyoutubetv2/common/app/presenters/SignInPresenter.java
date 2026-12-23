@@ -65,6 +65,21 @@ public class SignInPresenter extends BasePresenter<SignInView> {
         }
     }
 
+    /** Ask for a fresh code (after an error or an expired code). */
+    public void retry() {
+        if (mPresenter != null) {
+            mPresenter.stopWaiting();
+            mPresenter.onViewInitialized();
+        }
+    }
+
+    /** Stop polling for a code that the screen no longer offers (expired or cancelled). */
+    public void stopWaiting() {
+        if (mPresenter != null) {
+            mPresenter.stopWaiting();
+        }
+    }
+
     private void doWait(boolean doWait) {
         mIsWaiting = doWait;
     }

@@ -51,6 +51,11 @@ public class GoogleSignInPresenter extends SignInPresenter {
     }
 
     @Override
+    public void stopWaiting() {
+        RxHelper.disposeActions(mSignInAction);
+    }
+
+    @Override
     public void onActionClicked() {
         if (getView() != null) {
             getView().close();
@@ -60,9 +65,13 @@ public class GoogleSignInPresenter extends SignInPresenter {
     private void updateUserCode() {
         mSignInAction = mSignInService.signInObserve()
                 .subscribe(
-                        code -> getView().showCode(code.getSignInCode(), code.getSignInUrl()),
+                        code -> {
+                            if (getView() != null) {
+                                getView().showCode(code.getSignInCode(), code.getSignInUrl());
+                            }
+                        },
                         error -> {
-                            Log.e(TAG, "Sign in error: %s", error.getMessage());
+                            Log.e(TAG, "Sign in error: %s", error.getClass().getSimpleName());
                             if (getView() != null) {
                                 getView().showCode(error.getMessage(), "");
                             }

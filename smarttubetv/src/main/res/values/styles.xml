@@ -80,7 +80,7 @@
         <item name="cardDefaultBackground">@color/tubio_card_placeholder</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="cardProgressStyle">@style/Tubio.ProgressBar</item>
-        <item name="appLogo">@mipmap/app_logo</item>
+        <item name="appLogo">@drawable/selka_mark</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/tubio_text_primary</item>
         <item name="itemsVerticalGridStyle">@style/GridViewStyle</item>
         <item name="rowHorizontalGridStyle">@style/RowViewStyle</item>

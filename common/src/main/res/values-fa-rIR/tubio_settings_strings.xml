@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">نوار زبانه در بالا</string>
     <string name="tubio_settings_card_size">اندازه کارت‌ها</string>
     <string name="tubio_remote_vpn_title">VPN روی این تلویزیون فعال است</string>
-    <string name="tubio_remote_vpn_hint">تا وقتی VPN روشن است، شاید گوشی‌ها این تلویزیون را در منوی پخش پیدا نکنند. در برنامه VPN، Tubio را مستثنا کنید (تونل‌سازی جداگانه) یا اتصال‌های شبکه محلی را مجاز کنید. اتصال با کد تلویزیون همیشه کار می‌کند.</string>
+    <string name="tubio_remote_vpn_hint">تا وقتی VPN روشن است، شاید گوشی‌ها این تلویزیون را در منوی پخش پیدا نکنند. در برنامه VPN، Mello را مستثنا کنید (تونل‌سازی جداگانه) یا اتصال‌های شبکه محلی را مجاز کنید. اتصال با کد تلویزیون همیشه کار می‌کند.</string>
 </resources>

@@ -56,6 +56,11 @@ public class YTSignInPresenter extends SignInPresenter {
     }
 
     @Override
+    public void stopWaiting() {
+        RxHelper.disposeActions(mSignInAction);
+    }
+
+    @Override
     public void onActionClicked() {
         if (getView() != null) {
             getView().close();
@@ -65,21 +70,30 @@ public class YTSignInPresenter extends SignInPresenter {
     private void updateUserCode() {
         mSignInAction = mService.getSignInService().signInObserve()
                 .subscribe(
-                        userCode ->
-                                getView().showCode(userCode, SIGN_IN_URL, QR_SIGN_IN_URL + userCode.replace(" ", "-")),
+                        userCode -> {
+                            if (getView() != null) {
+                                getView().showCode(userCode, SIGN_IN_URL, QR_SIGN_IN_URL + userCode.replace(" ", "-"));
+                            }
+                        },
                         error -> {
-                            Log.e(TAG, "Sign in error: %s", error.getMessage());
+                            Log.e(TAG, "Sign in error: %s", error.getClass().getSimpleName());
                             if (getView() != null) {
                                 getView().showCode(error.getMessage(), "");
                             }
                         },
                         () -> {
-                            // Success
+                            // Success: confirm on the TV, then return to Profiles.
+                            Runnable done = () -> {
+                                if (getView() != null) {
+                                    getView().close();
+                                }
+                                AccountSelectionPresenter.instance(getContext()).show(true);
+                            };
                             if (getView() != null) {
-                                getView().close();
+                                getView().showSignedIn(done);
+                            } else {
+                                done.run();
                             }
-
-                            AccountSelectionPresenter.instance(getContext()).show(true);
                         }
                  );
     }

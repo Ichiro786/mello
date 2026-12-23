@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">ჩანართების ზოლი ზემოთ</string>
     <string name="tubio_settings_card_size">ბარათების ზომა</string>
     <string name="tubio_remote_vpn_title">ამ ტელევიზორზე VPN აქტიურია</string>
-    <string name="tubio_remote_vpn_hint">სანამ VPN ჩართულია, ტელეფონებმა შეიძლება ვერ იპოვონ ეს ტელევიზორი გადაცემის მენიუში. VPN აპში გამორიცხეთ Tubio (split tunneling) ან დაუშვით LAN კავშირები. ტელევიზორის კოდით დაკავშირება ყოველთვის მუშაობს.</string>
+    <string name="tubio_remote_vpn_hint">სანამ VPN ჩართულია, ტელეფონებმა შეიძლება ვერ იპოვონ ეს ტელევიზორი გადაცემის მენიუში. VPN აპში გამორიცხეთ Mello (split tunneling) ან დაუშვით LAN კავშირები. ტელევიზორის კოდით დაკავშირება ყოველთვის მუშაობს.</string>
 </resources>

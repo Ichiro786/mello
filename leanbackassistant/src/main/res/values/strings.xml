@@ -3,8 +3,8 @@
     <string translatable="false" name="search_authority">app.tubio.search_provider</string>
 
     <string name="search_hint">Search for Videos</string>
-    <string name="search_label">Tubio</string>
-    <string name="settings_description">Tubio Videos</string>
+    <string name="search_label">Mello</string>
+    <string name="settings_description">Mello Videos</string>
     <string name="cant_play_video">Can\'t play this video</string>
     <string name="header_subscriptions">Subscriptions</string>
     <string name="header_history">History</string>

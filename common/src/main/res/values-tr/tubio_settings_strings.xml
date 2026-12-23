@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Üstte sekme çubuğu</string>
     <string name="tubio_settings_card_size">Kart boyutu</string>
     <string name="tubio_remote_vpn_title">Bu TV\'de bir VPN etkin</string>
-    <string name="tubio_remote_vpn_hint">VPN açıkken telefonlar bu TV\'yi yayın menüsünde bulamayabilir. VPN uygulamasında Tubio\'yu hariç tutun (bölünmüş tünel) veya LAN bağlantılarına izin verin. TV koduyla bağlama her zaman çalışır.</string>
+    <string name="tubio_remote_vpn_hint">VPN açıkken telefonlar bu TV\'yi yayın menüsünde bulamayabilir. VPN uygulamasında Mello\'yu hariç tutun (bölünmüş tünel) veya LAN bağlantılarına izin verin. TV koduyla bağlama her zaman çalışır.</string>
 </resources>

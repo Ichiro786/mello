@@ -11,5 +11,5 @@
     <string name="tubio_settings_tab_bar">Barra delle schede in alto</string>
     <string name="tubio_settings_card_size">Dimensione delle schede</string>
     <string name="tubio_remote_vpn_title">Su questo televisore è attiva una VPN</string>
-    <string name="tubio_remote_vpn_hint">Con la VPN attiva, i telefoni potrebbero non trovare questo televisore nel menu Trasmetti. Nell\'app VPN escludi Tubio (split tunneling) o consenti le connessioni LAN. Il collegamento con un codice TV funziona sempre.</string>
+    <string name="tubio_remote_vpn_hint">Con la VPN attiva, i telefoni potrebbero non trovare questo televisore nel menu Trasmetti. Nell\'app VPN escludi Mello (split tunneling) o consenti le connessioni LAN. Il collegamento con un codice TV funziona sempre.</string>
 </resources>
