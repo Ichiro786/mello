@@ -56,20 +56,42 @@ class Media3SessionListener(private val session: PlaybackSession) : AnalyticsLis
         session.audioCodec = format.codecs ?: format.sampleMimeType
     }
 
+    override fun onLoadError(
+        eventTime: AnalyticsListener.EventTime,
+        loadEventInfo: androidx.media3.exoplayer.source.LoadEventInfo,
+        mediaLoadData: androidx.media3.exoplayer.source.MediaLoadData,
+        error: java.io.IOException, wasCanceled: Boolean,
+    ) {
+        // Load retries are independent of terminal playback errors. Never keep DataSpec or headers.
+        val status = generateSequence<Throwable>(error) { it.cause }.take(8)
+            .filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>()
+            .firstOrNull()?.responseCode
+        session.onLoadFailure(error, status)
+        mediaLoadData.trackFormat?.let(::recordFormat)
+    }
+
+    override fun onAudioCodecError(eventTime: AnalyticsListener.EventTime, audioCodecError: Exception) =
+        session.onCodecFailure(false, audioCodecError)
+
+    override fun onVideoCodecError(eventTime: AnalyticsListener.EventTime, videoCodecError: Exception) =
+        session.onCodecFailure(true, videoCodecError)
+
     override fun onPlayerError(eventTime: AnalyticsListener.EventTime, error: PlaybackException) {
         session.onError(error.errorCodeName)
         session.failed("player", error)
         generateSequence<Throwable>(error) { it.cause }.take(8)
             .filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>()
             .firstOrNull()?.let { session.httpStatus = it.responseCode }
-        (error as? androidx.media3.exoplayer.ExoPlaybackException)?.rendererFormat?.let { format ->
-            if (format.width > 0) {
-                session.videoCodec = format.codecs ?: format.sampleMimeType
-                session.width = format.width
-                session.height = format.height
-            } else if (format.channelCount > 0) {
-                session.audioCodec = format.codecs ?: format.sampleMimeType
-            }
+        (error as? androidx.media3.exoplayer.ExoPlaybackException)?.rendererFormat?.let(::recordFormat)
+    }
+
+    private fun recordFormat(format: Format) {
+        if (format.width > 0) {
+            session.videoCodec = format.codecs ?: format.sampleMimeType
+            session.width = format.width
+            session.height = format.height
+        } else if (format.channelCount > 0) {
+            session.audioCodec = format.codecs ?: format.sampleMimeType
         }
     }
 }

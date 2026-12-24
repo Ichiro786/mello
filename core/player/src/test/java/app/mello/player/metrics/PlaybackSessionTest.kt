@@ -52,6 +52,20 @@ class PlaybackSessionTest {
         assertEquals(0, report["seeks"])
     }
 
+    @Test fun recoverableFailuresRemainSeparateAndRedacted() {
+        val session = PlaybackSession("media3", "sabr", 0)
+        session.onLoadFailure(java.io.IOException("sensitive"), 503)
+        session.onLoadFailure(java.io.EOFException("sensitive"), null)
+        session.onCodecFailure(true, IllegalStateException("sensitive"))
+        val report = session.toMap()
+        assertEquals(2, report["loadFailures"])
+        assertEquals("EOFException", report["lastLoadCause"])
+        assertEquals(503, report["httpStatus"])
+        assertEquals("video/IllegalStateException", report["codecFailure"])
+        assertFalse(report.toString().contains("sensitive"))
+        assertEquals(null, report["failureStage"])
+    }
+
     @Test fun percentiles() {
         assertEquals(-1L, PlaybackSession.percentile(emptyList(), 50))
         assertEquals(3L, PlaybackSession.percentile(listOf(5L, 1L, 3L), 50))

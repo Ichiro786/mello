@@ -14,6 +14,20 @@ class PlaybackSession(
 ) {
     val response = ResponseShape()
     var httpStatus: Int? = null
+    private var loadFailures = 0
+    private var lastLoadCause: String? = null
+    private var codecFailure: String? = null
+
+    fun onLoadFailure(error: Throwable, status: Int?) {
+        loadFailures++
+        lastLoadCause = error.javaClass.simpleName
+        if (status != null) httpStatus = status
+    }
+
+    fun onCodecFailure(video: Boolean, error: Throwable) {
+        codecFailure = (if (video) "video/" else "audio/") + error.javaClass.simpleName
+    }
+
     private var failureStage: String? = null
     private var causes = emptyList<String>()
 
@@ -119,6 +133,9 @@ class PlaybackSession(
         "pssKb" to pssKb,
         "durationMs" to if (closedAtMs >= 0) closedAtMs - openedAtMs else null,
         "errors" to errors.toList(),
+        "loadFailures" to loadFailures,
+        "lastLoadCause" to lastLoadCause,
+        "codecFailure" to codecFailure,
         "failureStage" to failureStage,
         "causes" to causes,
         "httpStatus" to httpStatus,
