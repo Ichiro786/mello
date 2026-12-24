@@ -1,6 +1,12 @@
 package app.tubio.expressive
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,7 +43,7 @@ fun ExpressiveLibrary(state: TvUiState, dispatch: (TvAction) -> Unit) {
     key(state.dataEpoch) {
         val signed = YouTubeServiceManager.instance().signInService.isSigned && !state.collectionLocked()
         val historyEnabled = GeneralData.instance(state.activity).historyState != GeneralData.HISTORY_DISABLED
-        var tab by rememberSaveable { mutableStateOf(if (signed) LIB_LATER else LIB_HISTORY) }
+        var tab by rememberSaveable { mutableStateOf(LIB_HISTORY) }
         val focus = rememberCollectionFocus(state, tab)
         val index = collectionFeed(state, "playlist-index", signed) { playlistsObserve }
         val playlists = remember(index?.items) {
@@ -58,8 +64,11 @@ fun ExpressiveLibrary(state: TvUiState, dispatch: (TvAction) -> Unit) {
         // Video.equals is ID-based; include the resume epoch to reflect new watch progress.
         val resume = if (tab == LIB_HISTORY) state.restoreEpoch else 0
         val cards = remember(local, collection?.items, resume) {
-            (local.asSequence() + collection?.items.orEmpty().asSequence())
-                .filter { !it.videoId.isNullOrBlank() }.distinctBy { it.videoId }.toList()
+            val remote = collection?.items.orEmpty()
+            if (tab == LIB_HISTORY) {
+                if (!signed || (remote.isEmpty() && (collection?.loading == true || collection?.failed == true))) local
+                else remote
+            } else remote.filter { !it.videoId.isNullOrBlank() }.distinctBy { it.videoId }
         }
 
         Row(Modifier.fillMaxSize()) {
@@ -137,16 +146,22 @@ fun ExpressiveLibrary(state: TvUiState, dispatch: (TvAction) -> Unit) {
                         CollectionTime()
                     }
                     Spacer(Modifier.height(8.dp))
+                    if (collection?.incomplete == true) {
+                        CollectionNotice("The server repeated a page. Results may be incomplete.", "Refresh",
+                            focus, "lib:repeat", sidebar, collection::reload)
+                    }
                     if (cards.isNotEmpty()) {
                         val (started, saved) = remember(cards, resume) {
-                            cards.partition { !it.isLive && !it.isUpcoming && it.percentWatched > 0f && it.percentWatched <= 95f }
+                            if (tab == LIB_HISTORY) emptyList<Video>() to cards
+                            else cards.partition { !it.isLive && !it.isUpcoming && it.percentWatched > 0f && it.percentWatched <= 95f }
                         }
                         if (started.isNotEmpty()) {
                             LibraryShelf("Pick up where you left off", "started:$tab", started, focus, dispatch, sidebar,
                                 if (saved.isEmpty()) collection else null)
                         }
                         if (saved.isNotEmpty()) {
-                            LibraryShelf(if (tab == LIB_HISTORY) "Recently watched" else "Saved", "saved:$tab", saved,
+                            LibraryShelf(if (tab != LIB_HISTORY) "Saved"
+                                else if (collection?.items.isNullOrEmpty()) "On this TV" else "Recently watched", "saved:$tab", saved,
                                 focus, dispatch, sidebar, collection)
                         }
                         if (collection?.failed == true && collection.canContinue.not()) {
@@ -214,8 +229,48 @@ private fun LibraryShelf(
     title: String, id: String, videos: List<Video>, focus: CollectionFocus,
     dispatch: (TvAction) -> Unit, sidebar: () -> Unit, collection: CollectionFeed?,
 ) {
-    Text(title, modifier=Modifier.padding(start=30.dp, top=2.dp), fontSize=16.sp, lineHeight=19.sp,
-        fontWeight=FontWeight.Bold, color=TvColors.Secondary)
+    var expanded by rememberSaveable(id) { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().padding(start = 30.dp, end = 38.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), fontSize = 16.sp, lineHeight = 19.sp,
+            fontWeight = FontWeight.Bold, color = TvColors.Secondary)
+        CollectionButton("View all", focus, "$id:all", onKey = {
+            if (it == Key.DirectionLeft) { sidebar(); true } else false
+        }) { expanded = true }
+    }
+    if (expanded) Dialog(onDismissRequest = { expanded = false },
+        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        TvDesignViewport {
+            val first = remember { FocusRequester() }
+            val gridFocus = remember { CollectionFocus() }
+            Column(Modifier.fillMaxSize().background(TvColors.Background).padding(30.dp)) {
+                Text(title, color = TvColors.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                LazyVerticalGrid(columns = GridCells.Fixed(4),
+                    contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    items(videos.size) { n ->
+                        val video = videos[n]
+                        var selected by remember { mutableStateOf(false) }
+                        if (n >= videos.size - 4 && collection?.canContinue == true && !collection.failed) {
+                            LaunchedEffect(videos.size) { collection.more() }
+                        }
+                        val anchor = if (n == 0) Modifier.focusRequester(first) else Modifier
+                        CollectionCard(video, selected, anchor.collectionTarget(gridFocus, "$id:$n", { selected = it }) {
+                            if (!video.isUnplayable) {
+                                expanded = false
+                                dispatch(TvAction.Open(video))
+                            }
+                        })
+                    }
+                    if (collection?.failed == true) item {
+                        CollectionButton("Retry", gridFocus, "$id:retry") {
+                            if (collection.canContinue) collection.more() else collection.reload()
+                        }
+                    }
+                }
+            }
+            LaunchedEffect(Unit) { withFrameNanos { }; first.requestFocus() }
+        }
+    }
     CollectionShelf(id, videos, 180.dp, 30.dp, focus, dispatch, sidebar,
         onEnd = { collection?.more() }, retry=collection?.let { it.failed && it.canContinue } == true)
 }

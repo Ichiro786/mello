@@ -280,8 +280,8 @@ internal fun CollectionShelf(
             contentPadding = PaddingValues(start = inset, end = 26.dp, top = 7.dp, bottom = 3.dp),
             horizontalArrangement = Arrangement.spacedBy(gap),
         ) {
-            itemsIndexed(cards, key = { _, item -> "$id:${item.videoId}" }) { index, item ->
-                val name = "$id:${item.videoId}"
+            itemsIndexed(cards, key = { n, item -> "$id:$n:${item.videoId}" }) { index, item ->
+                val name = "$id:$index:${item.videoId}"
                 var focused by remember { mutableStateOf(false) }
                 val modifier = Modifier.width(width).zIndex(if (focused) 1f else 0f)
                     .collectionTarget(focus, name, { now ->
@@ -293,7 +293,7 @@ internal fun CollectionShelf(
                             key == Key.DirectionUp && onUp != null -> onUp()
                             else -> false
                         }
-                    }) { dispatch(TvAction.Open(item)) }
+                    }) { if (!item.isUnplayable) dispatch(TvAction.Open(item)) }
                 CollectionCard(item, focused, modifier)
             }
             if (retry) item { CollectionButton("Retry", focus, "$id:retry", onClick = onEnd) }
@@ -312,6 +312,8 @@ internal fun CollectionCard(video: Video, focused: Boolean, modifier: Modifier) 
             TvArtwork(video.getCardImageUrl(), Modifier.matchParentSize())
             if (watched) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha=.53f)))
             val badge = when {
+                video.isUnplayable -> "Unavailable"
+                video.isShorts -> "Shorts"
                 live -> "• LIVE"
                 watched -> "✓ Watched"
                 video.hasNewContent -> "NEW"

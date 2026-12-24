@@ -511,6 +511,12 @@ class YouTubeContentService implements ContentService {
 
     @Override
     public MediaGroup continueGroup(MediaGroup mediaGroup) {
+        // History owns its cursor. Do not swallow empty pages or convert a repeated
+        // cursor into an apparently successful end of the account history.
+        if (mediaGroup instanceof BaseMediaGroup && mediaGroup.getType() == MediaGroup.TYPE_HISTORY) {
+            checkSigned();
+            return getBrowseService2().continueGroup(mediaGroup);
+        }
         MediaGroup result = continueGroupChecked(mediaGroup);
 
         if (result == null) {

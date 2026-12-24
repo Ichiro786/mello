@@ -19,7 +19,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
     // TODO: remove the filter when yt will able to mark shorts longer than one minute
     private val legacyFilter: (WrapperMediaItem) -> Boolean = {
         options.removeShorts
-                && (options.groupType == MediaGroup.TYPE_HISTORY || options.groupType == MediaGroup.TYPE_HOME)
+                && options.groupType == MediaGroup.TYPE_HOME
                 && YouTubeHelper.isShorts(it, options.enableLegacyUI)
     }
     private var _titleItem: String? = null
@@ -33,7 +33,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
     private val titleItem by lazy { getTitleInt() }
     protected open val mediaItemList: List<MediaItem?>? by lazy { auditHistory(getItemWrappersInt())
         ?.mapIndexedNotNull { index, it -> it
-            ?.let { if (filter.invoke(it)) null else it }
+            ?.let { if (options.groupType != MediaGroup.TYPE_HISTORY && filter.invoke(it)) null else it }
             ?.let { WrapperMediaItem(it).apply { playlistIndex = index } }
             ?.let { if (legacyFilter.invoke(it)) null else it }
         }?.let {
@@ -54,7 +54,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
     }
     /**
      * Mello Phase 0: counts why History items are dropped, when an audit is running. Counts only; the
-     * items and the filters are unchanged.
+     * completed-without-badge counter can overlap the kept total.
      */
     private fun auditHistory(items: List<ItemWrapper?>?): List<ItemWrapper?>? {
         val recorder = HistoryAudit.recorder
@@ -64,7 +64,11 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
         items?.forEach {
             when {
                 it == null -> count(HistoryAudit.NULL_ITEM)
-                it.isEmpty() -> count(HistoryAudit.EMPTY_ITEM)
+                // A completed watch without a badge is a valid history occurrence.
+                it.isEmpty() -> {
+                    count(HistoryAudit.KEPT)
+                    count(HistoryAudit.EMPTY_ITEM)
+                }
                 options.removeShorts && it.isShorts() -> count(HistoryAudit.SHORTS_SERVER_FLAG)
                 options.removeLive && it.isLive() -> count(HistoryAudit.LIVE_HIDDEN)
                 options.removeUpcoming && it.isUpcoming() -> count(HistoryAudit.UPCOMING_HIDDEN)

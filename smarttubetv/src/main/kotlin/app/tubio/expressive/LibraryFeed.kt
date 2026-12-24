@@ -33,8 +33,26 @@ internal val Video.creatorKey: String
 internal fun TvUiState.collectionLocked() =
     !AccountsData.instance(activity).isPasswordAccepted || GeneralData.instance(activity).isChildModeEnabled
 
+/** Preserve provider order and repeated watches. Drop the heavy renderer tree after
+ * projection. Playback can resolve a stream by video ID as it does for local history. */
+internal fun historyPage(page: MediaGroup): List<Video> {
+    val blocked = BlockedChannelData.instance(com.liskovsoft.sharedutils.prefs.GlobalPreferences.context())
+    return page.mediaItems.orEmpty().mapNotNull { item ->
+        val video = Video.from(item) ?: return@mapNotNull null
+        if (blocked.containsChannel(video.channelId, video.getAuthor())) return@mapNotNull null
+        video.isUnplayable = video.videoId.isNullOrBlank() || video.isEmpty
+        if (video.getTitle().isNullOrBlank()) {
+            video.title = if (video.isUnplayable) "Unavailable video" else "Untitled video"
+        }
+        video.mediaItem = null
+        video
+    }
+}
+
 /** Never run a library request outside the active account or retain a stream after leaving a tab. */
 internal class CollectionFeed(
+    private val history: Boolean,
+    private val ownsProfile: () -> Boolean,
     private val source: ContentService.() -> Observable<MediaGroup>,
 ) {
     private val service = YouTubeServiceManager.instance().contentService
@@ -43,6 +61,9 @@ internal class CollectionFeed(
     // Video keeps only a weak reference to its group. Hold the group for continuation and playback.
     private var group: VideoGroup? = null
     private val consumed = mutableSetOf<String>()
+    private var cursor: MediaGroup? = null
+    var incomplete by mutableStateOf(false)
+        private set
     var items by mutableStateOf(emptyList<Video>())
         private set
     var loading by mutableStateOf(true)
@@ -55,16 +76,19 @@ internal class CollectionFeed(
     fun reload() {
         work.set(null)
         consumed.clear()
+        cursor = null
+        incomplete = false
         group = null
         items = emptyList()
         request(null)
     }
 
     fun more() {
-        if (canContinue && !loading) request(group?.mediaGroup ?: return)
+        if (canContinue && !loading) request(cursor ?: return)
     }
 
-    private fun request(previous: MediaGroup?, skips: Int = 0) {
+    private fun request(previous: MediaGroup?) {
+        if (work.isDisposed || !ownsProfile()) return
         val token = previous?.nextPageKey
         loading = true
         failed = false
@@ -72,24 +96,29 @@ internal class CollectionFeed(
         work.set(Observable.defer {
             if (previous == null) service.source() else service.continueGroupObserve(previous)
         }.subscribeOn(Schedulers.io()).take(1).timeout(25, TimeUnit.SECONDS)
+            .map { page -> page to if (history) historyPage(page) else emptyList() }
             .observeOn(AndroidSchedulers.mainThread())
-            .subscribe({ page ->
+            .subscribe({ (page, historyItems) ->
                 emitted = true
+                if (!ownsProfile()) return@subscribe
                 if (token != null) consumed.add(token)
-                // Tubio appends to its original VideoGroup, which playback also uses.
-                // Inspect only the new tail, keeping its duplicate and block filters intact.
-                val firstNew = group?.size ?: 0
-                val current = group?.let { VideoGroup.from(it, page) } ?: VideoGroup.from(page)
-                group = current
-                val all = current.videos
-                val added = all.subList(firstNew, all.size).filter {
-                    !it.isContinuation && !it.getTitle().isNullOrBlank()
+                cursor = page
+                val next = page.nextPageKey
+                incomplete = !next.isNullOrBlank() && next in consumed
+                canContinue = !next.isNullOrBlank() && !incomplete
+                val added = if (history) historyItems else {
+                    val firstNew = group?.size ?: 0
+                    val current = group?.let { VideoGroup.from(it, page) } ?: VideoGroup.from(page)
+                    group = current
+                    val all = current.videos
+                    all.subList(firstNew, all.size).filter {
+                        !it.isContinuation && !it.getTitle().isNullOrBlank()
+                    }
                 }
                 if (added.isNotEmpty()) items = items + added
-                canContinue = !page.nextPageKey.isNullOrBlank() && page.nextPageKey !in consumed
                 loading = false
-                // An all-blocked or duplicate page may still have a valid continuation.
-                if (added.isEmpty() && canContinue && skips < 2) request(page, skips + 1)
+                // No fixed empty-page cutoff. A token is consumed only after success.
+                if (added.isEmpty() && canContinue) request(page)
             }, {
                 failed = true
                 loading = false
@@ -97,7 +126,8 @@ internal class CollectionFeed(
                 // An empty playlist completes without emitting a MediaGroup.
                 if (!emitted) {
                     loading = false
-                    canContinue = false
+                    failed = previous != null
+                    canContinue = previous != null
                 }
             }))
     }
@@ -113,7 +143,7 @@ internal fun collectionFeed(
     source: ContentService.() -> Observable<MediaGroup>,
 ): CollectionFeed? {
     if (!enabled || state.collectionLocked()) return null
-    val feed = remember(state.activity, state.dataEpoch, id) { CollectionFeed(source) }
+    val feed = remember(state.activity, state.dataEpoch, id) { CollectionFeed(id == "library:$LIB_HISTORY", state.ownsProfile, source) }
     DisposableEffect(feed) {
         feed.reload()
         onDispose { feed.close() }
