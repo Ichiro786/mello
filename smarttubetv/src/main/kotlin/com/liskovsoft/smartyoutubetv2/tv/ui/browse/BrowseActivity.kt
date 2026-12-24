@@ -56,6 +56,7 @@ class BrowseActivity : LeanbackActivity(), PlaybackPresenter.WatchHost {
 
     private fun attachWatch(fragment: PlaybackFragment) {
         preview.allow(false)
+        preview.watching = true
         watch = fragment
         watchHost.visibility = View.VISIBLE
         watchHost.bringToFront()
@@ -77,6 +78,7 @@ class BrowseActivity : LeanbackActivity(), PlaybackPresenter.WatchHost {
         val presenter = PlaybackPresenter.instance(this)
         if (presenter.view === fragment) presenter.setView(null)
         watchHost.visibility = View.GONE
+        preview.watching = false
         preview.allow(hasWindowFocus())
         if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) browse?.onResume()
         findViewById<View>(R.id.expressive_browse_host)?.visibility = View.VISIBLE

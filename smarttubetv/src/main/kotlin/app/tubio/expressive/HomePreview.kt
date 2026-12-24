@@ -34,6 +34,7 @@ internal class HomePreview(private val activity: Activity) {
     private var request: Disposable? = null
     private var engine: MelloPlayerEngine? = null
     private var owner: TextureView? = null
+    var watching by mutableStateOf(false)
     var available by mutableStateOf(false)
         private set
 
