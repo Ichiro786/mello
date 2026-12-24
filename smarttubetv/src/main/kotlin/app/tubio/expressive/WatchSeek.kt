@@ -21,6 +21,8 @@ import kotlinx.coroutines.delay
 internal const val DOUBLE_TAP_MS = 350L
 /** While the pill is on screen, further presses keep adding to it. */
 internal const val PILL_CHAIN_MS = 800L
+/** Taps closer together than this end in one player seek. */
+internal const val CHAIN_COMMIT_MS = 500L
 
 /**
  * The only feedback for a quick seek on a hidden overlay. [pillOnly] is false for a lone first press,
@@ -36,7 +38,7 @@ internal data class SeekPill(
 internal fun nextSeekPill(previous: SeekPill?, forward: Boolean, now: Long): SeekPill {
     val chained = previous != null &&
         now - previous.at <= (if (previous.pillOnly) PILL_CHAIN_MS else DOUBLE_TAP_MS)
-    val seconds = if (chained && previous?.forward == forward) previous.seconds + 10 else 10
+    val seconds = if (chained && previous.forward == forward) previous.seconds + 10 else 10
     return SeekPill(forward, seconds, pillOnly = chained, at = now, serial = (previous?.serial ?: 0) + 1)
 }
 

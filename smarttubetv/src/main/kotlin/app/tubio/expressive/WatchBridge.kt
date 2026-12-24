@@ -253,7 +253,8 @@ class WatchBridge(
         val next = nextSeekPill(pill, forward, SystemClock.uptimeMillis())
         handler.removeCallbacks(expandSeek)
         handler.removeCallbacks(hidePill)
-        stage(seekStep(seekTarget ?: player.positionMs, player.durationMs, forward, 0))
+        stage(seekStep(seekTarget ?: player.positionMs, player.durationMs, forward, 0),
+            if (next.pillOnly) CHAIN_COMMIT_MS else DOUBLE_TAP_MS)
         pill = next
         if (next.pillOnly) MelloPerf.count("double_tap_seek")
         else handler.postDelayed(expandSeek, DOUBLE_TAP_MS)
@@ -261,11 +262,11 @@ class WatchBridge(
     }
 
     /** Debounce the player seek and fetch its storyboard frame. */
-    private fun stage(target: Long) {
+    private fun stage(target: Long, commitAfter: Long = 300L) {
         seekTarget = target.coerceIn(0L, player.durationMs)
         val serial = ++previewSerial
         handler.removeCallbacks(commitSeek)
-        handler.postDelayed(commitSeek, 300)
+        handler.postDelayed(commitSeek, commitAfter)
         val provider = player.watchPreviews()
         val positions = provider?.seekPositions
         if (positions != null && positions.isNotEmpty()) {

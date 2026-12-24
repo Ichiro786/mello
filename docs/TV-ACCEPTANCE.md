@@ -53,7 +53,7 @@ Unrun until both TVs have done it. Run on the baseline first for the comparison 
 | M5 | Rail: Left from any first card; Settings and each submenu: Down to the bottom and Back | Rail opens without a hitch; Back returns to the row you left | — | — |
 | M6 | Shorts, Music, sign-in code screen: open, move, leave | No stutter on entry or exit; no old-style screen appears | — | — |
 | P1 | Playing, overlay hidden: press Right once | Small “+10s” at once, then the seek bar with a storyboard frame | — | — |
-| P2 | Overlay hidden: double-press Right; then keep tapping | Only the pill, reading +20s, +30s…; no title, buttons or seek bar; one jump after the last press | — | — |
+| P2 | Overlay hidden: double-press Right; then keep tapping, under half a second apart | Only the pill, reading +20s, +30s…; no title, buttons or seek bar; one jump after the last press | — | — |
 | P3 | Overlay hidden: double-press Left | As P2 with −20s | — | — |
 | P4 | Overlay hidden: hold Right for 5 s | Seek bar appears and the step grows from 10 s to 60 s | — | — |
 | P5 | Overlay hidden: press Up; press Down; press Up twice | Nothing; overlay with seek bar; back to hidden | — | — |
