@@ -40,7 +40,7 @@ dependencies {
     implementation libs.protobuf.javalite
 
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
     testImplementation libs.media3.test.utils
     testImplementation 'com.google.truth:truth:1.4.4'
 }
