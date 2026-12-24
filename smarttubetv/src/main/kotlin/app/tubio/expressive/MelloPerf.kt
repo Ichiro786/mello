@@ -46,11 +46,22 @@ object MelloPerf {
     }
 
     private val running = mutableListOf<FrameMonitor>()
+    private val events = sortedMapOf<String, Int>()
+
+    /** Which layer or route handled an action. Fixed labels and exception class names only. */
+    @JvmStatic fun count(name: String) {
+        synchronized(lock) { events[name] = (events[name] ?: 0) + 1 }
+        Log.println(Log.INFO, TAG, "event $name")
+    }
 
     /** Device facts, then the last few summaries (newest last), then windows still being measured. */
     fun report(): List<String> {
         val live = synchronized(lock) { running.toList() }.mapNotNull { it.live() }
-        return synchronized(lock) { listOfNotNull(MelloDevice.describe(), coldStart) + ui + playback } + live
+        return synchronized(lock) {
+            val counted = events.entries.takeIf { it.isNotEmpty() }
+                ?.joinToString(" ", "events ") { "${it.key}=${it.value}" }
+            listOfNotNull(MelloDevice.describe(), coldStart, counted) + ui + playback
+        } + live
     }
 
     /** Called once when the first Compose Home frame has been drawn. */
@@ -238,9 +249,11 @@ class FrameStats(private val refreshMs: Double) {
     private var times = DoubleArray(512)
     private var size = 0
 
-    val frames: Int @Synchronized get() = size
+    val frames: Int
+        @Synchronized get() = size
     /** Frames over 1.5 vsync (missed at least one refresh). */
-    val janky: Int @Synchronized get() = (0 until size).count { times[it] > refreshMs * 1.5 }
+    val janky: Int
+        @Synchronized get() = (0 until size).count { times[it] > refreshMs * 1.5 }
 
     @Synchronized fun add(ms: Double) {
         if (size == 20_000 || !ms.isFinite() || ms < 0) return

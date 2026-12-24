@@ -1,7 +1,7 @@
 package app.tubio.expressive
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -12,8 +12,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -25,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,6 +36,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -64,6 +64,27 @@ internal fun WatchViewport(content: @Composable () -> Unit) {
             Box(Modifier.fillMaxSize()) { content() }
         }
     }
+}
+
+/**
+ * Whole-overlay show and hide: a short rise and fade. ModulateAlpha avoids a full-screen offscreen buffer,
+ * which a weak GPU cannot fill at 60 fps.
+ */
+@Composable
+internal fun WatchReveal(shown: Boolean, animate: Boolean, content: @Composable () -> Unit) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(shown, animate) {
+        val target = if (shown) 1f else 0f
+        if (animate) progress.animateTo(target, MelloSprings.panel(true)) else progress.snapTo(target)
+    }
+    val present by remember { derivedStateOf { progress.value > 0f } }
+    if (!shown && !present) return
+    Box(Modifier.fillMaxSize().graphicsLayer {
+        val visible = progress.value.coerceIn(0f, 1f)
+        alpha = visible
+        translationY = (1f - visible) * 18.dp.toPx()
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+    }) { content() }
 }
 
 /** WatchBridge owns remote navigation; expose its cursor, never a second Android focus owner. */
@@ -250,6 +271,7 @@ internal fun WatchControl(
         WatchButton.COMMENTS -> "Comments"
         WatchButton.SHARE -> "Share"
         WatchButton.MORE -> "More"
+        WatchButton.SETTINGS -> "Playback settings"
         else -> button.name.lowercase()
     }
     val fg = if (focus) TvColors.Surface2 else if (active) TvColors.Apricot else TvColors.Text
@@ -261,11 +283,11 @@ internal fun WatchControl(
     }
     val large = button == WatchButton.PLAY && ui.region != WatchRegion.SHORT
     val size = if (large) 46 else if (ui.region == WatchRegion.SHORT) 40 else 33
-    val targetScale by animateFloatAsState(if (focus && !ui.reducedMotion) 1.05f else 1f,
-        tween(if (ui.reducedMotion) 0 else 150), label = "Transport focus")
+    val scale = animateFloatAsState(if (focus && !ui.reducedMotion) 1.05f else 1f,
+        MelloSprings.focus(!ui.reducedMotion), label = "Transport focus")
     Box(
         Modifier.height(size.dp).widthIn(min = size.dp)
-            .graphicsLayer { scaleX = targetScale; scaleY = targetScale }
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
             .clip(if (focus) RoundedCornerShape(13.dp) else CircleShape)
             .background(bg)
             .then(if (visualOnly) Modifier else Modifier.watchTarget(description, focus) { action(button) })
@@ -301,6 +323,12 @@ private fun WatchGlyph(button: WatchButton, playing: Boolean, fg: Color) {
                 drawPath(path(4 to 10, 8 to 10, 12 to 3, 14 to 3, 14 to 9, 21 to 9, 21 to 12, 19 to 20, 4 to 20), fg, style = stroke)
                 drawLine(fg, pt(8, 10), pt(8, 20), 1.6f * u)
             }
+            WatchButton.SETTINGS -> {
+                listOf(6 to 15, 12 to 8, 18 to 13).forEach { (y, x) ->
+                    drawLine(fg, pt(3, y), pt(21, y), 1.7f * u)
+                    drawCircle(fg, 2.6f * u, pt(x, y))
+                }
+            }
             WatchButton.COMMENTS -> drawPath(path(3 to 4, 21 to 4, 21 to 17, 9 to 17, 3 to 21), fg, style = stroke)
             WatchButton.SHARE -> drawPath(path(3 to 19, 6 to 12, 13 to 8, 13 to 4, 21 to 11, 13 to 18, 13 to 14, 8 to 15), fg, style = stroke)
             else -> listOf(5, 12, 19).forEach { drawCircle(fg, 2*u, pt(12, it)) }
@@ -311,6 +339,7 @@ private fun WatchGlyph(button: WatchButton, playing: Boolean, fg: Color) {
 @Composable
 private fun WatchUpNext(ui: WatchState, action: (WatchButton) -> Unit, open: (WatchTile) -> Unit) {
     val list = rememberLazyListState()
+    val glide = rememberGlide(list)
     LaunchedEffect(ui.index, ui.region, ui.fromAuthor, ui.suggestions) {
         if (ui.region != WatchRegion.RECOMMENDATIONS || ui.index !in ui.suggestions.indices) return@LaunchedEffect
         val info = list.layoutInfo
@@ -323,8 +352,7 @@ private fun WatchUpNext(ui: WatchState, action: (WatchButton) -> Unit, open: (Wa
             val high = info.viewportEndOffset - info.afterContentPadding
             val delta = watchReveal(item.offset, item.size, low, high)
             if (delta != 0) {
-                if (ui.reducedMotion) list.scrollBy(delta.toFloat())
-                else list.animateScrollBy(delta.toFloat(), tween(135))
+                if (ui.reducedMotion) glide.jump(list, delta.toFloat()) else glide.by(list, delta.toFloat())
             }
         }
     }
@@ -358,13 +386,13 @@ private fun WatchUpNext(ui: WatchState, action: (WatchButton) -> Unit, open: (Wa
         }
         LazyRow(Modifier.fillMaxWidth(), state = list, horizontalArrangement = Arrangement.spacedBy(14.dp),
             contentPadding = PaddingValues(start = 48.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
-            itemsIndexed(ui.suggestions, key = { _, v -> v.video.videoId }) { i, item ->
+            itemsIndexed(ui.suggestions, key = { _, v -> v.video.videoId }, contentType = { _, _ -> "tile" }) { i, item ->
                 val focused = ui.options == null && ui.region == WatchRegion.RECOMMENDATIONS && ui.index == i
-                val lift by animateFloatAsState(if (focused && !ui.reducedMotion) 1.05f else 1f,
-                    tween(if (ui.reducedMotion) 0 else 150), label = "Up next focus")
+                val lift = animateFloatAsState(if (focused && !ui.reducedMotion) 1.05f else 1f,
+                    MelloSprings.focus(!ui.reducedMotion), label = "Up next focus")
                 Column(Modifier.width(192.dp).watchTarget(item.title, focused) { open(item) }) {
                     val shape = RoundedCornerShape(if (focused) 14.dp else 8.dp)
-                    Box(Modifier.fillMaxWidth().height(108.dp).graphicsLayer { scaleX = lift; scaleY = lift }
+                    Box(Modifier.fillMaxWidth().height(108.dp).graphicsLayer { scaleX = lift.value; scaleY = lift.value }
                         .clip(shape)) {
                         TvArtwork(item.image, Modifier.fillMaxSize())
                         if (!item.badge.isNullOrBlank()) WatchLabel(item.badge, 10, weight = 650,
@@ -375,7 +403,7 @@ private fun WatchUpNext(ui: WatchState, action: (WatchButton) -> Unit, open: (Wa
                     Spacer(Modifier.height(7.dp))
                     Column(Modifier.fillMaxWidth().background(if (focused) TvColors.Surface3 else Color.Transparent,
                         RoundedCornerShape(10.dp)).padding(5.dp)) {
-                        WatchLabel(item.title, 13, weight = if (focused) 700 else 500, lines = 2)
+                        WatchLabel(item.title, 13, weight = 600, lines = 2)
                         WatchLabel(item.subtitle, 11, if (focused) TvColors.Secondary else TvColors.Muted)
                     }
                 }
@@ -391,6 +419,9 @@ internal fun WatchQuickOptions(
 ) {
     key(menu.kind, menu.labels) {
         val list = rememberLazyListState(initialFirstVisibleItemIndex = (menu.focus - 1).coerceAtLeast(0))
+        val glide = rememberGlide(list)
+        val enter = remember { Animatable(if (reducedMotion) 1f else 0f) }
+        LaunchedEffect(Unit) { enter.animateTo(1f, MelloSprings.panel(!reducedMotion)) }
         LaunchedEffect(menu.focus) {
             val info = list.layoutInfo
             val row = info.visibleItemsInfo.firstOrNull { it.index == menu.focus }
@@ -398,8 +429,7 @@ internal fun WatchQuickOptions(
             else {
                 val delta = watchReveal(row.offset, row.size, info.viewportStartOffset, info.viewportEndOffset)
                 if (delta != 0) {
-                    if (reducedMotion) list.scrollBy(delta.toFloat())
-                    else list.animateScrollBy(delta.toFloat(), tween(105))
+                    if (reducedMotion) glide.jump(list, delta.toFloat()) else glide.by(list, delta.toFloat())
                 }
             }
         }
@@ -408,6 +438,7 @@ internal fun WatchQuickOptions(
                 listOf(Color.Black.copy(.12f), Color.Black.copy(.60f))
             )).watchTarget("Dismiss") { dismiss() })
             Column(Modifier.padding(end = 42.dp).width(318.dp).fillMaxHeight(.84f)
+                .graphicsLayer { translationX = (1f - enter.value) * 36.dp.toPx() }
                 .clip(RoundedCornerShape(26.dp)).background(TvColors.Surface1).padding(15.dp)) {
                 Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -428,9 +459,9 @@ internal fun WatchQuickOptions(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             WatchLabel(label, 13, if (focused) TvColors.Text else TvColors.Secondary,
-                                if (focused || checked) 700 else 500, Modifier.weight(1f), lines = 2)
+                                if (checked) 700 else 600, Modifier.weight(1f), lines = 2)
                             if (checked) WatchLabel("✓", 15, TvColors.Apricot, 700, Modifier.padding(start = 8.dp))
-                            else if (focused && menu.kind == WatchButton.MORE) {
+                            else if (focused && (menu.kind == WatchButton.MORE || menu.kind == WatchButton.SETTINGS)) {
                                 WatchLabel("OK", 10, TvColors.Apricot, 700, Modifier.padding(start = 8.dp))
                             }
                         }

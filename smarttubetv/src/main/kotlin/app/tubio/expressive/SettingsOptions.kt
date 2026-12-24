@@ -22,15 +22,17 @@ internal class SettingsOptions(
     private var menu by mutableStateOf<MelloChoices?>(null)
     private var directory by mutableStateOf<MelloChoices?>(null)
 
-    override fun accepts(categories: List<OptionCategory>) = allowed() && categories.isNotEmpty() &&
-        categories.all { it.type in OptionCategory.TYPE_RADIO_LIST..OptionCategory.TYPE_STRING_LIST &&
-            !it.options.isNullOrEmpty() }
+    // One empty group (for example, no audio tracks yet) must not send the whole dialog to a second Activity.
+    override fun accepts(categories: List<OptionCategory>) = allowed() &&
+        categories.all { it.type in OptionCategory.TYPE_RADIO_LIST..OptionCategory.TYPE_STRING_LIST } &&
+        categories.any { !it.options.isNullOrEmpty() }
 
     override fun show(categories: List<OptionCategory>, title: CharSequence?, expandable: Boolean,
                       transparent: Boolean, overlay: Boolean, id: Int) {
         directory = null
-        val single = categories.singleOrNull()
-        push(Page(title?.toString() ?: single?.title?.toString() ?: "Settings", categories, id,
+        val filled = categories.filter { !it.options.isNullOrEmpty() }
+        val single = filled.singleOrNull()
+        push(Page(title?.toString() ?: single?.title?.toString() ?: "Settings", filled, id,
             expandable && single != null))
     }
 

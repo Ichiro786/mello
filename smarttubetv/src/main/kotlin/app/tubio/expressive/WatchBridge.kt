@@ -8,13 +8,6 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,9 +17,11 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CommentsController
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.HQDialogController
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
@@ -41,6 +36,9 @@ import com.liskovsoft.smartyoutubetv2.tv.R
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackFragment
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.disposables.Disposable
+import io.reactivex.schedulers.Schedulers
 
 internal data class WatchTile(
     val video: Video, val title: String, val subtitle: String,
@@ -74,7 +72,8 @@ internal class WatchNativeReturn {
             button == WatchButton.MORE || button == WatchButton.COMMENTS || button == WatchButton.SHARE
         } else {
             button == WatchButton.QUALITY || button == WatchButton.CC ||
-                button == WatchButton.SPEED || button == WatchButton.MORE
+                button == WatchButton.SPEED || button == WatchButton.MORE ||
+                button == WatchButton.SETTINGS || button == WatchButton.COMMENTS
         }
         if (valid) pending = Bookmark(videoId, button, short)
     }
@@ -113,8 +112,25 @@ class WatchBridge(
     private val presses = WatchPressGate()
     private var pendingOk: Long? = null
     private var confirm: (() -> Unit)? = null
+    private var comments by mutableStateOf<CommentsPanel?>(null)
+    private var commentsKey: String? = null
+    private var commentsRequest: Disposable? = null
+    private var repliesRequest: Disposable? = null
+    private var pill by mutableStateOf<SeekPill?>(null)
+    private var quickPress: Long? = null
+    private val hidePill = Runnable { pill = null }
+    /** A lone press on a hidden overlay still ends on the seek bar; a second press cancels this. */
+    private val expandSeek = Runnable {
+        val video = player.video
+        if (!shown && video != null && eligible() && sameVideo(video)) {
+            show(video)
+            nativeReturn.restore(video.videoId, cursor)
+            cursor.seek()
+            refresh()
+        }
+    }
     private val holdOk = Runnable {
-        if (confirm != null && shown && eligible() && options.state == null) {
+        if (confirm != null && shown && eligible() && options.state == null && comments == null) {
             confirm = null
             activate(WatchButton.MORE)
         }
@@ -172,14 +188,16 @@ class WatchBridge(
                 val launch: (WatchTile) -> Unit = remember(owner) {
                     { tile -> if (scope === owner) open(tile) }
                 }
-                val motion = if (ui.reducedMotion) snap<Float>() else spring<Float>(dampingRatio = 1f, stiffness = 540f)
-                AnimatedVisibility(shown,
-                    enter = fadeIn(motion) + scaleIn(motion, initialScale = .975f),
-                    exit = fadeOut(motion) + scaleOut(motion, targetScale = .985f)) {
+                WatchReveal(shown, !ui.reducedMotion) {
                     WatchViewport {
-                        if (ui.region == WatchRegion.SHORT) ExpressiveShorts(ui, action, launch)
-                        else ExpressiveWatch(ui, action, launch) { position ->
-                            if (scope === owner && eligible() && options.state == null) scrub(position)
+                        val panel = comments
+                        when {
+                            panel != null -> WatchCommentsPanel(panel, !ui.reducedMotion,
+                                { if (scope === owner) closeComments() }) { if (scope === owner) pickComment(it) }
+                            ui.region == WatchRegion.SHORT -> ExpressiveShorts(ui, action, launch)
+                            else -> ExpressiveWatch(ui, action, launch) { position ->
+                                if (scope === owner && eligible() && options.state == null) scrub(position)
+                            }
                         }
                         ui.options?.let { menu ->
                             WatchQuickOptions(menu, ui.reducedMotion, { closeOptions(menu) }) {
@@ -189,6 +207,7 @@ class WatchBridge(
                     }
                 }
             }
+            pill?.let { WatchViewport { WatchSeekPill(it, MelloMotion.animate()) } }
         }
     }
 
@@ -207,7 +226,14 @@ class WatchBridge(
         invalidateWatch()
     }
 
+    private fun clearPill() {
+        handler.removeCallbacks(expandSeek)
+        handler.removeCallbacks(hidePill)
+        pill = null
+    }
+
     private fun clearSeek() {
+        clearPill()
         handler.removeCallbacks(commitSeek)
         seekTarget = null
         previewSerial++
@@ -217,6 +243,25 @@ class WatchBridge(
     private fun scrub(target: Long) {
         if (player.durationMs <= 0) return
         cursor.seek()
+        stage(target)
+        renewTimeout()
+        refresh()
+    }
+
+    /** Ten seconds with only the pill. No overlay, no focus change, one player seek after the last press. */
+    private fun quickSeek(forward: Boolean) {
+        val next = nextSeekPill(pill, forward, SystemClock.uptimeMillis())
+        handler.removeCallbacks(expandSeek)
+        handler.removeCallbacks(hidePill)
+        stage(seekStep(seekTarget ?: player.positionMs, player.durationMs, forward, 0))
+        pill = next
+        if (next.pillOnly) MelloPerf.count("double_tap_seek")
+        else handler.postDelayed(expandSeek, DOUBLE_TAP_MS)
+        handler.postDelayed(hidePill, PILL_CHAIN_MS)
+    }
+
+    /** Debounce the player seek and fetch its storyboard frame. */
+    private fun stage(target: Long) {
         seekTarget = target.coerceIn(0L, player.durationMs)
         val serial = ++previewSerial
         handler.removeCallbacks(commitSeek)
@@ -228,15 +273,13 @@ class WatchBridge(
             val at = if (found >= 0) found else (-found - 2).coerceIn(positions.indices)
             provider.getThumbnail(at, object : androidx.leanback.widget.PlaybackSeekDataProvider.ResultCallback() {
                 override fun onThumbnailLoaded(bitmap: android.graphics.Bitmap?, index: Int) {
-                    if (serial == previewSerial && eligible() && shown && region == WatchRegion.SEEK) {
+                    if (serial == previewSerial && eligible()) {
                         previewBitmap = bitmap
-                        refresh()
+                        if (shown && region == WatchRegion.SEEK) refresh()
                     }
                 }
             })
         }
-        renewTimeout()
-        refresh()
     }
 
     init {
@@ -340,8 +383,15 @@ class WatchBridge(
     }
 
     private fun reset(video: Video) {
+        bind(video)
+        show(video)
+    }
+
+    /** Take ownership of a new video without showing anything. */
+    private fun bind(video: Video) {
         handler.removeCallbacks(timeout)
         clearSeek()
+        dropComments()
         nativeReturn.clear()
         options.close()
         cancelConfirm()
@@ -355,10 +405,11 @@ class WatchBridge(
         suggestions = emptyList()
         chapters = emptyList()
         readNextAt = 0L
-        show(video)
+        cursor.show(video.isShorts)
     }
 
     private fun show(video: Video) {
+        clearPill()
         cursor.show(video.isShorts)
         shown = true
         renewTimeout()
@@ -378,6 +429,7 @@ class WatchBridge(
 
     private fun dismiss(immediate: Boolean = false) {
         clearSeek()
+        dropComments()
         handler.removeCallbacks(timeout)
         options.close()
         cancelConfirm()
@@ -401,7 +453,7 @@ class WatchBridge(
         if (!shown) return
         val now = SystemClock.uptimeMillis()
         if ((region == WatchRegion.TRANSPORT || region == WatchRegion.SEEK) &&
-            options.state == null && player.isPlaying && now >= deadline) {
+            options.state == null && comments == null && player.isPlaying && now >= deadline) {
             dismiss()
             return
         }
@@ -463,7 +515,7 @@ class WatchBridge(
         // Lift the original caption renderer, not a copy of its text.
         val root = this.root ?: return
         val captions = this.captions
-        if (region != WatchRegion.SHORT && captions != null) {
+        if (region != WatchRegion.SHORT && comments == null && captions != null) {
             val original = captionOrigin ?: captions.translationY.also { captionOrigin = it }
             captions.translationY = original - root.height * (if (frame?.sheet == true) .51f else .24f)
         } else restoreCaptions()
@@ -547,6 +599,125 @@ class WatchBridge(
         presses.suspendGestures()
     }
 
+    private fun settingsRows(): List<WatchAction> {
+        val video = player.video ?: return emptyList()
+        val hasDubs = watchHasDubs(player.audioFormats.orEmpty().asSequence()
+            .filter { it.type == FormatItem.TYPE_AUDIO }.map { it.language })
+        val ui = frame
+        return watchSettingsRows(hasDubs, chapters.isNotEmpty(), video.isLive, ui?.quality ?: "Auto",
+            ui?.speed ?: "1×", enabled(R.id.lb_control_closed_captioning), ui?.mode ?: "Autoplay off")
+    }
+
+    /** Drawn in the player layer, so it opens without a window, an Activity or pausing the screen below. */
+    private fun showSettings(focus: WatchButton? = null) {
+        val source = videoId ?: return
+        options.sheet(source, WatchButton.SETTINGS, "Playback settings", settingsRows(), focus) { command ->
+            activate(command, fromMore = true)
+        }
+        cancelConfirm()
+        presses.suspendGestures()
+        if (options.state != null) MelloPerf.count("settings_panel")
+    }
+
+    private fun openComments(): Boolean {
+        val controller = presenter.getController(CommentsController::class.java) ?: return false
+        val key = controller.commentsKey
+        if (key.isNullOrBlank() || controller.liveChatKey != null) return false
+        dropComments()
+        commentsKey = key
+        comments = CommentsPanel()
+        handler.removeCallbacks(timeout)
+        cancelConfirm()
+        presses.suspendGestures()
+        loadComments(key)
+        MelloPerf.count("comments_panel")
+        return true
+    }
+
+    private fun loadComments(key: String) {
+        commentsRequest?.dispose()
+        val owner = scope
+        fun update(change: (CommentsPanel) -> CommentsPanel) {
+            val panel = comments
+            if (scope === owner && panel != null) comments = change(panel)
+        }
+        commentsRequest = YouTubeServiceManager.instance().commentsService.getCommentsObserve(key)
+            .subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread())
+            .subscribe({ group -> update { it.page(commentEntries(group), group.nextCommentsKey) } },
+                { update { it.fail() } },
+                { update { if (it.loading) it.page(emptyList(), null) else it } })
+    }
+
+    private fun loadReplies(parent: String, key: String) {
+        repliesRequest?.dispose()
+        val owner = scope
+        repliesRequest = YouTubeServiceManager.instance().commentsService.getCommentsObserve(key)
+            .subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread())
+            .subscribe({ group ->
+                val panel = comments
+                if (scope === owner && panel != null) comments = panel.replies(parent, commentEntries(group))
+            }, { /* The comment stays open; OK twice retries. */ })
+    }
+
+    /** Move and select only. The video keeps playing and nothing takes Android focus. */
+    private fun commentKey(key: WatchKey, panel: CommentsPanel) {
+        when (key) {
+            WatchKey.BACK, WatchKey.LEFT -> closeComments()
+            WatchKey.UP, WatchKey.DOWN -> {
+                var moved = panel.move(if (key == WatchKey.UP) -1 else 1)
+                val next = moved.next
+                if (moved.wantsMore && next != null) {
+                    moved = moved.copy(loading = true)
+                    loadComments(next)
+                }
+                comments = moved
+            }
+            WatchKey.CONFIRM -> pickComment(panel.focus)
+            WatchKey.RIGHT -> Unit
+        }
+    }
+
+    private fun pickComment(row: Int) {
+        val panel = comments ?: return
+        if (!shown || !eligible() || player.video?.let(::sameVideo) != true) return
+        if (row >= panel.footer) {
+            if (panel.failed) {
+                val key = panel.next ?: commentsKey ?: return
+                comments = panel.copy(loading = true, failed = false, focus = panel.footer)
+                loadComments(key)
+            } else if (!(panel.loading && panel.entries.isEmpty())) {
+                closeComments()
+                click(R.id.action_chat)
+                rememberNativeReturn(WatchButton.COMMENTS)
+            }
+            return
+        }
+        repliesRequest?.dispose()
+        val updated = panel.copy(focus = row).toggle()
+        comments = updated
+        val opened = updated.entries.getOrNull(updated.focus)
+        val replies = opened?.repliesKey
+        if (opened != null && updated.open == opened.id && replies != null) loadReplies(opened.id, replies)
+    }
+
+    private fun dropComments() {
+        commentsRequest?.dispose()
+        repliesRequest?.dispose()
+        commentsRequest = null
+        repliesRequest = null
+        commentsKey = null
+        comments = null
+    }
+
+    private fun closeComments() {
+        if (comments == null) return
+        dropComments()
+        cancelConfirm()
+        presses.suspendGestures()
+        renewTimeout()
+        refresh()
+    }
+
     private fun offerQuality(source: String) {
         val controller = presenter.getController(HQDialogController::class.java)
         // The synthetic 'disable video' row belongs in Advanced, not the quick picker.
@@ -556,29 +727,31 @@ class WatchBridge(
                 format.track != null && !item.title.isNullOrBlank()
         }
         if (rows.isEmpty()) return
-        val labels = rows.map { it.title.toString() } + "All playback settings"
+        val labels = rows.map { it.title.toString() } + "Playback settings"
         options.offer(source, WatchButton.QUALITY, "Quality", labels, rows.indexOfFirst { it.isSelected }) { row ->
             val choice = rows.getOrNull(row)
             val track = choice?.let { UiOptionItem.toFormat(it)?.track }
             // A stream reload may rebuild the list while retaining the same Video object.
             if (choice == null || track == null || player.videoFormats.orEmpty().none { it.track === track }) {
-                click(R.id.lb_control_high_quality)
+                showSettings(WatchButton.QUALITY)
             } else {
                 choice.onSelect(true) // HQDialogController owns presets, persistence, reload and hiding controls
             }
         }
     }
 
-    private fun offerMode(source: String) {
-        val group = AppDialogUtil.createPlaybackModeCategory(activity) {
-            player.setButtonState(R.id.action_repeat, PlayerData.instance(activity).playbackMode)
-        }
-        val items = group.options.toList()
-        options.offer(source, WatchButton.MODE, group.title.toString(),
+    private fun offerCategory(source: String, kind: WatchButton, group: OptionCategory) {
+        val items = group.options.orEmpty().toList()
+        options.offer(source, kind, group.title?.toString().orEmpty(),
             items.map { it.title?.toString().orEmpty() }, items.indexOfFirst { it.isSelected }) {
             items[it].onSelect(true)
         }
     }
+
+    private fun offerMode(source: String) = offerCategory(source, WatchButton.MODE,
+        AppDialogUtil.createPlaybackModeCategory(activity) {
+            player.setButtonState(R.id.action_repeat, PlayerData.instance(activity).playbackMode)
+        })
 
     private fun offerChapters(source: String) {
         val duration = player.durationMs
@@ -606,6 +779,13 @@ class WatchBridge(
                 WatchButton.CC -> presenter.onButtonClicked(R.id.tubio_player_popover_subtitles, PlayerUI.BUTTON_OFF)
                 WatchButton.SPEED -> presenter.onButtonClicked(R.id.tubio_player_popover_speed, PlayerUI.BUTTON_OFF)
                 WatchButton.AUDIO -> presenter.onButtonClicked(R.id.tubio_player_action_audio, PlayerUI.BUTTON_OFF)
+                WatchButton.ZOOM -> offerCategory(source, button, AppDialogUtil.createVideoZoomCategory(activity) {
+                    player.setResizeMode(PlayerData.instance(activity).resizeMode)
+                    player.setZoomPercents(PlayerData.instance(activity).zoomPercents)
+                })
+                WatchButton.SLEEP -> offerCategory(source, button, AppDialogUtil.createSleepTimerCategory(activity))
+                WatchButton.BUFFER -> offerCategory(source, button,
+                    AppDialogUtil.createVideoBufferCategory(activity) { player.restartEngine() })
                 else -> Unit
             }
         }
@@ -670,10 +850,20 @@ class WatchBridge(
         presses.suspendGestures()
         renewTimeout()
         val origin = cursorAction()
+        val under = options.parentKind
         when (options.select(videoId, menu, row)) {
-            WatchPick.APPLIED -> if (options.state == null) rememberNativeReturn(origin)
+            WatchPick.APPLIED -> {
+                // A choice made inside Playback settings returns there with the new value shown.
+                if (under == WatchButton.SETTINGS && menu.kind != WatchButton.SETTINGS &&
+                    menu.kind != WatchButton.CHAPTERS && options.state == null && shown && eligible()) {
+                    refresh()
+                    showSettings(menu.kind)
+                }
+                if (options.state == null) rememberNativeReturn(origin)
+            }
             WatchPick.STALE -> Unit
             WatchPick.FAILED -> {
+                MelloPerf.count("menu_failed_${menu.kind}_${options.lastFailure}")
                 dismiss(immediate = true)
                 if (eligible() && player.video?.let(::sameVideo) == true) player.showControls(true)
                 rememberNativeReturn(origin)
@@ -685,7 +875,7 @@ class WatchBridge(
 
     private fun activate(button: WatchButton, fromMore: Boolean = false) {
         if (!shown || options.state != null || !eligible() || player.video?.let(::sameVideo) != true) return
-        if (!fromMore) {
+        if (!fromMore && comments == null) {
             if (region == WatchRegion.TRANSPORT) cursor.focusTransport(button)
             if (region == WatchRegion.SHORT) cursor.focusShort(button)
         }
@@ -704,12 +894,19 @@ class WatchBridge(
             WatchButton.LIKE -> click(R.id.action_thumbs_up)
             WatchButton.DISLIKE -> click(R.id.action_thumbs_down)
             WatchButton.SUBSCRIBE -> click(R.id.action_subscribe)
-            WatchButton.COMMENTS -> click(R.id.action_chat)
+            // Live chat, a disabled thread or metadata still loading keep the existing handling.
+            WatchButton.COMMENTS -> if (!openComments()) click(R.id.action_chat)
             WatchButton.SHARE -> click(R.id.action_share)
             WatchButton.CC, WatchButton.SPEED, WatchButton.QUALITY, WatchButton.MODE,
-            WatchButton.AUDIO, WatchButton.CHAPTERS -> requestOptions(button)
+            WatchButton.AUDIO, WatchButton.CHAPTERS, WatchButton.ZOOM, WatchButton.SLEEP,
+            WatchButton.BUFFER -> requestOptions(button)
+            WatchButton.SETTINGS -> showSettings()
             WatchButton.MORE -> showMore(videoId ?: return)
-            WatchButton.ADVANCED -> click(R.id.lb_control_high_quality)
+            WatchButton.ADVANCED -> {
+                click(R.id.lb_control_high_quality)
+                MelloPerf.count(if (dialogs.view is AppDialogPresenter.Embedded) "advanced_settings_embedded"
+                    else "advanced_settings_native")
+            }
             WatchButton.HIDE -> { dismiss(); return }
             WatchButton.CHANNEL -> { fromAuthor = true; cursor.shelf(reset = true) }
             WatchButton.RELATED -> { fromAuthor = false; cursor.shelf(reset = true) }
@@ -742,7 +939,8 @@ class WatchBridge(
         if (!shown || !eligible()) return false
         val menu = options.state
         clearSeek()
-        if (menu != null) closeOptions(menu)
+        if (comments != null) closeComments()
+        else if (menu != null) closeOptions(menu)
         else if (cursor.back()) refresh() else dismiss()
         return true
     }
@@ -750,6 +948,7 @@ class WatchBridge(
     fun dispatch(event: KeyEvent): Boolean {
         val id = (event.deviceId.toLong() shl 32) or (event.keyCode.toLong() and 0xffffffffL)
         if (event.action == KeyEvent.ACTION_UP) {
+            if (quickPress == id) quickPress = null
             if (pendingOk != id) return presses.release(id)
             pendingOk = null
             val click = confirm
@@ -758,6 +957,8 @@ class WatchBridge(
             return true
         }
         if (event.action != KeyEvent.ACTION_DOWN) return false
+        // A release can be lost to a window change; a fresh press is never part of the old hold.
+        if (event.repeatCount == 0 && quickPress == id) quickPress = null
         if (event.repeatCount > 0 && pendingOk == id) return true
         cancelConfirm()
         val code = event.keyCode
@@ -772,6 +973,9 @@ class WatchBridge(
             else -> null
         }
         if ((shortcut != null || digit in 0..9) && eligible() && options.state == null) {
+            // Behind the comments sheet only transport keys act.
+            if (comments != null && shortcut != WatchButton.PLAY && shortcut != WatchButton.NEXT &&
+                shortcut != WatchButton.PREVIOUS) return true
             if (event.repeatCount == 0) {
                 presses.down(id, WatchKey.CONFIRM, false, true, videoId, null)
                 val current = player.video ?: return true
@@ -792,9 +996,20 @@ class WatchBridge(
             KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_B -> WatchKey.BACK
             else -> return false // Media keys, including hardware play/pause, belong to the player.
         }
+        // Holding an arrow that started on a hidden overlay opens the seek bar and accelerates there.
+        if (event.repeatCount > 0 && quickPress == id) {
+            if (eligible() && player.video?.let(::sameVideo) == true) {
+                if (!shown) expandSeek.run()
+                if (shown && region == WatchRegion.SEEK && options.state == null && comments == null) {
+                    scrub(seekStep(seekTarget ?: player.positionMs, player.durationMs,
+                        key == WatchKey.RIGHT, event.repeatCount))
+                }
+            }
+            return true
+        }
         val video = if (eligible()) player.video else null
         if (key == WatchKey.CONFIRM && event.repeatCount == 0 && video != null && shown &&
-            options.state == null && sameVideo(video)) {
+            options.state == null && comments == null && sameVideo(video)) {
             // Delay the short action until release so a hold cannot also like or pause a video.
             val originalRegion = region
             val originalIndex = index
@@ -818,11 +1033,21 @@ class WatchBridge(
         if (video == null && (shown || frame != null)) dismiss(immediate = true)
         val visible = shown && frame != null && video != null && sameVideo(video)
         when (presses.down(id, key, event.repeatCount > 0, video != null,
-            video?.videoId, region.takeIf { visible }, menu = options.state != null)) {
+            video?.videoId, region.takeIf { visible }, menu = options.state != null || comments != null)) {
             WatchRoute.NATIVE -> return false
             WatchRoute.CONSUME -> return true
             WatchRoute.WAKE -> {
                 val current = video ?: return true
+                if (!current.isShorts) {
+                    // Up hides, so it never summons a hidden overlay.
+                    if (key == WatchKey.UP) return true
+                    if ((key == WatchKey.LEFT || key == WatchKey.RIGHT) && player.durationMs > 0) {
+                        if (!sameVideo(current)) bind(current)
+                        quickPress = id
+                        quickSeek(key == WatchKey.RIGHT)
+                        return true
+                    }
+                }
                 if (sameVideo(current)) {
                     show(current)
                     // Only a new, eligible down may restore the highlight. Never activate it here.
@@ -831,7 +1056,6 @@ class WatchBridge(
                 refresh()
                 if (!current.isShorts) when (key) {
                     WatchKey.DOWN -> { cursor.seek(); refresh() }
-                    WatchKey.LEFT, WatchKey.RIGHT -> scrub(seekStep(player.positionMs, player.durationMs, key == WatchKey.RIGHT, 0))
                     WatchKey.CONFIRM -> activate(WatchButton.PLAY)
                     else -> Unit
                 }
@@ -851,6 +1075,11 @@ class WatchBridge(
                     if (menu !== options.state) frame = ui.copy(options = options.state)
                 }
             }
+            return true
+        }
+        val panel = comments
+        if (panel != null) {
+            commentKey(key, panel)
             return true
         }
         if (key == WatchKey.BACK) {

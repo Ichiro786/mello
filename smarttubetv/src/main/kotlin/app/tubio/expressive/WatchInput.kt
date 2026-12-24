@@ -6,12 +6,13 @@ internal enum class WatchRegion { TRANSPORT, SEEK, RECOMMENDATIONS, FILTERS, SHO
 internal enum class WatchButton {
     PLAY, REWIND, FORWARD, CC, QUALITY, SPEED, LIKE, MORE,
     DISLIKE, COMMENTS, SHARE, SUBSCRIBE, PREVIOUS, NEXT, MODE, CHANNEL, RELATED, SHELF,
-    AUDIO, CHAPTERS, ADVANCED, HIDE
+    AUDIO, CHAPTERS, ADVANCED, HIDE, SETTINGS, ZOOM, SLEEP, BUFFER
 }
 
 internal val watchTransport = listOf(
     WatchButton.PLAY, WatchButton.REWIND, WatchButton.FORWARD, WatchButton.CC,
-    WatchButton.QUALITY, WatchButton.SPEED, WatchButton.LIKE, WatchButton.MORE
+    WatchButton.QUALITY, WatchButton.SPEED, WatchButton.LIKE, WatchButton.COMMENTS,
+    WatchButton.SETTINGS, WatchButton.MORE
 )
 internal val shortActions = listOf(
     WatchButton.SUBSCRIBE, WatchButton.PLAY, WatchButton.LIKE, WatchButton.DISLIKE,
@@ -236,7 +237,24 @@ internal fun watchMoreActions(
         add(WatchAction(WatchButton.SUBSCRIBE, if (subscribed) "Unsubscribe" else "Subscribe"))
         add(WatchAction(WatchButton.DISLIKE, if (disliked) "Remove dislike" else "Dislike"))
     }
-    add(WatchAction(WatchButton.ADVANCED, "All playback settings"))
+    add(WatchAction(WatchButton.SETTINGS, "Playback settings"))
+}
+
+/** The in-overlay settings sheet. Titles carry the current value so nothing has to be opened to read it. */
+internal fun watchSettingsRows(
+    hasDubs: Boolean, hasChapters: Boolean, live: Boolean,
+    quality: String, speed: String, captions: Boolean, mode: String
+): List<WatchAction> = buildList {
+    add(WatchAction(WatchButton.QUALITY, "Quality · $quality"))
+    if (hasDubs) add(WatchAction(WatchButton.AUDIO, "Audio language"))
+    add(WatchAction(WatchButton.CC, "Subtitles · " + if (captions) "On" else "Off"))
+    add(WatchAction(WatchButton.SPEED, "Playback speed · $speed"))
+    add(WatchAction(WatchButton.MODE, "Playback mode · $mode"))
+    if (hasChapters && !live) add(WatchAction(WatchButton.CHAPTERS, "Chapters"))
+    add(WatchAction(WatchButton.ZOOM, "Zoom"))
+    add(WatchAction(WatchButton.SLEEP, "Sleep timer"))
+    add(WatchAction(WatchButton.BUFFER, "Video buffer"))
+    add(WatchAction(WatchButton.ADVANCED, "All advanced settings"))
 }
 
 /** Match the controller's policy: multiple bitrates of one language are not multiple dubs. */
@@ -262,23 +280,30 @@ internal enum class WatchPick { APPLIED, STALE, FAILED }
 
 /**
  * One owner from request to acceptance. Controller popovers must arrive synchronously.
- * A single parent is sufficient: More opens leaf pickers, which can return to that exact row.
- * Each transition gets a fresh object so stale pointer events can never replay a callback.
+ * Sheets (More, Playback settings) open further sheets or leaf pickers; Back returns one layer at a time
+ * to the exact row that opened it. Each transition gets a fresh object so stale pointer events can never
+ * replay a callback.
  */
 internal class WatchOptions {
     private class Parent(val menu: WatchOptionState, val select: (Int) -> Unit)
-    private var parent: Parent? = null
+    private val parents = ArrayList<Parent>()
     private var source: String? = null
     private var pending: WatchButton? = null
     private var apply: ((Int) -> Unit)? = null
     var state: WatchOptionState? = null
+        private set
+    /** The sheet one Back press would return to. */
+    val parentKind: WatchButton? get() = parents.lastOrNull()?.menu?.kind
+    /** Exception type of the last failed choice, for diagnostics. Never a message: it can carry URLs. */
+    var lastFailure: String? = null
         private set
 
     fun request(video: String, button: WatchButton, dispatch: () -> Unit) {
         if (pending != null || state != null || video.isBlank()) return
         when (button) {
             WatchButton.CC, WatchButton.SPEED, WatchButton.AUDIO, WatchButton.QUALITY,
-            WatchButton.MODE, WatchButton.MORE, WatchButton.CHAPTERS -> Unit
+            WatchButton.MODE, WatchButton.MORE, WatchButton.CHAPTERS, WatchButton.SETTINGS,
+            WatchButton.ZOOM, WatchButton.SLEEP, WatchButton.BUFFER -> Unit
             else -> return
         }
         source = video
@@ -305,13 +330,21 @@ internal class WatchOptions {
         return true
     }
 
-    fun more(video: String, actions: List<WatchAction>, activate: (WatchButton) -> Unit) {
+    fun more(video: String, actions: List<WatchAction>, activate: (WatchButton) -> Unit) =
+        sheet(video, WatchButton.MORE, "More controls", actions, null, activate)
+
+    fun sheet(
+        video: String, kind: WatchButton, title: String, actions: List<WatchAction>,
+        focus: WatchButton?, activate: (WatchButton) -> Unit
+    ) {
         val snapshot = actions.toList()
-        request(video, WatchButton.MORE) {
-            offer(video, WatchButton.MORE, "More controls", snapshot.map { it.title }, -1) {
+        request(video, kind) {
+            offer(video, kind, title, snapshot.map { it.title }, -1) {
                 activate(snapshot[it].button)
             }
         }
+        val at = snapshot.indexOfFirst { it.button == focus }
+        if (at >= 0) state?.takeIf { it.kind == kind }?.let { state = it.at(at) }
     }
 
     fun move(key: WatchKey) {
@@ -322,10 +355,9 @@ internal class WatchOptions {
     }
 
     fun back() {
-        val previous = parent ?: return close()
+        val previous = parents.removeLastOrNull() ?: return close()
         state = previous.menu
         apply = previous.select
-        parent = null
     }
 
     fun close() {
@@ -333,7 +365,7 @@ internal class WatchOptions {
         pending = null
         source = null
         apply = null
-        parent = null
+        parents.clear()
     }
 
     fun select(video: String?, expected: WatchOptionState, index: Int): WatchPick {
@@ -343,16 +375,20 @@ internal class WatchOptions {
             return WatchPick.STALE
         }
         val callback = apply ?: return WatchPick.STALE
+        val below = parents.toList()
         close() // never invoke a callback with stale rows still armed
         return try {
             callback(index)
             val next = state
-            if (expected.kind == WatchButton.MORE && source == video && next != null && next.kind != WatchButton.MORE) {
-                parent = Parent(expected.at(index), callback)
+            val sheet = expected.kind == WatchButton.MORE || expected.kind == WatchButton.SETTINGS
+            if (sheet && source == video && next != null && next.kind != expected.kind && next.kind != WatchButton.MORE) {
+                parents.addAll(below)
+                parents.add(Parent(expected.at(index), callback))
             }
             WatchPick.APPLIED
-        } catch (_: RuntimeException) {
+        } catch (e: RuntimeException) {
             // Never retry a partially applied preference or retain a half-open nested picker.
+            lastFailure = e.javaClass.simpleName
             close()
             WatchPick.FAILED
         }
