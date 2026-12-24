@@ -123,6 +123,10 @@ subprojects { proj ->
                 ext.compileOptions.sourceCompatibility = JavaVersion.VERSION_21
                 ext.compileOptions.targetCompatibility = JavaVersion.VERSION_21
             }
+            // AGP 9.3.1 lint crashes initializing InferredThreadDetector
+            // (ThreadConstraint) in lintAnalyzeRelease; disable that one
+            // detector until the lint bug is fixed upstream.
+            try { ext.lint.disable += ['ThreadConstraint'] } catch (Throwable ignored) {}
         }
 
         proj.plugins.withId("com.android.library") {

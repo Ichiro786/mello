@@ -1,4 +1,4 @@
-name: Mello Lite ARMv7 and ARM64 (signed)
+name: Mello ARMv7 and ARM64 (signed)
 on:
   push:
     branches: ['claude/**']
@@ -6,10 +6,10 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mello-lite-${{ github.ref }}
+  group: mello-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  lite:
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
@@ -57,7 +57,7 @@ jobs:
           echo "$RUNNER_TEMP/gradle-9.8.2/bin" >> "$GITHUB_PATH"
       - name: Restore checksum-pinned fallback artwork
         run: bash tools/mello-assets.sh
-      - name: Unit tests and unsigned Lite release assembly
+      - name: Unit tests and unsigned release assembly
         run: |
           set -euo pipefail
           extra=()
@@ -101,7 +101,7 @@ jobs:
           done
           apk="$(find smarttubetv/build/outputs/apk -name 'Mello-UNSIGNED_*_${{ matrix.abi }}.apk' | head -n1)"
           test -n "$apk"
-          python3 ../ci/tools/verify-lite-apk.py "$apk" "$ANDROID_HOME/build-tools/36.0.0" "${{ matrix.abi }}" | tee out/apk.json
+          python3 ../ci/tools/verify-apk.py "$apk" "$ANDROID_HOME/build-tools/36.0.0" "${{ matrix.abi }}" | tee out/apk.json
           test -n "$MELLO_KEYSTORE_BASE64" && test -n "$MELLO_KEYSTORE_PASSWORD" && test -n "$MELLO_KEY_ALIAS" && test -n "$MELLO_KEY_PASSWORD"
           keystore="$RUNNER_TEMP/mello-release.p12"
           printf '%s' "$MELLO_KEYSTORE_BASE64" | base64 -d > "$keystore"
@@ -114,14 +114,14 @@ jobs:
           printf '\nAPK: `%s` %s bytes (%.1f MB), signed\n' "$(basename "$signed")" "$(stat -c%s "$signed")" "$(echo "$(stat -c%s "$signed")/1000000" | bc -l)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mello-lite-${{ matrix.arch }}-SIGNED-${{ matrix.build }}
+          name: mello-${{ matrix.arch }}-SIGNED-${{ matrix.build }}
           path: src/out/
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
   gates:
     # Phase 0 gates: APK size against the main baseline, and the deletion-gate ledger (report only).
-    needs: lite
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -130,11 +130,11 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          pattern: mello-lite-armv7-SIGNED-*
+          pattern: mello-armv7-SIGNED-*
           path: artifacts
       - name: APK size gate
         shell: bash
-        run: set -o pipefail; python3 tools/size-gate.py artifacts/mello-lite-armv7-SIGNED-baseline artifacts/mello-lite-armv7-SIGNED-change | tee -a "$GITHUB_STEP_SUMMARY"
+        run: set -o pipefail; python3 tools/size-gate.py artifacts/mello-armv7-SIGNED-baseline artifacts/mello-armv7-SIGNED-change | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Deletion gates (report only)
         shell: bash
         run: set -o pipefail; python3 tools/deletion-gates.py | tee -a "$GITHUB_STEP_SUMMARY"
