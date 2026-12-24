@@ -3,7 +3,6 @@ package app.mello.diagnostics
 import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
-import android.os.Debug
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.SurfaceView
@@ -144,14 +143,13 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
         pending?.let {
             if (it.errors.isEmpty()) it.onError("FORMAT_TIMEOUT")
             it.close(android.os.SystemClock.elapsedRealtime())
-            DiagnosticsStore.addSession(this, it.toMap())
+            DiagnosticsStore.enqueue(this, it)
         }
         pending = null
         engine.session?.let {
             if (it.ttffMs < 0 && it.errors.isEmpty()) it.onError("FIRST_FRAME_TIMEOUT")
         }
-        engine.session?.pssKb = Debug.getPss().toLong()
-        engine.closeSession()?.let { DiagnosticsStore.addSession(this, it.toMap()) }
+        engine.closeSession()?.let { DiagnosticsStore.enqueue(this, it) }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -173,7 +171,7 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
         if (!::engine.isInitialized) return
         script?.stop()
         request?.dispose()
-        engine.closeSession()?.let { DiagnosticsStore.addSession(this, it.toMap()) }
+        engine.closeSession()?.let { DiagnosticsStore.enqueue(this, it) }
         engine.release()
     }
 }

@@ -18,6 +18,20 @@ object DiagnosticsStore {
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    private val writer by lazy { java.util.concurrent.Executors.newSingleThreadExecutor() }
+    @Volatile private var generation = 0L
+
+    fun enqueue(context: Context, session: app.mello.player.metrics.PlaybackSession) {
+        val application = context.applicationContext
+        val expected = generation
+        writer.execute {
+            session.pssKb = android.os.Debug.getPss()
+            synchronized(this) {
+                if (generation == expected) addSession(application, session.toMap())
+            }
+        }
+    }
+
     @Synchronized
     fun addSession(context: Context, session: Map<String, Any?>) {
         val list = sessions(context)
@@ -53,5 +67,9 @@ object DiagnosticsStore {
 
     fun setBenchSet(context: Context, text: String) = prefs(context).edit().putString(KEY_BENCH, text).apply()
 
-    fun clear(context: Context) = prefs(context).edit().remove(KEY_SESSIONS).remove(KEY_HISTORY).remove(KEY_SOURCES).apply()
+    @Synchronized
+    fun clear(context: Context) {
+        generation++
+        prefs(context).edit().remove(KEY_SESSIONS).remove(KEY_HISTORY).remove(KEY_SOURCES).apply()
+    }
 }

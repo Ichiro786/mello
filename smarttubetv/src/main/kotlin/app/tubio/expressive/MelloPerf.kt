@@ -34,7 +34,7 @@ object MelloPerf {
     private val lock = Any()
     private val ui = ArrayDeque<String>()
     private val playback = ArrayDeque<String>()
-    private var coldStartLogged = false
+    @Volatile private var coldStart: String? = null
 
     private fun remember(list: ArrayDeque<String>, line: String) {
         synchronized(lock) {
@@ -46,14 +46,15 @@ object MelloPerf {
     }
 
     /** Last few summaries, newest last, for Settings > About. */
-    fun report(): List<String> = synchronized(lock) { (ui + playback).toList() }
+    fun report(): List<String> = synchronized(lock) { listOfNotNull(coldStart) + ui + playback }
 
     /** Called once when the first Compose Home frame has been drawn. */
     @JvmStatic fun firstFrame() {
-        if (coldStartLogged || Build.VERSION.SDK_INT < 24) return
-        coldStartLogged = true
+        if (coldStart != null || Build.VERSION.SDK_INT < 24) return
         val ms = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()
-        remember(ui, "cold start → first frame ${ms} ms")
+        val line = "cold start → first frame ${ms} ms"
+        coldStart = line
+        Log.println(Log.INFO, TAG, line)
     }
 
     // ---------------- UI frames ----------------
@@ -91,7 +92,10 @@ object MelloPerf {
 
         fun stop() {
             if (Build.VERSION.SDK_INT >= 24) runCatching { window.removeOnFrameMetricsAvailableListener(listener) }
-            stats.summary()?.let { remember(ui, "$label $it") }
+            // Drain pending samples and compute percentiles away from navigation and player startup.
+            Handler(frameThread.looper).post {
+                stats.summary()?.let { remember(ui, "$label $it") }
+            }
         }
     }
 
@@ -136,9 +140,9 @@ object MelloPerf {
             val s = shared ?: return
             shared = null
             if (currentShared === s) currentShared = null
-            s.pssKb = Debug.getPss()
             s.close(SystemClock.elapsedRealtime())
-            context?.let { app.mello.diagnostics.DiagnosticsStore.addSession(it, s.toMap()) }
+            val application = context ?: return
+            app.mello.diagnostics.DiagnosticsStore.enqueue(application, s)
         }
 
         override fun onTimelineChanged(eventTime: EventTime, reason: Int) {
@@ -219,18 +223,21 @@ object MelloPerf {
     }
 }
 
-/** Frame-time accumulator. Pure, unit tested. Not thread-safe: fed from one frame thread. */
+/** Bounded frame-time accumulator. Samples and sorting use primitive arrays. */
 class FrameStats(private val refreshMs: Double) {
-    private val times = ArrayList<Double>(512)
+    private var times = DoubleArray(512)
+    private var size = 0
 
     @Synchronized fun add(ms: Double) {
-        if (times.size < 20_000 && ms >= 0) times.add(ms)
+        if (size == 20_000 || !ms.isFinite() || ms < 0) return
+        if (size == times.size) times = times.copyOf(minOf(20_000, times.size * 2))
+        times[size++] = ms
     }
 
     /** Frames over 1.5 vsync count as janky (missed at least one refresh). */
     @Synchronized fun summary(): String? {
-        if (times.size < 10) return null
-        val sorted = times.sorted()
+        if (size < 10) return null
+        val sorted = times.copyOf(size).apply { sort() }
         fun p(q: Double) = sorted[((sorted.size - 1) * q).toInt()]
         val janky = sorted.count { it > refreshMs * 1.5 }
         val pct = janky * 100.0 / sorted.size
