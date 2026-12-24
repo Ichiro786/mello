@@ -34,10 +34,25 @@ internal class SettingsOptions(
             expandable && single != null))
     }
 
+    private val overrides = mutableStateMapOf<String, Boolean>()
+    fun preview(key: String): Boolean = overrides[key] ?: activity.previewPreferences().getBoolean(key, true)
+
+    fun togglePreview(key: String) {
+        if (!allowed()) return
+        val value = !preview(key)
+        activity.previewPreferences().edit().putBoolean(key, value).apply()
+        overrides[key] = value
+    }
+
     fun openDirectory() {
         val links = AppDataSourceManager.instance().getSettingItems(activity)
+        val previewRows = listOf("enabled" to "Home previews", "sound" to "Preview sound").map { (key, label) ->
+            MelloChoice(label, "Playback · This TV", checked = preview(key), toggle = true) {
+                togglePreview(key)
+            }
+        }
         directory = MelloChoices("All settings", "Choose a group to search its options.",
-            links.map { link -> MelloChoice(link.title) { link.onClick.run() } })
+            previewRows + links.map { link -> MelloChoice(link.title) { link.onClick.run() } })
     }
 
     private fun push(page: Page) {

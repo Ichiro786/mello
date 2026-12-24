@@ -275,18 +275,12 @@ private fun ColumnScope.SettingDetails(
                 PlaybackRows(state, first,
                     isAllowed = { state.acceptsAction() && !protectedSettings(activity) },
                     onLocked = { if (state.acceptsAction()) dispatch(TvAction.LegacySettings) })
-                val previews = remember(activity) { activity.previewPreferences() }
                 @Composable
                 fun PreviewToggle(key: String, label: String, note: String) {
-                    var on by remember(key) { mutableStateOf(previews.getBoolean(key, true)) }
+                    val on = options.preview(key)
                     SettingsRow(
                         modifier = Modifier.semantics { toggleableState = ToggleableState(on) },
-                        role = Role.Switch, onClick = {
-                            if (state.acceptsAction() && !protectedSettings(activity)) {
-                                on = !on
-                                previews.edit().putBoolean(key, on).apply()
-                            }
-                        },
+                        role = Role.Switch, onClick = { options.togglePreview(key) },
                     ) { focused ->
                         SettingsLabel(label, note, Modifier.weight(1f))
                         SettingPill(if (on) "On" else "Off", focused, arrows = false)
