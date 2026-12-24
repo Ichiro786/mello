@@ -82,6 +82,16 @@ class BrowseActivity : LeanbackActivity(), PlaybackPresenter.WatchHost {
         findViewById<View>(R.id.expressive_browse_host)?.visibility = View.VISIBLE
     }
 
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) chrome?.requestControls()
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean {
+        watch?.onDispatchGenericMotionEvent(event)
+        return super.dispatchGenericMotionEvent(event)
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (chrome?.dispatch(event) == true) return true
         if (watch != null && event.keyCode == KeyEvent.KEYCODE_BACK && watch?.isOverlayShown != true) {

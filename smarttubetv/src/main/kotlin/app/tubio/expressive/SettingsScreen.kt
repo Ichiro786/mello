@@ -84,8 +84,11 @@ fun ExpressiveSettings(state: TvUiState, dispatch: (TvAction) -> Unit) {
         LaunchedEffect(activity, state.dataEpoch) { dispatch(TvAction.LegacySettings) }
         return
     }
-    val options = remember(activity, state.dataEpoch) { SettingsOptions(state) }
-    options.state = state
+    val latest by rememberUpdatedState(state)
+    val options = remember(activity, state.dataEpoch) {
+        SettingsOptions(activity, { latest.ownsProfile() },
+            { latest.acceptsAction() && !protectedSettings(activity) })
+    }
     options.Host()
     val categories = remember { Setting.entries.map { FocusRequester() } }
     val content = remember { FocusRequester() }

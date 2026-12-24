@@ -19,9 +19,9 @@ def grep(path, needle):
     return p.exists() and needle in p.read_text(encoding='utf-8', errors='replace')
 
 GATES = {
-    'ExoPlayer 2.10 fork (SharedModules exoplayer-*)': [
-        ('Media3 SABR port compiles in core/player', lambda: exists('core/player/src/main/java/app/mello/player/sabr/SabrMediaSource.java')),
-        ('SABR unit tests ported', lambda: exists('core/player/src/test/java/app/mello/player/sabr')),
+    'ExoPlayer 2.10 fork (exoplayer-amzn-2.10.6)': [
+        ('Media3 SABR source exists in core/player', lambda: exists('core/player/src/main/java/app/mello/player/sabr/SabrMediaSource.java')),
+        ('SABR test sources present', lambda: exists('core/player/src/test/java/app/mello/player/sabr/DefaultSabrChunkSourceTest.java')),
         ('Reference set passes on TCL (TV evidence)', None),
         ('Reference set passes on Sony Bravia 2 (TV evidence)', None),
         ('Media3 not worse than legacy on either TV (TV evidence)', None),

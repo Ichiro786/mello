@@ -8,8 +8,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager
 
 /** Keep presenter callbacks and the modal stack inside the current Settings profile. */
-internal class SettingsOptions(var state: TvUiState) : AppDialogPresenter.Embedded {
-    private val activity = state.activity
+internal class SettingsOptions(
+    private val activity: android.app.Activity,
+    private val owns: () -> Boolean,
+    private val allowed: () -> Boolean,
+    private val searchable: Boolean = true,
+) : AppDialogPresenter.Embedded {
     private val presenter = AppDialogPresenter.instance(activity)
     private class Page(val title: String, val groups: List<OptionCategory>, val id: Int,
                        val expand: Boolean, var focus: Int = 0, var radio: OptionItem? = null)
@@ -18,7 +22,6 @@ internal class SettingsOptions(var state: TvUiState) : AppDialogPresenter.Embedd
     private var menu by mutableStateOf<MelloChoices?>(null)
     private var directory by mutableStateOf<MelloChoices?>(null)
 
-    private fun allowed() = state.acceptsAction() && !protectedSettings(activity)
     override fun accepts(categories: List<OptionCategory>) = allowed() && categories.isNotEmpty() &&
         categories.all { it.type in OptionCategory.TYPE_RADIO_LIST..OptionCategory.TYPE_STRING_LIST &&
             !it.options.isNullOrEmpty() }
@@ -80,7 +83,7 @@ internal class SettingsOptions(var state: TvUiState) : AppDialogPresenter.Embedd
 
     override fun isShown() = stack.isNotEmpty()
     override fun getViewId() = stack.lastOrNull()?.id ?: 0
-    override fun isPaused() = !state.acceptsAction()
+    override fun isPaused() = !allowed()
     override fun isTransparent() = false
     override fun isOverlay() = false
     override fun canGoBack() = stack.size > 1
@@ -92,7 +95,7 @@ internal class SettingsOptions(var state: TvUiState) : AppDialogPresenter.Embedd
     override fun finish() {
         if (!isShown()) return
         clearBackstack()
-        if (state.ownsProfile()) presenter.onFinish() else presenter.onViewDestroyed()
+        if (owns()) presenter.onFinish() else presenter.onViewDestroyed()
     }
     override fun goBack() {
         if (!canGoBack()) return finish()
@@ -114,7 +117,7 @@ internal class SettingsOptions(var state: TvUiState) : AppDialogPresenter.Embedd
         val dismiss = {
             if (current === directory) directory = null else goBack()
         }
-        MelloChoiceDialog(current, onBack = dismiss, searchable = current.rows.size >= 5) { index ->
+        MelloChoiceDialog(current, onBack = dismiss, searchable = searchable && current.rows.size >= 5) { index ->
             if (!allowed()) return@MelloChoiceDialog
             if (current === directory) {
                 directory = null

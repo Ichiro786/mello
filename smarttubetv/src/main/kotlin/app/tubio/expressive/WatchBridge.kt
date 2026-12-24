@@ -9,7 +9,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.getValue
@@ -88,9 +91,8 @@ internal class WatchNativeReturn {
 }
 
 /**
- * Optional D-pad chrome for the existing, non-embedded PlaybackActivity. The video surface,
- * captions, transport and media session are still owned by Tubio. Native menus, PiP,
- * accessibility and child mode take precedence; no second player is created.
+ * D-pad chrome for both foreground Browse and the background-capable activity.
+ * PlaybackFragment owns the one video surface, captions, transport and media session.
  */
 class WatchBridge(
     private val activity: LeanbackActivity,
@@ -131,10 +133,23 @@ class WatchBridge(
     private var matching = emptyList<WatchTile>()
     private var matchedAuthor: String? = null
     private var layer: ComposeView? = null
+    private var menuOwner by mutableStateOf<WatchScope?>(null)
 
     private fun createLayer() = ComposeView(activity).apply {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
+            menuOwner?.let { ticket ->
+                val menus = remember(ticket) {
+                    val current = {
+                        ticket === scope && ticket.accepts(signIn.selectedAccount) &&
+                            player.video?.let(::sameVideo) == true
+                    }
+                    SettingsOptions(activity, current, {
+                        active && player.isResumed && current() && usesComposeControls()
+                    }, searchable = false)
+                }
+                menus.Host()
+            }
             val ui = frame
             if (ui != null) {
                 val owner = ui.owner
@@ -144,8 +159,10 @@ class WatchBridge(
                 val launch: (WatchTile) -> Unit = remember(owner) {
                     { tile -> if (scope === owner) open(tile) }
                 }
-                val duration = if (ui.reducedMotion) 0 else 140
-                AnimatedVisibility(shown, enter = fadeIn(tween(duration)), exit = fadeOut(tween(duration))) {
+                val motion = if (ui.reducedMotion) snap<Float>() else spring<Float>(dampingRatio = 1f, stiffness = 540f)
+                AnimatedVisibility(shown,
+                    enter = fadeIn(motion) + scaleIn(motion, initialScale = .975f),
+                    exit = fadeOut(motion) + scaleOut(motion, targetScale = .985f)) {
                     WatchViewport {
                         if (ui.region == WatchRegion.SHORT) ExpressiveShorts(ui, action, launch)
                         else ExpressiveWatch(ui, action, launch) { position ->
@@ -254,6 +271,7 @@ class WatchBridge(
         dismiss(immediate = true)
         nativeReturn.clear()
         layer?.let { root?.removeView(it) }
+        menuOwner = null
         layer = null
         captions = null
         root = null
@@ -266,6 +284,7 @@ class WatchBridge(
 
     private fun discardRevoked() {
         if (scope?.revoked != true) return
+        menuOwner = null
         dismiss(immediate = true)
         nativeReturn.clear()
         suggestions = emptyList()
@@ -281,11 +300,13 @@ class WatchBridge(
             PlayerData.instance(activity).getOKButtonBehavior() == PlayerData.OK_ONLY_UI
     }
 
+    private fun usesComposeControls() = accessibility?.isTouchExplorationEnabled != true &&
+        defaultDpad() && AccountsData.instance(activity).isPasswordAccepted &&
+        !GeneralData.instance(activity).isChildModeEnabled && !activity.isInPictureInPictureMode
+
     private fun eligible(): Boolean {
         if (!active || root == null || !player.isAdded || !player.isResumed || player.view !== root ||
-            !activity.hasWindowFocus() || activity.isFinishing || activity.isDestroyed || activity.isInPictureInPictureMode ||
-            accessibility?.isTouchExplorationEnabled == true || !defaultDpad() ||
-            !AccountsData.instance(activity).isPasswordAccepted || GeneralData.instance(activity).isChildModeEnabled ||
+            !activity.hasWindowFocus() || activity.isFinishing || activity.isDestroyed || !usesComposeControls() ||
             !player.isEngineInitialized || player.isEngineBlocked || !player.containsMedia() ||
             player.isOverlayShown || player.isPopoverShown || dialogs.isDialogShown ||
             presenter.player !== player) return false
@@ -314,6 +335,7 @@ class WatchBridge(
         frame = null
         matchedAuthor = null
         scope = WatchScope(video, signIn.selectedAccount)
+        menuOwner = scope
         videoId = video.videoId
         fromAuthor = false
         suggestions = emptyList()
@@ -684,9 +706,9 @@ class WatchBridge(
         refresh()
     }
 
-    /** Called before PlaybackActivity gives the event to the legacy Leanback key handlers. */
+    // A tickle during preparation must not reveal Leanback and then lock out Compose.
     fun requestControls(): Boolean {
-        if (!eligible()) return false
+        if (!eligible()) return usesComposeControls() && !player.isOverlayShown && !player.isPopoverShown
         if (!shown) player.video?.let(::show)
         handler.removeCallbacks(update)
         handler.post(update)

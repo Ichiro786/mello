@@ -181,7 +181,8 @@ internal class ExpressiveBrowse(
         booted = true
         val page = when (section) {
             MediaGroup.TYPE_HOME -> TvPage.Home
-            MediaGroup.TYPE_HISTORY -> TvPage.Library
+            MediaGroup.TYPE_SEARCH -> TvPage.Search
+            MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_USER_PLAYLISTS -> TvPage.Library
             MediaGroup.TYPE_SUBSCRIPTIONS -> TvPage.Subscriptions
             MediaGroup.TYPE_SHORTS -> TvPage.Shorts
             MediaGroup.TYPE_SETTINGS -> if (isSettingsAllowed()) TvPage.Settings else null
