@@ -7,7 +7,9 @@ apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 kotlin { jvmToolchain(21) }
 
 def enableExpressive = providers.gradleProperty("expressiveTv").map { it.toBoolean() }.orElse(false)
-def armv7Only = providers.gradleProperty("tubioArmv7").map { it.toBoolean() }.orElse(false).get()
+def armv7Only = providers.gradleProperty("tubioArmv7").orNull == "true"
+def arm64Only = providers.gradleProperty("tubioArm64").orNull == "true"
+def melloAbi = arm64Only ? "arm64-v8a" : "armeabi-v7a"
 def enableExpressiveWatch = providers.gradleProperty("expressiveWatch").map { it.toBoolean() }.orElse(false)
 def selkaPerf = providers.gradleProperty("selkaPerf").map { it.toBoolean() }.orElse(false).get()
 if (selkaPerf && (!enableExpressive.get() || !armv7Only)) {
@@ -17,9 +19,9 @@ if (selkaPerf && (!enableExpressive.get() || !armv7Only)) {
 // Isolated private Mello assembly. No signing key or debug fallback belongs here.
 def melloUnsigned = providers.gradleProperty("melloUnsignedRelease").orNull == "true"
 if (!melloUnsigned || !enableExpressive.get() || !enableExpressiveWatch.get() ||
-        providers.gradleProperty("tubioArmv7").orNull != "true" || selkaPerf ||
+        armv7Only == arm64Only || selkaPerf ||
         project.properties.keySet().any { it.startsWith("android.injected.signing.") }) {
-    throw new GradleException("Unsigned Mello requires explicit opt-in, expressiveTv, expressiveWatch and ARMv7; no preview or injected signer")
+    throw new GradleException("Unsigned Mello requires explicit opt-in, expressiveTv, expressiveWatch and exactly one ARM ABI; no preview or injected signer")
 }
 androidComponents {
     beforeVariants(selector().all()) { variant ->
@@ -74,20 +76,7 @@ android {
 
         // The content of Universal apk
         ndk {
-            abiFilters.addAll(armv7Only ? ['armeabi-v7a'] : ['armeabi-v7a', 'arm64-v8a', 'x86'])
-        }
-    }
-
-    // https://stackoverflow.com/questions/37382057/android-apk-how-to-exclude-a-so-file-from-a-3rd-party-dependency-using-gradle
-    // armeabi-v7a backward compatible with arm64-v8a, x86 -> x86_64 etc
-    splits {
-        abi {
-            enable !armv7Only
-            reset()
-            // Note, Android could soon start warning users when they run 32-bit apps
-            //include 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a' //select ABIs to build APKs for
-            include(*(armv7Only ? ['armeabi-v7a'] : ['armeabi-v7a', 'arm64-v8a', 'x86']))
-            universalApk !armv7Only //generate an additional APK that contains all the ABIs
+            abiFilters.add(melloAbi)
         }
     }
 
@@ -115,7 +104,7 @@ android {
             def buildType = variant.buildType.name.take(1)
             def version = variant.versionName
             def arch = output.getFilter(com.android.build.OutputFile.ABI)
-            arch = arch != null ? arch : (armv7Only ? "armeabi-v7a" : "universal")
+            arch = arch != null ? arch : melloAbi
 
             def newApkName = sprintf("%s_%s_%s.apk", [project, version, arch])
 

@@ -1,4 +1,4 @@
-name: Mello Lite ARMv7 (signed)
+name: Mello Lite ARMv7 and ARM64 (signed)
 on:
   push:
     branches: ['claude/**']
@@ -17,7 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         # The same runner, SDK and Gradle build the change and the main baseline it is compared with.
-        build: [change, baseline]
+        include:
+          - { build: baseline, arch: armv7, abi: armeabi-v7a, flag: tubioArmv7 }
+          - { build: change, arch: armv7, abi: armeabi-v7a, flag: tubioArmv7 }
+          - { build: change, arch: arm64, abi: arm64-v8a, flag: tubioArm64 }
     defaults:
       run:
         working-directory: src
@@ -29,7 +32,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           path: src
-          ref: ${{ matrix.build == 'baseline' && 'c63380f41b5ab25baa102e7bd811e1acedef45e4' || github.sha }}
+          ref: ${{ matrix.build == 'baseline' && '9f40c1a0843ce399444e2d88adcf3f4dc8b55b0a' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
@@ -63,14 +66,14 @@ jobs:
           if [[ "${{ matrix.build }}" == change ]]; then
             # Phase 0/1: diagnostics screen and the Media3 spike route, plus their tests. One
             # filter list per task: a second mention of the same task would replace the first.
-            extra=(-PmelloDiagnostics=true :core-player:testReleaseUnitTest)
+            extra=(-PmelloDiagnostics=true :core-player:testReleaseUnitTest :core-player:lintRelease :smarttubetv:lintRelease)
             app_tests+=(--tests 'app.mello.diagnostics.*Test')
           fi
           gradle --console=plain --no-configuration-cache --max-workers=2 \
             '-Dorg.gradle.jvmargs=-Xmx5g -XX:+UseParallelGC' -Pkotlin.compiler.execution.strategy=in-process \
             -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000 \
             -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false -PmelloUnsignedRelease=true \
-            -PexpressiveTv=true -PexpressiveWatch=true -PtubioArmv7=true \
+            -PexpressiveTv=true -PexpressiveWatch=true -P${{ matrix.flag }}=true \
             :smarttubetv:testReleaseUnitTest "${app_tests[@]}" \
             :music:testReleaseUnitTest --tests 'com.convx.music.ui.tubio.MusicHandoffTest' \
               --tests 'com.convx.music.playback.PlaybackSnapshotOwnerTest' --tests 'com.convx.music.playback.MusicLifetimeTest' \
@@ -97,9 +100,9 @@ jobs:
           for d in smarttubetv music/app core/player; do
             [[ -d "$d/build/reports/tests/testReleaseUnitTest" ]] && cp -r "$d/build/reports/tests/testReleaseUnitTest" "out/test-reports/${d//\//_}-html"
           done
-          apk="$(find smarttubetv/build/outputs/apk -name 'Mello-UNSIGNED_*_armeabi-v7a.apk' | head -n1)"
+          apk="$(find smarttubetv/build/outputs/apk -name 'Mello-UNSIGNED_*_${{ matrix.abi }}.apk' | head -n1)"
           test -n "$apk"
-          python3 ../ci/tools/verify-lite-apk.py "$apk" "$ANDROID_HOME/build-tools/36.0.0" | tee out/apk.json
+          python3 ../ci/tools/verify-lite-apk.py "$apk" "$ANDROID_HOME/build-tools/36.0.0" "${{ matrix.abi }}" | tee out/apk.json
           test -n "$MELLO_KEYSTORE_BASE64" && test -n "$MELLO_KEYSTORE_PASSWORD" && test -n "$MELLO_KEY_ALIAS" && test -n "$MELLO_KEY_PASSWORD"
           keystore="$RUNNER_TEMP/mello-release.p12"
           printf '%s' "$MELLO_KEYSTORE_BASE64" | base64 -d > "$keystore"
@@ -112,7 +115,7 @@ jobs:
           printf '\nAPK: `%s` %s bytes (%.1f MB), signed\n' "$(basename "$signed")" "$(stat -c%s "$signed")" "$(echo "$(stat -c%s "$signed")/1000000" | bc -l)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mello-lite-armv7-SIGNED-${{ matrix.build }}
+          name: mello-lite-${{ matrix.arch }}-SIGNED-${{ matrix.build }}
           path: src/out/
           if-no-files-found: error
           retention-days: 14
