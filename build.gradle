@@ -115,7 +115,8 @@ subprojects { proj ->
                     ext.namespace = pkg
                 }
             }
-            ext.compileSdk = 37
+            // Robolectric 4.14 shadows reference FingerprintManager, removed in SDK 37.
+            ext.compileSdk = (proj.name == 'exoplayer-testutils-robolectric') ? 35 : 37
             if (ext.hasProperty("buildToolsVersion")) {
                 ext.buildToolsVersion = "36.0.0"
             }
