@@ -53,4 +53,3 @@ public class UMPInputStream extends InputStream {
         return part.size - position;
     }
 }
-

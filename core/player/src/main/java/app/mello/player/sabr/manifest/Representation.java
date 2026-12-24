@@ -131,7 +131,7 @@ public abstract class Representation {
         private final String cacheKey;
         private final RangedUri indexUri;
         private final SingleSegmentIndex segmentIndex;
-        
+
         public static SingleSegmentRepresentation newInstance(
                 long revisionId,
                 Format format,

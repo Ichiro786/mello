@@ -237,7 +237,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
 
         long periodDurationUs = manifest.getPeriodDurationUs(periodIndex);
         liveEdgeTimeUs = C.TIME_UNSET;
-        
+
         sabrHeaders = new HashMap<>();
         sabrHeaders.put("Content-Type", "application/x-protobuf");
         //sabrHeaders.put("Accept-Encoding", "identity");
