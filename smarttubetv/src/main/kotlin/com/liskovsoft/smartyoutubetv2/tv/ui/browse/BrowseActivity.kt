@@ -29,6 +29,7 @@ internal class BrowseNavigation : ViewModel() {
 
 /** Keep the ViewManager root and the manifest component stable across both UIs. */
 class BrowseActivity : LeanbackActivity(), PlaybackPresenter.WatchHost {
+    internal val preview by lazy { app.tubio.expressive.HomePreview(this) }
     private lateinit var watchHost: FrameLayout
     private var watch: PlaybackFragment? = null
     private var chrome: WatchBridge? = null
@@ -49,10 +50,12 @@ class BrowseActivity : LeanbackActivity(), PlaybackPresenter.WatchHost {
         val fragment = PlaybackFragment()
         attachWatch(fragment)
         supportFragmentManager.beginTransaction().add(R.id.mello_watch_host, fragment, "watch").commitNow()
+        preview.expand(watchHost, PlaybackPresenter.instance(this).video?.videoId)
         return true
     }
 
     private fun attachWatch(fragment: PlaybackFragment) {
+        preview.allow(false)
         watch = fragment
         watchHost.visibility = View.VISIBLE
         watchHost.bringToFront()
@@ -74,6 +77,7 @@ class BrowseActivity : LeanbackActivity(), PlaybackPresenter.WatchHost {
         val presenter = PlaybackPresenter.instance(this)
         if (presenter.view === fragment) presenter.setView(null)
         watchHost.visibility = View.GONE
+        preview.allow(hasWindowFocus())
         if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) browse?.onResume()
         findViewById<View>(R.id.expressive_browse_host)?.visibility = View.VISIBLE
     }
@@ -89,6 +93,7 @@ class BrowseActivity : LeanbackActivity(), PlaybackPresenter.WatchHost {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        preview.allow(hasFocus && !isWatching() && browse?.isMounted == true)
         chrome?.invalidateWatch()
     }
 
@@ -120,9 +125,11 @@ class BrowseActivity : LeanbackActivity(), PlaybackPresenter.WatchHost {
         super.onResume()
         if (browse != null) PlaybackPresenter.bindHost(this)
         if (!isWatching()) browse?.onResume()
+        preview.allow(hasWindowFocus() && !isWatching() && browse?.isMounted == true)
     }
 
     override fun onPause() {
+        preview.allow(false)
         PlaybackPresenter.unbindHost(this)
         browse?.onPause()
         super.onPause()

@@ -53,7 +53,7 @@ private fun Video.toHomeTile(compact: Boolean): HomeTile {
     return HomeTile(
         key = homeKey(), title = getTitle().orEmpty(), thumbnail = getCardImageUrl() ?: bgImageUrl,
         detail = detail, badge = badge, durationMs = durationMs, percentWatched = percentWatched,
-        live = isLive && !isUpcoming, upcoming = isUpcoming,
+        live = isLive && !isUpcoming, upcoming = isUpcoming, videoId = videoId?.takeUnless { isUnplayable || incognito },
     )
 }
 

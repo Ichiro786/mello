@@ -242,12 +242,12 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
                     list.showHomeItem(index, reduced || cursor.repeating, lean)
                 }
                 LazyColumn(
-                    state = list, userScrollEnabled = false,
+                    state = list, userScrollEnabled = true,
                     modifier = Modifier.fillMaxSize().homeBleed(),
                     contentPadding = PaddingValues(bottom = 28.dp)
                 ) {
                     itemsIndexed(rows, key = { _, row -> row.key }, contentType = { _, row -> row.compact }) { index, row ->
-                        HomeShelfRow(row, cursor, onShelf && index == rowIndex, reduced, lean) { item ->
+                        HomeShelfRow(row, cursor, onShelf && index == rowIndex, reduced, lean, !list.isScrollInProgress) { item ->
                             cursor.select(row, item)
                             feed.open(row, item, dispatch)
                         }
@@ -312,7 +312,7 @@ private suspend fun LazyListState.showHomeItem(
     }
     if (distance == 0) return
     if (instant) scrollBy(distance.toFloat())
-    else animateScrollBy(distance.toFloat(), tween(if (lean) 125 else 250, easing = homeEase))
+    else animateScrollBy(distance.toFloat(), androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = if (lean) 760f else 480f))
 }
 
 @Composable
@@ -343,7 +343,7 @@ private fun HomeTopics(
         verticalAlignment = Alignment.CenterVertically) {
         LazyRow(
             modifier = Modifier.weight(1f).homeBleed().height(40.dp),
-            state = strip, userScrollEnabled = false,
+            state = strip, userScrollEnabled = true,
             contentPadding = PaddingValues(start = 16.dp, end = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically
         ) {
@@ -381,6 +381,7 @@ private fun HomeShelfRow(
     active: Boolean,
     reduced: Boolean,
     lean: Boolean,
+    stationary: Boolean,
     open: (Int) -> Unit
 ) {
     val compact = shelf.compact
@@ -406,12 +407,12 @@ private fun HomeShelfRow(
             if (shelf.key == HOME_LIVE) Box(Modifier.size(6.dp).background(TvColors.Coral, CircleShape))
         }
         LazyRow(
-            state = strip, userScrollEnabled = false, modifier = Modifier.fillMaxSize(),
+            state = strip, userScrollEnabled = true, modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 14.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 48.dp, top = if (compact) 6.dp else 7.dp)
         ) {
             itemsIndexed(shelf.cards, key = { _, tile -> tile.key }) { i, tile ->
-                HomeCard(tile, compact, active && index == i, reduced, lean) { open(i) }
+                HomeCard(tile, compact, active && index == i, reduced, lean, stationary && !strip.isScrollInProgress) { open(i) }
             }
         }
     }

@@ -393,6 +393,7 @@ private fun ExpressiveShell(
     ) {
         BackHandler { back() }
         TvDesignViewport {
+        val preview = (activity as? com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity)?.preview
         Box(Modifier.fillMaxSize().background(TvColors.Background)) {
             // One instance per real input change: a fresh object every shell frame (rail,
             // detail overlay) would make every page recompose instead of skipping.
@@ -403,7 +404,9 @@ private fun ExpressiveShell(
             Box(Modifier.fillMaxSize().padding(start = 88.dp)) {
                 saved.SaveableStateProvider(page.name) {
                     when (page) {
-                        TvPage.Home -> ExpressiveHome(state, dispatch)
+                        TvPage.Home -> CompositionLocalProvider(LocalPreview provides preview) {
+                            ExpressiveHome(state, dispatch)
+                        }
                         TvPage.Search -> ExpressiveSearch(state, dispatch, searchSeed) { searchSeed = null }
                         TvPage.Subscriptions -> ExpressiveSubscriptions(state, dispatch)
                         TvPage.Library -> ExpressiveLibrary(state, dispatch)

@@ -2,7 +2,10 @@ package app.tubio.expressive
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -58,15 +61,17 @@ internal fun Modifier.homeAction(name: String, active: Boolean, onOpen: () -> Un
 /** Geometry is fixed across focus states; lift never changes a sibling's position. */
 @Composable
 internal fun HomeCard(
-    tile: HomeTile, compact: Boolean, active: Boolean, reduced: Boolean, lean: Boolean, onOpen: () -> Unit
+    tile: HomeTile, compact: Boolean, active: Boolean, reduced: Boolean, lean: Boolean, previewAllowed: Boolean, onOpen: () -> Unit
 ) {
     // Read the animation only in draw/layer callbacks: no per-frame text formatting,
     // recomposition of the card, or remeasurement of its title while the image lifts.
     val amount = animateFloatAsState(
         if (active) 1f else 0f,
-        tween(if (reduced) 0 else 150, easing = homeEase),
+        if (reduced) snap() else spring(dampingRatio = .84f, stiffness = 620f),
         label = "Home focus"
     )
+    val preview = LocalPreview.current
+    if (active) DisposableEffect(tile) { onDispose { preview?.forgetCard(tile) } }
     val corner = if (active) 14.dp else 8.dp
     val morph = if (lean || reduced) null else amount
     val fixedShape = remember(corner) { RoundedCornerShape(corner) }
@@ -85,6 +90,7 @@ internal fun HomeCard(
     ) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(16 / 9f)
+                .then(if (active) Modifier.onGloballyPositioned { preview?.rememberCard(it.boundsInWindow(), tile) } else Modifier)
                 .graphicsLayer {
                     val lift = if (reduced) 1f else 1f + amount.value * .05f
                     scaleX = lift
@@ -97,6 +103,9 @@ internal fun HomeCard(
                 }
         ) {
             TvArtwork(tile.thumbnail, Modifier.fillMaxSize())
+            if (active && previewAllowed && !live && !tile.upcoming && !tile.videoId.isNullOrBlank()) {
+                PreviewSurface(tile.videoId) { active && previewAllowed }
+            }
             if (live || duration.isNotBlank()) {
                 Text(
                     if (live) "● LIVE" else duration,
