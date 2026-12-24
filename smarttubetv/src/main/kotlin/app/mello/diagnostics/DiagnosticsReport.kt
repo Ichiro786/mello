@@ -38,7 +38,11 @@ object DiagnosticsReport {
             put("device", DeviceReport.build(app))
             put("note", "Numbers are from this TV only (${Build.MANUFACTURER} ${Build.MODEL}, API ${Build.VERSION.SDK_INT}).")
             put("uiPerf", JSONArray(MelloPerf.report()))
-            put("playbackSessions", DiagnosticsStore.sessions(app))
+            put("playbackSessions", DiagnosticsStore.sessions(app).apply {
+                for (i in 0 until length()) optJSONObject(i)?.let { session ->
+                    session.put("label", BenchSet.exportLabel(session.optString("label")))
+                }
+            })
             put("sourceMix", JSONObject(mix as Map<*, *>))
             put("historyAudit", DiagnosticsStore.historyAudit(app) ?: JSONObject.NULL)
             put("benchSet", benchJson(DiagnosticsStore.benchSet(app)))
@@ -50,7 +54,7 @@ object DiagnosticsReport {
     internal fun benchJson(text: String): JSONArray {
         val publicIds = BenchSet.parse(BenchSet.DEFAULT).map { it.videoId }.toSet()
         return JSONArray().apply {
-            BenchSet.parse(text).forEach { e ->
+            BenchSet.forRun(text).forEach { e ->
                 put(JSONObject().apply {
                     put("label", e.label)
                     put("mode", e.mode ?: "")

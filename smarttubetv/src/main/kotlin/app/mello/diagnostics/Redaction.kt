@@ -14,11 +14,16 @@ object Redaction {
         Regex("""(?i)bearer\s+[A-Za-z0-9._\-]+"""),
         Regex("""[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"""), // e-mail address
         Regex("""(?i)(SAPISID|__Secure-[0-9A-Za-z\-]+|VISITOR_INFO1_LIVE|LOGIN_INFO|HSID|SSID|SID)=[^;\s"]+"""),
-        Regex("""(?i)"?(po_?token|potoken|visitorData|visitor_data|refresh_token|access_token|cookie)"?\s*[:=]\s*"[^"]*""""),
         Regex("""https?://[^\s"]*googlevideo\.com[^\s"]*"""),        // media URLs carry signed parameters
         Regex("""(?i)[?&](v|list|pot|sig|lsig|n)=[^&\s"]+"""),
     )
 
+    private val named = Regex(
+        """(?i)("?(?:po_?token|visitorData|visitor_data|refresh_token|access_token|cookie|authorization)"?\s*[:=]\s*)"(?:\\.|[^"\\])*"""",
+    )
+
     @JvmStatic
-    fun scrub(text: String): String = patterns.fold(text) { acc, re -> re.replace(acc, MARK) }
+    fun scrub(text: String): String = patterns.fold(
+        named.replace(text) { it.groupValues[1] + "\"" + MARK + "\"" },
+    ) { acc, re -> re.replace(acc, MARK) }
 }

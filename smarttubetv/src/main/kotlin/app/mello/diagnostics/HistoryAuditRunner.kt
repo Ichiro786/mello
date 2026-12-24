@@ -11,6 +11,7 @@ import org.json.JSONObject
 
 /** Project one page at a time through the same mapper as Library. Never store IDs or tokens. */
 object HistoryAuditRunner {
+    @Synchronized
     fun run(context: Context, progress: (String) -> Unit): JSONObject {
         val pages = JSONArray()
         val totals = linkedMapOf<String, Int>()
@@ -37,6 +38,7 @@ object HistoryAuditRunner {
             var pageIndex = 0
             val seenKeys = HashSet<String>()
             while (page != null) {
+                if (Thread.currentThread().isInterrupted) { stop = "cancelled"; break }
                 pageIndex++
                 progress("History page $pageIndex")
                 if (!com.liskovsoft.youtubeapi.service.internal.MelloProfiles.isCurrent(owner)) {
@@ -50,6 +52,7 @@ object HistoryAuditRunner {
                 val key = page.nextPageKey
                 if (key.isNullOrEmpty()) { stop = "exhausted"; break }
                 if (!seenKeys.add(key)) { stop = "repeatedContinuation"; break }
+                if (Thread.currentThread().isInterrupted) { stop = "cancelled"; break }
                 page = service.continueGroup(page)
                 if (page == null) { stop = "emptyContinuation"; break }
             }

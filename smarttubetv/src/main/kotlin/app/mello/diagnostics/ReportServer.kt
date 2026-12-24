@@ -7,7 +7,6 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
-import java.net.SocketException
 import java.security.SecureRandom
 import kotlin.concurrent.thread
 
@@ -18,18 +17,20 @@ import kotlin.concurrent.thread
  */
 class ReportServer(private val body: () -> String) {
     val token: String = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    @Volatile private var active: Socket? = null
     private var socket: ServerSocket? = null
 
     /** Starts listening; returns the URL to show, or null without a LAN address. */
     fun start(): String? {
         val address = lanAddress() ?: return null
-        val server = ServerSocket(0, 4, InetAddress.getByName("0.0.0.0"))
+        val server = ServerSocket(0, 4, address)
         socket = server
         thread(name = "MelloReportServer", isDaemon = true) {
             while (!server.isClosed) {
-                val client = try { server.accept() } catch (_: SocketException) { break }
-                runCatching { serve(client) }
-                runCatching { client.close() }
+                val client = try { server.accept() } catch (_: java.io.IOException) { break }
+                active = client
+                runCatching { client.use { if (!server.isClosed) serve(it) } }
+                active = null
             }
         }
         return "http://${address.hostAddress}:${server.localPort}/$token/report.json"
@@ -38,12 +39,20 @@ class ReportServer(private val body: () -> String) {
     fun stop() {
         runCatching { socket?.close() }
         socket = null
+        runCatching { active?.close() }
     }
 
     private fun serve(client: Socket) {
         client.soTimeout = 5_000
-        val request = BufferedReader(InputStreamReader(client.getInputStream())).readLine() ?: return
-        val path = request.split(' ').getOrNull(1) ?: ""
+        val input = BufferedReader(InputStreamReader(client.getInputStream(), Charsets.US_ASCII))
+        val request = StringBuilder()
+        while (true) {
+            val ch = input.read()
+            if (ch < 0 || request.length >= 512) return
+            if (ch == 10 || ch == 13) break
+            request.append(ch.toChar())
+        }
+        val path = request.toString().split(' ').getOrNull(1) ?: ""
         val ok = request.startsWith("GET ") && (path == "/$token/report.json" || path == "/$token/")
         val payload = if (ok) body().toByteArray(Charsets.UTF_8) else "Not found".toByteArray()
         val head = buildString {

@@ -6,13 +6,23 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 
 /** Drives the legacy player (PlaybackActivity, ExoPlayer 2.10) through the bench script. */
 class LegacyBench(private val context: Context) : BenchScript.Target {
-    override fun open(entry: BenchEntry) {
+    private var listener: (() -> Unit)? = null
+
+    override fun open(entry: BenchEntry, onFirstFrame: () -> Unit) {
+        listener = onFirstFrame
+        MelloPerf.nextFrame = onFirstFrame
         MelloPerf.nextLabel = entry.label
         // Incognito: the bench must not add its reference videos to the account's watch history.
         PlaybackPresenter.instance(context).openVideo(entry.videoId, false, -1, true)
     }
 
-    override fun firstFrameSeen() = (MelloPerf.currentShared?.ttffMs ?: -1) >= 0
+    override fun detach() {
+        if (listener != null && MelloPerf.nextFrame === listener) {
+            MelloPerf.nextFrame = null
+            MelloPerf.nextLabel = null
+        }
+        listener = null
+    }
 
     override fun isLive() = MelloPerf.legacyPlayer()?.isCurrentWindowDynamic ?: false
 
@@ -25,5 +35,5 @@ class LegacyBench(private val context: Context) : BenchScript.Target {
     }
 
     // The next open (or Back) ends the session; MelloPerf stores it.
-    override fun finishEntry() = Unit
+    override fun finishEntry() = detach()
 }

@@ -93,7 +93,7 @@ public class SabrFragmentedMp4Adapter implements Extractor {
             // FIX: a retry would resume the response at a byte offset, which a SABR request can't do ("Unknown part
             // encountered"), and fail the playback. The chunk ends with the media it has instead: the next request
             // gets the segment again, and SabrSampleDeduplicator drops what is already queued.
-            Log.e(TAG, "Mp4Adapter: the response broke off: %s", e.getMessage());
+            Log.e(TAG, "Mp4Adapter: the response broke off: %s", e.getClass().getSimpleName());
             sabrStream.setResponseError(connectionError);
         } finally {
             if (result != RESULT_CONTINUE) {

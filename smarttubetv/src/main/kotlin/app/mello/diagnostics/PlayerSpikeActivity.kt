@@ -58,7 +58,7 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
         })
         engine = MelloPlayerEngine(this, OkHttpManager.instance().client, DefaultHeaders.APP_USER_AGENT, bufferProfileFromSettings())
         engine.attach(this, surface)
-        val entries = BenchSet.parse(DiagnosticsStore.benchSet(this))
+        val entries = BenchSet.forRun(DiagnosticsStore.benchSet(this))
         script = BenchScript(entries, this, { status.text = "Media3 · " + it }, { finish() }).also { it.start() }
     }
 
@@ -85,7 +85,13 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
         }
     }
 
-    override fun open(entry: BenchEntry) {
+    private var frameListener: androidx.media3.common.Player.Listener? = null
+    override fun detach() {
+        frameListener?.let { engine.player().removeListener(it) }
+        frameListener = null
+    }
+
+    override fun open(entry: BenchEntry, onFirstFrame: () -> Unit) {
         pending = app.mello.player.metrics.PlaybackSession("media3", entry.label, android.os.SystemClock.elapsedRealtime())
         val params = TrackSelectionParameters.Builder()
         when (entry.mode) {
@@ -106,6 +112,13 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
                     status.text = "Media3 · SABR unavailable"
                     return@subscribe
                 }
+                frameListener = object : androidx.media3.common.Player.Listener {
+                    override fun onRenderedFirstFrame() {
+                        if (frameListener !== this) return
+                        detach()
+                        onFirstFrame()
+                    }
+                }.also { engine.player().addListener(it) }
                 val kind = engine.open(info, policy, entry.label, forceSabr = forceSabr)
                 if (kind == SourceKind.UNPLAYABLE || kind == SourceKind.NONE_RETRY) status.text = "Media3 · ${entry.label}: $kind"
                 pending = null
@@ -116,7 +129,6 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
             })
     }
 
-    override fun firstFrameSeen() = (engine.session?.ttffMs ?: -1) >= 0
 
     override fun isLive() = engine.player().isCurrentMediaItemDynamic
 
@@ -127,6 +139,7 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
     override fun seekTo(positionMs: Long) = engine.player().seekTo(positionMs)
 
     override fun finishEntry() {
+        detach()
         request?.dispose()
         pending?.let {
             if (it.errors.isEmpty()) it.onError("FORMAT_TIMEOUT")

@@ -3,6 +3,20 @@ package app.mello.diagnostics
 import org.junit.Test
 
 class RedactionTest {
+    @Test fun namedFieldsKeepJsonQuotesAndConsumeEscapedValues() {
+        val text = """{"cookie":"a\"b","authorization": "raw","ok":1}"""
+        check(clean(text) == """{"cookie":"[redacted]","authorization": "[redacted]","ok":1}""")
+    }
+
+    @Test fun benchUsesPublicNamesOrGeneratedNumbersOnly() {
+        check(BenchSet.forRun(BenchSet.DEFAULT) == BenchSet.parse(BenchSet.DEFAULT))
+        val entries = BenchSet.forRun("Jane aqz-KE-bpKQ private\nOther abcdefghijk sabr")
+        check(entries.map { it.label } == listOf("custom-1", "custom-2"))
+        check(entries.map { it.mode } == listOf(null, "sabr"))
+        check(BenchSet.exportLabel("Jane") == "custom")
+        check(BenchSet.exportLabel("custom-1") == "custom-1")
+    }
+
     private fun clean(s: String) = Redaction.scrub(s)
 
     @Test fun tokensCookiesAndEmailsAreRemoved() {

@@ -52,6 +52,7 @@ class DiagnosticsActivity : ComponentActivity() {
     private var status by mutableStateOf("Ready")
     private var busy by mutableStateOf(false)
     private var benchText by mutableStateOf("")
+    private var audit: Thread? = null
     private var legacyScript: BenchScript? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,6 +75,7 @@ class DiagnosticsActivity : ComponentActivity() {
         // The report is served only while this screen is visible.
         server?.stop()
         server = null
+        audit?.interrupt()
     }
 
     override fun onDestroy() {
@@ -93,9 +95,11 @@ class DiagnosticsActivity : ComponentActivity() {
     private fun runHistoryAudit() {
         busy = true
         status = "History audit: starting"
-        thread(name = "MelloHistoryAudit") {
+        audit = thread(name = "MelloHistoryAudit") {
             val result = runCatching { HistoryAuditRunner.run(applicationContext) { p -> runOnUiThread { status = "History audit: $p" } } }
             runOnUiThread {
+                audit = null
+                if (isDestroyed || isFinishing) return@runOnUiThread
                 busy = false
                 status = result.fold(
                     { DiagnosticsStore.setHistoryAudit(this, it); "History audit done: stop=${it.optString("stopReason")}" },
@@ -107,7 +111,7 @@ class DiagnosticsActivity : ComponentActivity() {
 
     private fun runLegacyBench() {
         DiagnosticsStore.setBenchSet(this, benchText)
-        val entries = BenchSet.parse(benchText)
+        val entries = BenchSet.forRun(benchText)
         legacyScript?.stop()
         legacyScript = BenchScript(entries, LegacyBench(this), { status = "Legacy · $it" }, {
             // Bring this screen back over the player when the run ends.

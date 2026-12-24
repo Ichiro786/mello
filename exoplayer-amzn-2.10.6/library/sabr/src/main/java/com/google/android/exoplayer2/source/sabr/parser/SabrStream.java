@@ -629,7 +629,7 @@ public class SabrStream {
                 listener.onRedirect(fromUrl, this.url);
             } catch (RuntimeException e) {
                 // The stream goes on without it
-                Log.e(TAG, "Redirect listener failed: %s", e.getMessage());
+                Log.e(TAG, "Redirect listener failed: %s", e.getClass().getSimpleName());
             }
         }
     }
@@ -902,7 +902,7 @@ public class SabrStream {
     }
 
     private void setUrl(String url) {
-        Log.d(TAG, "New URL: %s", url);
+        Log.d(TAG, "SABR redirect applied");
         UrlQueryString newQueryString = UrlQueryStringFactory.parse(url);
         if (!acceptsUrl(url)) {
             String bc = UrlQueryStringFactory.parse(this.url).get("id");

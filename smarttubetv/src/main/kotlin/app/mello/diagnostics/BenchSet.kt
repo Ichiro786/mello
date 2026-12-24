@@ -18,6 +18,22 @@ live-hls jfKfPfyJRdk hls"""
 
     private val idPattern = Regex("^[A-Za-z0-9_-]{11}$")
 
+    private val references by lazy { parse(DEFAULT) }
+    private val numbered = Regex("custom-[1-9][0-9]{0,3}")
+
+    // Never export a free-form field, including labels persisted by earlier builds.
+    fun exportLabel(value: String) = when {
+        value == "user" || numbered.matches(value) || references.any { it.label == value } -> value
+        else -> "custom"
+    }
+
+    fun forRun(text: String) = parse(text).mapIndexed { index, entry ->
+        if (entry in references) entry else entry.copy(
+            label = "custom-${index + 1}",
+            mode = entry.mode?.takeIf { mode -> references.any { it.mode == mode } },
+        )
+    }
+
     @JvmStatic
     fun parse(text: String): List<BenchEntry> = text.lineSequence()
         .map { it.trim() }

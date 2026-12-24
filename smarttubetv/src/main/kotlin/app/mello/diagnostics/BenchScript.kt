@@ -2,7 +2,6 @@ package app.mello.diagnostics
 
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 
 /**
  * The same scripted viewing for both engines, so their numbers compare: open, wait for the first
@@ -16,8 +15,8 @@ class BenchScript(
     private val done: () -> Unit,
 ) {
     interface Target {
-        fun open(entry: BenchEntry)
-        fun firstFrameSeen(): Boolean
+        fun open(entry: BenchEntry, onFirstFrame: () -> Unit)
+        fun detach()
         fun isLive(): Boolean
         fun positionMs(): Long
         fun durationMs(): Long
@@ -28,13 +27,13 @@ class BenchScript(
 
     private val handler = Handler(Looper.getMainLooper())
     private var index = -1
-    private var openedAt = 0L
     private var stopped = false
 
     fun start() = next()
 
     fun stop() {
         stopped = true
+        target.detach()
         handler.removeCallbacksAndMessages(null)
     }
 
@@ -49,24 +48,23 @@ class BenchScript(
         }
         val entry = entries[index]
         progress("${index + 1}/${entries.size} ${entry.label}: opening")
-        openedAt = SystemClock.elapsedRealtime()
-        target.open(entry)
-        handler.postDelayed(::waitFirstFrame, 250)
-    }
-
-    private fun waitFirstFrame() {
-        if (stopped) return
-        val waited = SystemClock.elapsedRealtime() - openedAt
-        when {
-            target.firstFrameSeen() -> {
-                progress("${index + 1}/${entries.size} ${entries[index].label}: playing")
+        val opening = index
+        var waiting = true
+        val timeout = Runnable {
+            if (stopped || opening != index || !waiting) return@Runnable
+            waiting = false
+            progress("${index + 1}/${entries.size} ${entry.label}: no first frame in 25 s")
+            next()
+        }
+        handler.postDelayed(timeout, FIRST_FRAME_TIMEOUT_MS)
+        target.open(entry) {
+            handler.post {
+                if (stopped || opening != index || !waiting) return@post
+                waiting = false
+                handler.removeCallbacks(timeout)
+                progress("${index + 1}/${entries.size} ${entry.label}: playing")
                 handler.postDelayed(::seeks, WATCH_MS)
             }
-            waited > FIRST_FRAME_TIMEOUT_MS -> {
-                progress("${index + 1}/${entries.size} ${entries[index].label}: no first frame in 25 s")
-                next()
-            }
-            else -> handler.postDelayed(::waitFirstFrame, 250)
         }
     }
 

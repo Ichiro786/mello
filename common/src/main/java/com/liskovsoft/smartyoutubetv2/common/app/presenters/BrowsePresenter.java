@@ -1312,10 +1312,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
             getView().showError(errorFragmentData);
 
-            if (Utils.fixRetrofitErrors(getContext(), error)) {
-                return;
-            }
-
             Utils.postDelayed(mRefreshSection, 30_000);
         }
     }

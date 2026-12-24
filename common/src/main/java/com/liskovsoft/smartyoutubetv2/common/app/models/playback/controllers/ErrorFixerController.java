@@ -426,10 +426,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             }
         }
 
-        if (Utils.fixRetrofitErrors(getContext(), error)) {
-            return;
-        }
-
         if (Helpers.containsAny(message, "Unexpected token", "Syntax error", "invalid argument") || // temporal fix
                 Helpers.equalsAny(className, "PoTokenException", "BadWebViewException")) {
             YouTubeServiceManager.instance().switchNextClient();

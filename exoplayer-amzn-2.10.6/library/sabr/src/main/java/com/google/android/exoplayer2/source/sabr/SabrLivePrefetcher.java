@@ -216,7 +216,7 @@ final class SabrLivePrefetcher {
                         + (SystemClock.elapsedRealtime() - startMs) + " ms");
             } catch (IOException | RuntimeException e) {
                 error = e instanceof IOException ? (IOException) e : new IOException(e);
-                Log.w(TAG, "Segment " + sequenceNumber + " failed: " + e.getMessage());
+                Log.w(TAG, "Segment " + sequenceNumber + " failed: " + e.getClass().getSimpleName());
             } finally {
                 try {
                     dataSource.close();

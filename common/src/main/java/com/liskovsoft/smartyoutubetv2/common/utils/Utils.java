@@ -1326,21 +1326,6 @@ public class Utils {
         return AppInfoHelpers.getRealSdkVersion(context) > 29;
     }
 
-    public static boolean fixRetrofitErrors(@NonNull Context context, Throwable error) {
-        if (error != null && Helpers.contains(error.getMessage(), "No address associated with hostname")) {
-            // java.net.UnknownHostException: Unable to resolve host "www.youtube.com": No address associated with hostname
-            PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
-            int customDns = PlayerTweaksData.DNS_TYPE_IPV4;
-            if (playerTweaksData.getPreferredDnsType() != customDns) {
-                playerTweaksData.setPreferredDnsType(customDns);
-                // Restart app to reinit OkHttp internal objects
-                Utils.restartTheApp(context);
-                return true;
-            }
-        }
-        return false;
-    }
-
     public static void testUrl(String url, Runnable onSuccess) {
         if (onSuccess == null) {
             return;

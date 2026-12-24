@@ -103,6 +103,7 @@ object MelloPerf {
     @JvmStatic fun playbackListener(context: Context?): AnalyticsListener = PlaybackListener(context?.applicationContext)
 
     /** The bench names the next legacy session after its reference entry; user playback is "user". */
+    @Volatile internal var nextFrame: (() -> Unit)? = null
     @Volatile @JvmStatic var nextLabel: String? = null
 
     /** The legacy player, for the bench's scripted seeks. Weak: the player owns its lifetime. */
@@ -116,6 +117,7 @@ object MelloPerf {
 
     private class PlaybackListener(private val context: Context?) : AnalyticsListener {
         private val session = PlaybackSession()
+        private var frameCallback: WeakReference<() -> Unit>? = null
         private var shared: app.mello.player.metrics.PlaybackSession? = null
         private var lastState = Player.STATE_IDLE
 
@@ -125,6 +127,7 @@ object MelloPerf {
                 it.sourceKind = MelloSourceMix.lastKind()
                 currentShared = it
             }
+            frameCallback = nextFrame?.let { WeakReference(it) }
             nextLabel = null
         }
 
@@ -148,7 +151,7 @@ object MelloPerf {
 
         override fun onPlayerStateChanged(eventTime: EventTime, playWhenReady: Boolean, playbackState: Int) {
             val now = eventTime.realtimeMs
-            if (playbackState == Player.STATE_BUFFERING && (lastState == Player.STATE_IDLE || lastState == Player.STATE_ENDED)) {
+            if (shared == null && playbackState == Player.STATE_BUFFERING && (lastState == Player.STATE_IDLE || lastState == Player.STATE_ENDED)) {
                 flush()
                 session.start(now)
                 startShared(now)
@@ -164,6 +167,12 @@ object MelloPerf {
         override fun onRenderedFirstFrame(eventTime: EventTime, surface: Surface?) {
             session.firstFrame(eventTime.realtimeMs)
             shared?.onFirstFrame(eventTime.realtimeMs)
+            val callback = frameCallback?.get()
+            frameCallback = null
+            if (callback != null && callback === nextFrame && shared != null) {
+                nextFrame = null
+                callback()
+            }
         }
         override fun onSeekStarted(eventTime: EventTime) {
             session.seekStarted(eventTime.realtimeMs)
