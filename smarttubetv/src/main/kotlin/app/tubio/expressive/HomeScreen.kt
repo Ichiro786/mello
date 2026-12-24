@@ -153,6 +153,9 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
     val current = rows.getOrNull(rowIndex)
     var expanded by remember(state.dataEpoch, topic) { mutableStateOf<String?>(null) }
     var pressed by remember(state.dataEpoch, topic) { mutableStateOf<Pair<String, String>?>(null) }
+    val holdsEnabled = remember(state.restoreEpoch) {
+        !com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData.instance(state.activity).isOkButtonLongPressDisabled
+    }
     val onShelf = active && !cursor.inChips && expanded == null
     val grid = expanded?.let { key -> rows.firstOrNull { it.key == key } }
     LaunchedEffect(expanded, grid == null) {
@@ -230,7 +233,7 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
                         if (activate) confirm()
                     }
                     event.repeatCount == 0 -> pressed = key
-                    pressed == key && (event.isLongPress || event.eventTime - event.downTime >= 500) -> {
+                    holdsEnabled && pressed == key && (event.isLongPress || event.eventTime - event.downTime >= 500) -> {
                         pressed = null
                         expanded = row.key
                     }
@@ -247,6 +250,9 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
                 KeyEvent.KEYCODE_DPAD_DOWN -> cursor.vertical(rows, 1)
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER ->
                     if (event.repeatCount == 0) confirm()
+                KeyEvent.KEYCODE_INFO -> if (event.repeatCount == 0 && onShelf && rows.isNotEmpty()) {
+                    expanded = rows[cursor.row(rows)].key
+                }
                 KeyEvent.KEYCODE_MENU -> if (event.repeatCount == 0 && !cursor.inChips && rows.isNotEmpty()) {
                     val row = rows[cursor.row(rows)]
                     feed.showMenu(row, cursor.column(row))
@@ -292,7 +298,7 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
                 ) {
                     itemsIndexed(rows, key = { _, row -> row.key }, contentType = { _, row -> row.compact }) { index, row ->
                         HomeShelfRow(row, cursor, onShelf && index == rowIndex, reduced, lean,
-                            !list.isScrollInProgress, viewAll = { expanded = row.key }) { item ->
+                            !list.isScrollInProgress, holdsEnabled, viewAll = { expanded = row.key }) { item ->
                             cursor.select(row, item)
                             feed.open(row, item, dispatch)
                         }
@@ -427,6 +433,7 @@ private fun HomeShelfRow(
     reduced: Boolean,
     lean: Boolean,
     stationary: Boolean,
+    holdsEnabled: Boolean,
     viewAll: () -> Unit,
     open: (Int) -> Unit
 ) {
@@ -450,7 +457,7 @@ private fun HomeShelfRow(
                 color = if (compact) TvColors.Secondary else TvColors.Text,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (compact) Text("${shelf.cards.size} in progress", fontSize = 11.sp, lineHeight = 14.sp, color = TvColors.Muted)
-            Text(if (active) "View all  ·  Hold OK" else "View all", color = if (active) TvColors.Apricot else TvColors.Muted,
+            Text(if (!active) "View all" else if (holdsEnabled) "View all  ·  Hold OK" else "View all  ·  Info", color = if (active) TvColors.Apricot else TvColors.Muted,
                 fontSize = 12.sp, lineHeight = 15.sp, modifier = Modifier.homeAction("View all", false, viewAll))
             if (shelf.key == HOME_LIVE) Box(Modifier.size(6.dp).background(TvColors.Coral, CircleShape))
         }

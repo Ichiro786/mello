@@ -810,7 +810,9 @@ class WatchBridge(
                         ?.let { activate(it) } ?: refresh()
                 }
             }
-            handler.postDelayed(holdOk, android.view.ViewConfiguration.getLongPressTimeout().toLong())
+            if (!GeneralData.instance(activity).isOkButtonLongPressDisabled) {
+                handler.postDelayed(holdOk, android.view.ViewConfiguration.getLongPressTimeout().toLong())
+            }
             return true
         }
         if (video == null && (shown || frame != null)) dismiss(immediate = true)
