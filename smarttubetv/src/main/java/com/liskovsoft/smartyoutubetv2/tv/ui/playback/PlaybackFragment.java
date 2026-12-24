@@ -108,6 +108,19 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private static final int SUGGESTIONS_START_INDEX = 1;
     private VideoPlayerGlue mPlayerGlue;
     private SimpleExoPlayer mPlayer;
+    private Runnable watchObserver;
+
+    public void setWatchObserver(Runnable observer) {
+        watchObserver = observer;
+    }
+
+    private void notifyWatch() {
+        if (watchObserver != null) watchObserver.run();
+    }
+
+    public androidx.leanback.widget.PlaybackSeekDataProvider watchPreviews() {
+        return mPlayerGlue == null ? null : mPlayerGlue.getSeekProvider();
+    }
     private PlaybackPresenter mPlaybackPresenter;
     private ArrayObjectAdapter mRowsAdapter;
     private ListRowPresenter mRowPresenter;
@@ -533,6 +546,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         DefaultRenderersFactory renderersFactory = new CustomOverridesRenderersFactory(getContext());
         mPlayer = mPlayerInitializer.createPlayer(getContext(), renderersFactory, trackSelector);
         // Counters only (TTFF, rebuffers, dropped frames, seek time, decoder): adb logcat -s MelloPerf
+        mPlayer.addListener(new Player.EventListener() {
+            @Override public void onPlayerStateChanged(boolean ready, int state) { notifyWatch(); }
+            @Override public void onIsPlayingChanged(boolean playing) { notifyWatch(); }
+            @Override public void onPositionDiscontinuity(int reason) { notifyWatch(); }
+            @Override public void onSeekProcessed() { notifyWatch(); }
+            @Override public void onPlaybackParametersChanged(com.google.android.exoplayer2.PlaybackParameters parameters) { notifyWatch(); }
+        });
         mPlayer.addAnalyticsListener(app.tubio.expressive.MelloPerf.playbackListener(getContext()));
         app.tubio.expressive.MelloPerf.attachLegacyPlayer(mPlayer);
 
@@ -888,6 +908,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void setVideo(Video video) {
+        notifyWatch();
         if (video != null && !video.isCurrentProfile()) return;
         mExoPlayerController.setVideo(video);
 
@@ -1304,6 +1325,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void showControlsOverlay(boolean runAnimation) {
+        if (watchHost() != null && watchHost().watchControls() != null &&
+                watchHost().watchControls().requestControls()) return;
         super.showControlsOverlay(mIsUIAnimationsEnabled);
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
@@ -1326,6 +1349,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void hideControlsOverlay(boolean runAnimation) {
+        notifyWatch();
         // TUBIO: the popover belongs to the controls
         if (mPopover != null && mPopover.isOpen()) {
             mPopover.dismissNow();
@@ -1403,6 +1427,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void setButtonState(int buttonId, int buttonState) {
+        notifyWatch();
         if (mPlayerGlue != null) {
             mPlayerGlue.setButtonState(buttonId, buttonState);
         }
@@ -1507,6 +1532,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void updateSuggestions(VideoGroup group) {
+        notifyWatch();
         if (mRowsAdapter == null) {
             Log.e(TAG, "Related videos row not initialized yet.");
             return;
@@ -1563,6 +1589,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void removeSuggestions(VideoGroup group) {
+        notifyWatch();
         if (group == null) {
             return;
         }
@@ -1694,6 +1721,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void clearSuggestions() {
+        notifyWatch();
         if (mRowsAdapter != null && mRowsAdapter.size() > 1) {
             mRowsAdapter.removeItems(SUGGESTIONS_START_INDEX, mRowsAdapter.size() - 1);
         }

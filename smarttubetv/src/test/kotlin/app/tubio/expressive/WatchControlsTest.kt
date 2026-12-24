@@ -53,13 +53,28 @@ class WatchControlsTest {
         }
     }
 
-    @Test fun moreNeverHidesClassicAndEveryVisibleActionIsUnique() {
+    @Test fun seekFocusHasExplicitExitAndBoundedRemoteSteps() {
+        val cursor = WatchCursor()
+        cursor.show(false)
+        cursor.handle(WatchKey.UP, 0, false)
+        check(cursor.handle(WatchKey.UP, 0, false) == WatchButton.HIDE)
+        check(cursor.handle(WatchKey.CONFIRM, 0, false) == WatchButton.PLAY)
+        cursor.handle(WatchKey.DOWN, 0, false)
+        check(cursor.region == WatchRegion.TRANSPORT)
+        check(seekDigit(5, 90_000) == 45_000L)
+        check(seekDigit(9, -1) == null)
+        check(seekStep(3_000, 80_000, false, 0) == 0L)
+        check(seekStep(5_000, 80_000, true, 6) == 35_000L)
+        check(seekStep(50_000, 80_000, true, 16) == 80_000L)
+    }
+
+    @Test fun moreKeepsAdvancedOptionsAndEveryVisibleActionIsUnique() {
         for (bits in 0 until 64) {
             fun flag(i: Int) = (bits and (1 shl i)) != 0
             val actions = watchMoreActions(flag(0), flag(1), flag(2), flag(3), flag(4), flag(5))
             val buttons = actions.map { it.button }
             check(buttons.size == buttons.distinct().size)
-            check(buttons.first() == WatchButton.MODE && buttons.last() == WatchButton.CLASSIC)
+            check(buttons.first() == WatchButton.MODE && buttons.last() == WatchButton.ADVANCED)
             check(WatchButton.ADVANCED in buttons)
             check((WatchButton.AUDIO in buttons) == flag(1))
             check((WatchButton.CHAPTERS in buttons) == (flag(2) && !flag(3)))
