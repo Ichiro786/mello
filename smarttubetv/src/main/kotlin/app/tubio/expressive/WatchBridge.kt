@@ -111,6 +111,19 @@ class WatchBridge(
     private val region get() = cursor.region
     private val index get() = cursor.index
     private val presses = WatchPressGate()
+    private var pendingOk: Long? = null
+    private var confirm: (() -> Unit)? = null
+    private val holdOk = Runnable {
+        if (confirm != null && shown && eligible() && options.state == null) {
+            confirm = null
+            activate(WatchButton.MORE)
+        }
+    }
+
+    private fun cancelConfirm() {
+        handler.removeCallbacks(holdOk)
+        confirm = null
+    }
     private val options = WatchOptions()
     private val nativeReturn = WatchNativeReturn()
     private var videoId: String? = null
@@ -331,6 +344,7 @@ class WatchBridge(
         clearSeek()
         nativeReturn.clear()
         options.close()
+        cancelConfirm()
         presses.suspendGestures()
         frame = null
         matchedAuthor = null
@@ -366,6 +380,7 @@ class WatchBridge(
         clearSeek()
         handler.removeCallbacks(timeout)
         options.close()
+        cancelConfirm()
         presses.suspendGestures()
         shown = false
         if (immediate) frame = null
@@ -528,6 +543,7 @@ class WatchBridge(
             if (current == null || current != initial) showMore(source)
             else activate(command, fromMore = true)
         }
+        cancelConfirm()
         presses.suspendGestures()
     }
 
@@ -594,6 +610,7 @@ class WatchBridge(
             }
         }
         if (options.state != null) {
+            cancelConfirm()
             presses.suspendGestures()
         } else if (eligible() && player.video?.let(::sameVideo) == true) {
             // Missing/expired formats and uncommon choices retain a real native route.
@@ -637,6 +654,7 @@ class WatchBridge(
     private fun closeOptions(menu: WatchOptionState) {
         if (menu !== options.state) return
         options.back()
+        cancelConfirm()
         presses.suspendGestures()
         renewTimeout()
         refresh()
@@ -648,6 +666,7 @@ class WatchBridge(
             dismiss(immediate = true)
             return
         }
+        cancelConfirm()
         presses.suspendGestures()
         renewTimeout()
         val origin = cursorAction()
@@ -730,8 +749,17 @@ class WatchBridge(
 
     fun dispatch(event: KeyEvent): Boolean {
         val id = (event.deviceId.toLong() shl 32) or (event.keyCode.toLong() and 0xffffffffL)
-        if (event.action == KeyEvent.ACTION_UP) return presses.release(id)
+        if (event.action == KeyEvent.ACTION_UP) {
+            if (pendingOk != id) return presses.release(id)
+            pendingOk = null
+            val click = confirm
+            cancelConfirm()
+            if (!event.isCanceled && eligible()) click?.invoke()
+            return true
+        }
         if (event.action != KeyEvent.ACTION_DOWN) return false
+        if (event.repeatCount > 0 && pendingOk == id) return true
+        cancelConfirm()
         val code = event.keyCode
         val digit = code - KeyEvent.KEYCODE_0
         val shortcut = when (code) {
@@ -765,9 +793,24 @@ class WatchBridge(
             else -> return false // Media keys, including hardware play/pause, belong to the player.
         }
         val video = if (eligible()) player.video else null
-        if (event.isLongPress && key == WatchKey.CONFIRM && video != null && shown &&
+        if (key == WatchKey.CONFIRM && event.repeatCount == 0 && video != null && shown &&
             options.state == null && sameVideo(video)) {
-            activate(WatchButton.MORE)
+            // Delay the short action until release so a hold cannot also like or pause a video.
+            val originalRegion = region
+            val originalIndex = index
+            val originalOwner = scope
+            pendingOk = id
+            renewTimeout()
+            confirm = {
+                if (scope === originalOwner && shown && originalRegion == region && originalIndex == index &&
+                    options.state == null && player.video?.let(::sameVideo) == true) {
+                    val tile = cursor.tileIndex()
+                    if (tile != null) frame?.suggestions?.getOrNull(tile)?.let(::open)
+                    else cursor.handle(WatchKey.CONFIRM, frame?.suggestions?.size ?: 0, frame?.canFilter == true)
+                        ?.let { activate(it) } ?: refresh()
+                }
+            }
+            handler.postDelayed(holdOk, android.view.ViewConfiguration.getLongPressTimeout().toLong())
             return true
         }
         if (video == null && (shown || frame != null)) dismiss(immediate = true)
