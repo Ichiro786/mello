@@ -10,7 +10,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   lite:
-    if: github.event.repository.private == true
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
