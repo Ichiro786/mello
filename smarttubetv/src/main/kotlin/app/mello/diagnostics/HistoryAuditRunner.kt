@@ -3,6 +3,7 @@ package app.mello.diagnostics
 import android.content.Context
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import app.tubio.expressive.historyPage
+import app.tubio.expressive.Continuation
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService
 import com.liskovsoft.youtubeapi.common.models.impl.mediagroup.HistoryAudit
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
@@ -36,7 +37,7 @@ object HistoryAuditRunner {
             val service = YouTubeServiceManager.instance().contentService
             var page: MediaGroup? = service.history
             var pageIndex = 0
-            val seenKeys = HashSet<String>()
+            val continuation = Continuation()
             while (page != null) {
                 if (Thread.currentThread().isInterrupted) { stop = "cancelled"; break }
                 pageIndex++
@@ -49,9 +50,11 @@ object HistoryAuditRunner {
                 unavailable += added.count { it.isUnplayable }
                 appDropped += (page.mediaItems?.size ?: 0) - added.size
                 shownByCurrentLibrary += added.size
-                val key = page.nextPageKey
-                if (key.isNullOrEmpty()) { stop = "exhausted"; break }
-                if (!seenKeys.add(key)) { stop = "repeatedContinuation"; break }
+                when (continuation.received(page.nextPageKey)) {
+                    Continuation.Result.END -> break
+                    Continuation.Result.REPEATED -> { stop = "repeatedContinuation"; break }
+                    Continuation.Result.MORE -> Unit
+                }
                 if (Thread.currentThread().isInterrupted) { stop = "cancelled"; break }
                 page = service.continueGroup(page)
                 if (page == null) { stop = "emptyContinuation"; break }

@@ -60,7 +60,7 @@ internal class CollectionFeed(
     private val work = SerialDisposable()
     // Video keeps only a weak reference to its group. Hold the group for continuation and playback.
     private var group: VideoGroup? = null
-    private val consumed = mutableSetOf<String>()
+    private val continuation = Continuation()
     private var cursor: MediaGroup? = null
     var incomplete by mutableStateOf(false)
         private set
@@ -75,7 +75,8 @@ internal class CollectionFeed(
 
     fun reload() {
         work.set(null)
-        consumed.clear()
+        continuation.reset()
+        canContinue = false
         cursor = null
         incomplete = false
         group = null
@@ -89,7 +90,6 @@ internal class CollectionFeed(
 
     private fun request(previous: MediaGroup?) {
         if (work.isDisposed || !ownsProfile()) return
-        val token = previous?.nextPageKey
         loading = true
         failed = false
         var emitted = false
@@ -101,11 +101,10 @@ internal class CollectionFeed(
             .subscribe({ (page, historyItems) ->
                 emitted = true
                 if (!ownsProfile()) return@subscribe
-                if (token != null) consumed.add(token)
                 cursor = page
-                val next = page.nextPageKey
-                incomplete = !next.isNullOrBlank() && next in consumed
-                canContinue = !next.isNullOrBlank() && !incomplete
+                val status = continuation.received(page.nextPageKey)
+                incomplete = status == Continuation.Result.REPEATED
+                canContinue = status == Continuation.Result.MORE
                 val added = if (history) historyItems else {
                     val firstNew = group?.size ?: 0
                     val current = group?.let { VideoGroup.from(it, page) } ?: VideoGroup.from(page)
