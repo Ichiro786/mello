@@ -39,10 +39,10 @@ public class SabrMatroskaAdapter extends MatroskaExtractor {
             result = super.read(extractorInput, seekPosition);
         } catch (SabrReloadPlayerError | SabrBackoffError | PoTokenError | SabrProtocolError e) {
             // Swallowed below, a SabrProtocolError ended the chunk as if it had loaded, empty, and the app never heard of it
-            Log.e(TAG, "Propagating SABR control signal: %s", e.getMessage());
+            Log.e(TAG, "Propagating SABR control signal: %s", e.getClass().getSimpleName());
             throw e;
         } catch (Exception e) {
-            Log.e(TAG, "User doing seek? %s: %s", e.getClass().getSimpleName(), e.getMessage());
+            Log.e(TAG, "Seek interrupted: %s", e.getClass().getSimpleName());
             e.printStackTrace();
 
             IOException connectionError = SabrStream.getConnectionError(e);

@@ -86,7 +86,6 @@ import com.convx.music.ui.tv.TubioBridge
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService
@@ -151,16 +150,15 @@ object ExpressiveBranding {
     }
 }
 
-/** Preserves the original BrowseFragment and its presenters for legacy actions and safe fallback. */
+/** Compose owns the root. Inflate a compatibility host only for unsupported entry points. */
 internal class ExpressiveBrowse(
     private val activity: Activity,
     private val session: BrowseSession<Account>,
+    private val container: FrameLayout,
 ) {
     private var overlay: ComposeView? = null
-    private var underlying: ViewGroup? = null
-    private var hiddenByShell = false
-    private var oldFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
-    private var oldAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    val isMounted get() = overlay != null
+    private var booted = false
     private var presentation by mutableStateOf<BrowsePresentation?>(null)
     private var resumed = false
     private var frames: MelloPerf.FrameMonitor? = null
@@ -177,7 +175,26 @@ internal class ExpressiveBrowse(
             remove()
             return
         }
-        presentation = next
+        val section = BrowsePresenter.instance(activity).takeBootstrapSection().let {
+            if (!booted && it < 0) SidebarService.instance(activity).bootSectionId else it
+        }
+        booted = true
+        val page = when (section) {
+            MediaGroup.TYPE_HOME -> TvPage.Home
+            MediaGroup.TYPE_SEARCH -> TvPage.Search
+            MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_USER_PLAYLISTS -> TvPage.Library
+            MediaGroup.TYPE_SUBSCRIPTIONS -> TvPage.Subscriptions
+            MediaGroup.TYPE_SHORTS -> TvPage.Shorts
+            MediaGroup.TYPE_SETTINGS -> if (isSettingsAllowed()) TvPage.Settings else null
+            else -> null
+        }
+        if (section >= 0 && page == null) {
+            removePermanently()
+            BrowsePresenter.instance(activity).selectSection(section)
+            return
+        }
+        presentation = if (page != null && (section != MediaGroup.TYPE_HOME || next.screen.page == TvPage.Home))
+            session.move(next, BrowseRoute.Screen(page)) ?: next else next
         if (overlay == null) attach()
     }
 
@@ -200,15 +217,7 @@ internal class ExpressiveBrowse(
     )
 
     private fun attach() {
-        val container = activity.findViewById<FrameLayout>(android.R.id.content) ?: return
-        val legacy = activity.findViewById<ViewGroup>(R.id.main_frame) ?: return
-        underlying = legacy
-        oldFocusability = legacy.descendantFocusability
-        oldAccessibility = legacy.importantForAccessibility
-        legacy.clearFocus()
-        legacy.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
-        legacy.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-
+        container.findViewById<View>(R.id.main_frame)?.visibility = View.GONE
         val view = ComposeView(activity).also { host ->
             host.id = R.id.expressive_browse_host
             host.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
@@ -259,23 +268,15 @@ internal class ExpressiveBrowse(
         }
         overlay = view
         container.addView(view, FrameLayout.LayoutParams(-1, -1))
-        // Keep the legacy presenters and layout ready for protected profiles and fallback,
-        // but do not draw a second complete screen under the opaque Compose host.
-        hiddenByShell = legacy.visibility == View.VISIBLE
-        if (hiddenByShell) legacy.visibility = View.INVISIBLE
     }
 
     private fun remove() {
         overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
         overlay = null
-        underlying?.let {
-            if (hiddenByShell && it.visibility == View.INVISIBLE) it.visibility = View.VISIBLE
-            hiddenByShell = false
-            it.descendantFocusability = oldFocusability
-            it.importantForAccessibility = oldAccessibility
-            it.requestFocus()
-        }
-        underlying = null
+        val fallback = container.findViewById<View>(R.id.main_frame)
+            ?: activity.layoutInflater.inflate(R.layout.fragment_main, container, false).also { container.addView(it) }
+        fallback.visibility = View.VISIBLE
+        fallback.requestFocus()
     }
 
     private fun removePermanently() {
@@ -290,11 +291,6 @@ internal class ExpressiveBrowse(
         }
         when (action) {
             is TvAction.Open -> VideoActionPresenter.instance(activity).apply(action.video)
-            is TvAction.LegacySection -> {
-                removePermanently()
-                BrowsePresenter.instance(activity).selectSection(action.sectionId)
-            }
-            TvAction.LegacySearch -> SearchPresenter.instance(activity).startSearch(null)
             TvAction.LegacyMusic -> if (!TubioMusicLauncher.launch(activity)) {
                 android.widget.Toast.makeText(activity, "Music could not open", android.widget.Toast.LENGTH_SHORT).show()
             }
@@ -334,6 +330,7 @@ private fun ExpressiveShell(
     // Only the rail reads this in composition. Opening the drawer must not recompose
     // the feed, and a returning Activity must never leave a scrim over restored focus.
     val railOpen = remember(externalRestore, dataEpoch) { mutableStateOf(false) }
+    var searchSeed by remember { mutableStateOf<String?>(null) }
     var localRestore by rememberSaveable { mutableIntStateOf(0) }
     var youtubeStyle by remember { mutableStateOf(ExpressiveBranding.youtubeStyle(activity)) }
     val saved = rememberSaveableStateHolder()
@@ -364,6 +361,10 @@ private fun ExpressiveShell(
         if (details.top != null) return@dispatch
         when (action) {
             is TvAction.Open -> if (needsClassicRoot()) legacy(action) else details.activate(null, action.video, legacy)
+            is TvAction.Search -> {
+                searchSeed = action.query
+                navigate(TvPage.Search)
+            }
             TvAction.Rail -> railOpen.value = true
             TvAction.Close -> back()
             is TvAction.Navigate -> navigate(action.page, fromMoreTile = page == TvPage.More)
@@ -393,6 +394,8 @@ private fun ExpressiveShell(
     ) {
         BackHandler { back() }
         TvDesignViewport {
+        val homeCache = remember(dataEpoch) { HomeCache() }
+        val preview = (activity as? com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity)?.preview
         Box(Modifier.fillMaxSize().background(TvColors.Background)) {
             // One instance per real input change: a fresh object every shell frame (rail,
             // detail overlay) would make every page recompose instead of skipping.
@@ -403,8 +406,10 @@ private fun ExpressiveShell(
             Box(Modifier.fillMaxSize().padding(start = 88.dp)) {
                 saved.SaveableStateProvider(page.name) {
                     when (page) {
-                        TvPage.Home -> ExpressiveHome(state, dispatch)
-                        TvPage.Search -> ExpressiveSearch(state, dispatch)
+                        TvPage.Home -> CompositionLocalProvider(LocalPreview provides preview, LocalHomeCache provides homeCache) {
+                            ExpressiveHome(state, dispatch)
+                        }
+                        TvPage.Search -> ExpressiveSearch(state, dispatch, searchSeed) { searchSeed = null }
                         TvPage.Subscriptions -> ExpressiveSubscriptions(state, dispatch)
                         TvPage.Library -> ExpressiveLibrary(state, dispatch)
                         TvPage.More -> ExpressiveMore(state, dispatch)

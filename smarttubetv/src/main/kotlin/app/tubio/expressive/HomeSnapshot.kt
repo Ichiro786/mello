@@ -16,6 +16,7 @@ internal data class HomeTile(
     val percentWatched: Float,
     val live: Boolean,
     val upcoming: Boolean,
+    val videoId: String? = null,
 ) {
     val progress: Float get() = if (percentWatched.isFinite()) percentWatched.coerceIn(0f, 100f) / 100f else 0f
 

@@ -78,30 +78,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             disableSubtitles();
             mVideoLoaderController.reloadVideo();
         } else if (isOfflineVideo() && !mBufferingDetector.isPlayable()) {
-            int requiredEngine = PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP;
-            int customDns = PlayerTweaksData.DNS_TYPE_GOOGLE;
-            boolean isCustomEngineEnabled = getPlayerTweaksData().getPlayerDataSource() == requiredEngine;
-            boolean isCustomDnsEnabled = getPlayerTweaksData().getPreferredDnsType() == customDns;
-            boolean isCustomDnsActive = isCustomEngineEnabled && isCustomDnsEnabled;
-            if (getPlayer().getPositionMs() == 0 && !isCustomDnsActive && !getPlayerTweaksData().isNetworkErrorFixingDisabled()) {
-                // Exclude possible PoToken errors. Upon resume there's no 60 sec PoToken attestation window, so a resumed video fails instantly.
-                // Wrong DNS resolving could cause hanging at start
-                // Do switch to only engine that respects custom DNS settings
-                MessageHelpers.showLongMessage(getContext(), "Fixing incorrect DNS resolution. App restart needed...");
-                getPlayerTweaksData().setPlayerDataSource(requiredEngine);
-                getPlayerTweaksData().setPreferredDnsType(customDns);
-                if (!isCustomDnsEnabled) {
-                    // Restart app to reinit OkHttp internal objects
-                    Utils.restartTheApp(getContext());
-                } else {
-                    mVideoLoaderController.restartEngine();
-                }
-            } else {
-                // Also, some clients like ANDROID_REEL may just hang at start
-                MessageHelpers.showLongMessage(getContext(), "Fixing stalled client...");
+            // A stall does not prove DNS failure. Recover without changing the user's
+            // network, provider or process lifetime.
+            if (!getPlayerTweaksData().isNetworkErrorFixingDisabled()) {
                 YouTubeServiceManager.instance().switchNextClientNow();
-                mVideoLoaderController.reloadVideo();
             }
+            mVideoLoaderController.reloadVideo();
         } else {
             // NOTE: The bug. Avoid calling reloadVideo() after lowering the quality.
             // This will change current format to 'Disabled'. Do restartEngine() instead.
@@ -251,7 +233,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         boolean showMessage = true;
         String errorContent = error != null ? error.getMessage() : null;
         String errorTitle = getErrorTitle(type, rendererIndex);
-        String errorMessage = errorTitle + "\n" + errorContent;
+        String errorMessage = error != null ? errorTitle + "\n" + error.getClass().getSimpleName() : errorTitle;
 
         if (Helpers.startsWithAny(errorContent, "Unable to connect to")) {
             // No internet connection or WRONG DATE on the device
@@ -416,7 +398,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         String message = error.getMessage();
         String className = error.getClass().getSimpleName();
-        String fullMsg = String.format("loadFormatInfo error: %s: %s", className, Utils.getStackTraceAsString(error));
+        String fullMsg = "Unable to load video (" + className + "). Retrying…";
         Log.e(TAG, fullMsg);
 
         if (!Helpers.containsAny(message, "fromNullable result is null")) {
@@ -424,10 +406,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             if (getPlayer() != null) {
                 getPlayer().setTitle(fullMsg);
             }
-        }
-
-        if (Utils.fixRetrofitErrors(getContext(), error)) {
-            return;
         }
 
         if (Helpers.containsAny(message, "Unexpected token", "Syntax error", "invalid argument") || // temporal fix

@@ -1,4 +1,4 @@
-name: Mello Lite ARMv7 (signed)
+name: Mello ARMv7 and ARM64 (signed)
 on:
   push:
     branches: ['claude/**']
@@ -6,18 +6,20 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mello-lite-${{ github.ref }}
+  group: mello-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  lite:
-    if: github.event.repository.private == true
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         # The same runner, SDK and Gradle build the change and the main baseline it is compared with.
-        build: [change, baseline]
+        include:
+          - { build: baseline, arch: armv7, abi: armeabi-v7a, flag: tubioArmv7 }
+          - { build: change, arch: armv7, abi: armeabi-v7a, flag: tubioArmv7 }
+          - { build: change, arch: arm64, abi: arm64-v8a, flag: tubioArm64 }
     defaults:
       run:
         working-directory: src
@@ -29,7 +31,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           path: src
-          ref: ${{ matrix.build == 'baseline' && 'c63380f41b5ab25baa102e7bd811e1acedef45e4' || github.sha }}
+          ref: ${{ matrix.build == 'baseline' && '9f40c1a0843ce399444e2d88adcf3f4dc8b55b0a' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
@@ -55,21 +57,31 @@ jobs:
           echo "$RUNNER_TEMP/gradle-9.8.2/bin" >> "$GITHUB_PATH"
       - name: Restore checksum-pinned fallback artwork
         run: bash tools/mello-assets.sh
-      - name: Unit tests and unsigned Lite release assembly
+      - name: Unit tests and unsigned release assembly
         run: |
           set -euo pipefail
+          extra=()
+          app_tests=(--tests 'app.tubio.expressive.*Test')
+          if [[ "${{ matrix.build }}" == change ]]; then
+            # Phase 0/1: diagnostics screen and the Media3 spike route, plus their tests. One
+            # filter list per task: a second mention of the same task would replace the first.
+            # Full :smarttubetv:lintRelease has 97 pre-existing legacy errors;
+            # assembleRelease lintVital remains the app lint gate.
+            extra=(-PmelloDiagnostics=true :core-player:testReleaseUnitTest :core-player:lintRelease)
+            app_tests+=(--tests 'app.mello.diagnostics.*Test')
+          fi
           gradle --console=plain --no-configuration-cache --max-workers=2 \
             '-Dorg.gradle.jvmargs=-Xmx5g -XX:+UseParallelGC' -Pkotlin.compiler.execution.strategy=in-process \
             -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000 \
             -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false -PmelloUnsignedRelease=true \
-            -PexpressiveTv=true -PexpressiveWatch=true -PtubioArmv7=true \
-            :smarttubetv:testReleaseUnitTest --tests 'app.tubio.expressive.*Test' \
+            -PexpressiveTv=true -PexpressiveWatch=true -P${{ matrix.flag }}=true \
+            :smarttubetv:testReleaseUnitTest "${app_tests[@]}" \
             :music:testReleaseUnitTest --tests 'com.convx.music.ui.tubio.MusicHandoffTest' \
               --tests 'com.convx.music.playback.PlaybackSnapshotOwnerTest' --tests 'com.convx.music.playback.MusicLifetimeTest' \
               --tests 'com.convx.music.di.MusicStoreRegistryTest' --tests 'com.convx.music.OwnedTvAccountTest' \
               --tests 'com.convx.music.OwnedCatalogTest' --tests 'com.convx.music.playback.MusicDownloadLeaseTest' \
               --tests 'com.convx.music.eq.data.EqPresetLedgerTest' --tests 'com.convx.music.playback.smart.MusicMlPolicyTest' \
-            :smarttubetv:assembleRelease
+            "${extra[@]}" :smarttubetv:assembleRelease
       - name: Test counts, APK inspection and signing
         env:
           MELLO_KEYSTORE_BASE64: ${{ secrets.MELLO_KEYSTORE_BASE64 }}
@@ -80,10 +92,18 @@ jobs:
           set -euo pipefail
           mkdir -p out
           echo "### ${{ matrix.build }}" >> "$GITHUB_STEP_SUMMARY"
-          python3 ../ci/tools/count-tests.py smarttubetv/build/test-results/testReleaseUnitTest music/app/build/test-results/testReleaseUnitTest | tee out/tests.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          apk="$(find smarttubetv/build/outputs/apk -name 'Mello-UNSIGNED_*_armeabi-v7a.apk' | head -n1)"
+          results=(smarttubetv/build/test-results/testReleaseUnitTest music/app/build/test-results/testReleaseUnitTest)
+          [[ -d core/player/build/test-results/testReleaseUnitTest ]] && results+=(core/player/build/test-results/testReleaseUnitTest)
+          python3 ../ci/tools/count-tests.py "${results[@]}" | tee out/tests.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          # JUnit XML and HTML reports travel with the APK.
+          mkdir -p out/test-reports
+          for d in "${results[@]}"; do mod="${d%%/build/*}"; mkdir -p "out/test-reports/${mod//\//_}"; cp "$d"/*.xml "out/test-reports/${mod//\//_}/"; done
+          for d in smarttubetv music/app core/player; do
+            [[ -d "$d/build/reports/tests/testReleaseUnitTest" ]] && cp -r "$d/build/reports/tests/testReleaseUnitTest" "out/test-reports/${d//\//_}-html"
+          done
+          apk="$(find smarttubetv/build/outputs/apk -name 'Mello-UNSIGNED_*_${{ matrix.abi }}.apk' | head -n1)"
           test -n "$apk"
-          python3 ../ci/tools/verify-lite-apk.py "$apk" "$ANDROID_HOME/build-tools/36.0.0" | tee out/apk.json
+          python3 ../ci/tools/verify-apk.py "$apk" "$ANDROID_HOME/build-tools/36.0.0" "${{ matrix.abi }}" | tee out/apk.json
           test -n "$MELLO_KEYSTORE_BASE64" && test -n "$MELLO_KEYSTORE_PASSWORD" && test -n "$MELLO_KEY_ALIAS" && test -n "$MELLO_KEY_PASSWORD"
           keystore="$RUNNER_TEMP/mello-release.p12"
           printf '%s' "$MELLO_KEYSTORE_BASE64" | base64 -d > "$keystore"
@@ -96,8 +116,27 @@ jobs:
           printf '\nAPK: `%s` %s bytes (%.1f MB), signed\n' "$(basename "$signed")" "$(stat -c%s "$signed")" "$(echo "$(stat -c%s "$signed")/1000000" | bc -l)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mello-lite-armv7-SIGNED-${{ matrix.build }}
+          name: mello-${{ matrix.arch }}-SIGNED-${{ matrix.build }}
           path: src/out/
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+  gates:
+    # Phase 0 gates: APK size against the main baseline, and the deletion-gate ledger (report only).
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: mello-armv7-SIGNED-*
+          path: artifacts
+      - name: APK size gate
+        shell: bash
+        run: set -o pipefail; python3 tools/size-gate.py artifacts/mello-armv7-SIGNED-baseline artifacts/mello-armv7-SIGNED-change | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Deletion gates (report only)
+        shell: bash
+        run: set -o pipefail; python3 tools/deletion-gates.py | tee -a "$GITHUB_STEP_SUMMARY"

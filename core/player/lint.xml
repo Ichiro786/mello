@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- The SABR port is built entirely on Media3 unstable APIs; opting in
+         per declaration would annotate ~900 usages. Module-level opt-in. -->
+    <issue id="UnsafeOptInUsageError" severity="ignore" />
+</lint>

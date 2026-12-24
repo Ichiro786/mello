@@ -406,7 +406,7 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         try {
             refresher.refresh(reloadPlaybackToken, session -> onSessionRefreshed(refreshedSessionId, session));
         } catch (RuntimeException e) {
-            Log.e(TAG, "Session refresh failed to start: %s", e.getMessage());
+            Log.e(TAG, "Session refresh failed to start: %s", e.getClass().getSimpleName());
             onSessionRefreshed(refreshedSessionId, null);
         }
 
@@ -508,7 +508,7 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         // comes (see onSessionRefreshed)
         sessionRefreshStartMs = -1;
         isSessionRefreshFailed = false;
-        Log.d(TAG, "New session swapped in: %s", url);
+        Log.d(TAG, "New SABR session applied");
     }
 
     public ClientInfo getClientInfo() {

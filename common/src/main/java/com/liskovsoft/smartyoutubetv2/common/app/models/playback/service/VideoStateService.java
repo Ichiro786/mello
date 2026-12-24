@@ -10,7 +10,6 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
-import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,8 +18,8 @@ import java.util.List;
 public class VideoStateService implements ProfileChangeListener {
     @SuppressLint("StaticFieldLeak")
     private static VideoStateService sInstance;
-    private static final int LOW_RAM_STATE_MAX_SIZE = 50;
-    private static final int HIGH_RAM_STATE_MAX_SIZE = 300;
+    // This bounded local resume cache is independent of server History pagination.
+    public static final int RESUME_CACHE_SIZE = 300;
     private Object mOwner;
     private final List<State> mStates;
     private final AppPrefs mPrefs;
@@ -31,8 +30,7 @@ public class VideoStateService implements ProfileChangeListener {
     private VideoStateService(Context context) {
         mPrefs = AppPrefs.instance(context);
         mPrefs.addListener(this);
-        mStates = Helpers.createSafeLRUList(
-                Utils.isEnoughRam() ? HIGH_RAM_STATE_MAX_SIZE : LOW_RAM_STATE_MAX_SIZE);
+        mStates = Helpers.createSafeLRUList(RESUME_CACHE_SIZE);
         restoreState();
     }
 

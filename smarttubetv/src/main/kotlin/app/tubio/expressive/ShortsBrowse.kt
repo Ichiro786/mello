@@ -140,7 +140,7 @@ fun ExpressiveShorts(state: TvUiState, dispatch: (TvAction) -> Unit) {
                 WatchLabel(if (feed.failed) "Couldn’t load Shorts" else "No Shorts available", 14, TvColors.Secondary)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ShortsOption("Retry", retry) { attempt++ }
-                    ShortsOption("Open original Shorts", null, { atFallback = it }) { dispatch(TvAction.LegacySection(MediaGroup.TYPE_SHORTS)) }
+                    ShortsOption("Back to More", null, { atFallback = it }) { dispatch(TvAction.Close) }
                 }
             }
         }

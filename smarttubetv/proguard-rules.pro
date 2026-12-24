@@ -36,3 +36,15 @@
 -dontwarn org.slf4j.**
 
 # End Enable minification
+
+# Mello: release builds must never write debug, info or verbose logs. These paths have
+# carried PoTokens, request identifiers and account state. Warnings and errors remain.
+-assumenosideeffects class com.liskovsoft.sharedutils.mylogger.Log {
+    public static void d(...);
+    public static void i(...);
+}
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}

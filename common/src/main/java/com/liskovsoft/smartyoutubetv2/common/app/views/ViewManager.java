@@ -471,7 +471,8 @@ public class ViewManager {
     }
 
     public boolean isPlayerInForeground() {
-        return Utils.isAppInForegroundFixed() && getTopView() == PlaybackView.class;
+        return Utils.isAppInForegroundFixed() && (getTopView() == PlaybackView.class ||
+                (getTopView() == BrowseView.class && PlaybackPresenter.watchingInBrowse()));
     }
 
     public void moveAppToForeground() {

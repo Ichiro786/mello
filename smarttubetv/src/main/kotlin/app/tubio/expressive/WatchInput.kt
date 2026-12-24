@@ -6,7 +6,7 @@ internal enum class WatchRegion { TRANSPORT, SEEK, RECOMMENDATIONS, FILTERS, SHO
 internal enum class WatchButton {
     PLAY, REWIND, FORWARD, CC, QUALITY, SPEED, LIKE, MORE,
     DISLIKE, COMMENTS, SHARE, SUBSCRIBE, PREVIOUS, NEXT, MODE, CHANNEL, RELATED, SHELF,
-    AUDIO, CHAPTERS, ADVANCED, CLASSIC
+    AUDIO, CHAPTERS, ADVANCED, HIDE
 }
 
 internal val watchTransport = listOf(
@@ -69,6 +69,8 @@ internal class WatchPressGate {
 
 /** Pure navigation: no Android focus, stream, or presenter calls during key translation. */
 internal class WatchCursor {
+    fun seek() { region = WatchRegion.SEEK; index = 0 }
+
     var region = WatchRegion.TRANSPORT
         private set
     var index = 0
@@ -152,7 +154,9 @@ internal class WatchCursor {
             WatchRegion.SEEK -> when (key) {
                 WatchKey.LEFT -> return WatchButton.REWIND
                 WatchKey.RIGHT -> return WatchButton.FORWARD
-                WatchKey.CONFIRM, WatchKey.DOWN -> transport()
+                WatchKey.UP -> return WatchButton.HIDE
+                WatchKey.CONFIRM -> return WatchButton.PLAY
+                WatchKey.DOWN -> transport()
                 else -> Unit
             }
             WatchRegion.RECOMMENDATIONS -> when {
@@ -233,7 +237,6 @@ internal fun watchMoreActions(
         add(WatchAction(WatchButton.DISLIKE, if (disliked) "Remove dislike" else "Dislike"))
     }
     add(WatchAction(WatchButton.ADVANCED, "All playback settings"))
-    add(WatchAction(WatchButton.CLASSIC, "Classic controls"))
 }
 
 /** Match the controller's policy: multiple bitrates of one language are not multiple dubs. */
@@ -362,4 +365,16 @@ internal fun watchReveal(offset: Int, size: Int, start: Int, end: Int): Int = wh
     offset < start || size > end - start -> offset - start
     offset + size > end -> offset + size - end
     else -> 0
+}
+
+internal fun seekDigit(digit: Int, duration: Long): Long? =
+    if (digit in 0..9 && duration > 0) duration / 10 * digit else null
+
+internal fun seekStep(position: Long, duration: Long, forward: Boolean, repeats: Int): Long {
+    val seconds = when {
+        repeats >= 16 -> 60L
+        repeats >= 6 -> 30L
+        else -> 10L
+    }
+    return (position + (if (forward) seconds else -seconds) * 1000L).coerceIn(0, duration.coerceAtLeast(0))
 }

@@ -28,21 +28,21 @@ public class SabrDefaultLoadErrorHandlingPolicy extends DashDefaultLoadErrorHand
         // The server asked for a fresh player response. Retrying the same request is pointless -
         // it just hammers the server. Make the error fatal so the app reloads the video.
         if (cause instanceof SabrReloadPlayerError) {
-            Log.e(TAG, "%s, errorCount: %s", cause.getMessage(), errorCount);
+            Log.e(TAG, "%s, errorCount: %s", cause.getClass().getSimpleName(), errorCount);
             return C.TIME_UNSET; // fatal, no retry. Propagate to ErrorFixerController
         }
 
         // The server sent NextRequestPolicy.backoff_time_ms instead of media. Wait it out
         // rather than re-requesting at full speed.
         if (cause instanceof SabrBackoffError) {
-            Log.e(TAG, "%s, errorCount: %s", cause.getMessage(), errorCount);
+            Log.e(TAG, "%s, errorCount: %s", cause.getClass().getSimpleName(), errorCount);
             //long delayMs = ((SabrBackoffError) cause).backoffMs;
             //return delayMs; // not used at a moment but could be changed in future
             return C.TIME_UNSET; // fatal, no retry. Propagate to ErrorFixerController
         }
 
         if (cause instanceof SabrPoTokenError) {
-            Log.e(TAG, "%s, errorCount: %s", cause.getMessage(), errorCount);
+            Log.e(TAG, "%s, errorCount: %s", cause.getClass().getSimpleName(), errorCount);
             return C.TIME_UNSET; // fatal, no retry. Propagate to ErrorFixerController
         }
 

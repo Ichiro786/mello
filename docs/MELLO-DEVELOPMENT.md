@@ -27,6 +27,21 @@ gradle --no-configuration-cache \
 
 The previous RC also ran eight targeted Music test suites under `:music:testReleaseUnitTest`. Its recorded workflow built an **unsigned** APK; signing for TV testing was separate. Never commit a signing key, password, local SDK path, or credentials. Do not weaken the tested profile isolation, updater, native payload, or signature gates just to get a green build.
 
+## Diagnostics and the Media3 player core (Phase 0/1)
+
+- `core/player` (Gradle `:core-player`) is the Media3 player core: source selection mirroring the
+  legacy order, the SABR source ported to stock Media3, and engine-neutral playback metrics. In
+  Phase 1 only the gated diagnostics route uses it; the legacy player still plays everything.
+- Build with `-PmelloDiagnostics=true` to add Settings › About › Diagnostics: device/codec/display
+  report, History audit, the scripted bench on both engines, and a redacted report served on the
+  LAN (random token URL, shown as a QR, only while the screen is open). Without the flag the
+  screens finish at once and the link is hidden.
+- The report holds counts, labels and device facts only, and passes `Redaction.scrub` last.
+  Never add tokens, cookies, account names, e-mail addresses or the account's own videos to it.
+- CI: `tools/size-gate.py` compares the signed change APK with the main baseline;
+  `tools/deletion-gates.py` reports which legacy modules may go. Device evidence for a gate is
+  written to `docs/deletion-gates.json` by a person after a TV run, never from CI or an emulator.
+
 ## Provenance and review
 
 [RC1 input inventory](RC1-INPUTS.json) records exact pinned upstream and intentionally omitted files. Proprietary fallback artwork and optional model weights are restored separately. Old upstream CI definitions, promotional assets, captured API fixtures, credential-like upstream auth test fixtures, and unrelated ExoPlayer media fixtures are not part of the imported tree. The Mello app code and selected RC test suites remain. Preserve all notices, and consult the inventory before trying to run a separately omitted legacy test.

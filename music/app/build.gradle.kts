@@ -46,6 +46,8 @@ android {
         minSdk = 26
         if (providers.gradleProperty("tubioArmv7").orNull == "true") {
             ndk.abiFilters += "armeabi-v7a"
+        } else if (providers.gradleProperty("tubioArm64").orNull == "true") {
+            ndk.abiFilters += "arm64-v8a"
         }
         val nightlyRunForVersion = (project.findProperty("nightlyRun") as String?)?.toIntOrNull() ?: 0
         require(nightlyRunForVersion in 0..9_998) { "Nightly run number exceeds the updater version-code range" }

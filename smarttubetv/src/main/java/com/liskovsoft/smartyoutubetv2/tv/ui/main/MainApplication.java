@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build.VERSION;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.multidex.MultiDexApplication;
@@ -302,8 +303,11 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         }
 
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
-            if (shouldIgnore(e)) {
-                MessageHelpers.showLongMessage(this, e.getMessage());
+            // Returning from this handler kills only the throwing thread. On the main thread that
+            // leaves a dead Looper and a frozen app (then an ANR), so only background threads may
+            // be ignored; the main thread always reaches the platform handler and restarts cleanly.
+            if (t != Looper.getMainLooper().getThread() && shouldIgnore(e)) {
+                android.util.Log.w("MainApplication", "Ignored background exception: " + e.getClass().getName());
                 return;
             }
 

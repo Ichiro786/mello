@@ -25,21 +25,21 @@ public class Log {
     }
 
     public static void i(String tag, Object msg, Throwable ex) {
-        i(tag, msg + " " + ex.getMessage());
+        i(tag, msg + " " + (ex == null ? "" : ex.getClass().getSimpleName()));
     }
 
     public static void e(String tag, Object msg, Throwable ex) {
         if (msg != null && ex != null) {
-            e(tag, msg + " " + ex.getMessage());
+            e(tag, msg + " " + (ex == null ? "" : ex.getClass().getSimpleName()));
         }
     }
 
     public static void d(String tag, Object msg, Throwable ex) {
-        d(tag, msg + " " + ex.getMessage());
+        d(tag, msg + " " + (ex == null ? "" : ex.getClass().getSimpleName()));
     }
 
     public static void w(String tag, Object msg, Throwable ex) {
-        w(tag, msg + " " + ex.getMessage());
+        w(tag, msg + " " + (ex == null ? "" : ex.getClass().getSimpleName()));
     }
 
     /**
@@ -81,6 +81,6 @@ public class Log {
             result = msg.toString();
         }
 
-        return result;
+        return LogPrivacy.clean(result);
     }
 }

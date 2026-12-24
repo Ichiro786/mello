@@ -3,6 +3,12 @@ package app.tubio.expressive
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.produceState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -102,7 +108,7 @@ internal fun WatchAvatar(author: String, modifier: Modifier = Modifier) {
 
 /** Transparent overlay: the native Exo surface and its timed subtitle view remain mounted. */
 @Composable
-internal fun ExpressiveWatch(ui: WatchState, action: (WatchButton) -> Unit, open: (WatchTile) -> Unit) {
+internal fun ExpressiveWatch(ui: WatchState, action: (WatchButton) -> Unit, open: (WatchTile) -> Unit, seek: (Long) -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().fillMaxHeight(.31f).background(Brush.verticalGradient(
             listOf(Color.Black.copy(alpha = .80f), Color.Transparent))))
@@ -118,7 +124,7 @@ internal fun ExpressiveWatch(ui: WatchState, action: (WatchButton) -> Unit, open
         }
         if (ui.sheet) {
             Column(Modifier.align(Alignment.BottomCenter)) {
-                WatchProgress(ui, Modifier.padding(start = 48.dp, end = 48.dp, bottom = 4.dp))
+                WatchProgress(ui, seek, Modifier.padding(start = 48.dp, end = 48.dp, bottom = 4.dp))
                 WatchUpNext(ui, action, open)
             }
         } else {
@@ -131,7 +137,19 @@ internal fun ExpressiveWatch(ui: WatchState, action: (WatchButton) -> Unit, open
                 if (chapter >= 0) {
                     WatchLabel("Chapter ${chapter + 1} · ${ui.chapters[chapter].second}", 12, weight = 650)
                 }
-                WatchProgress(ui)
+                if (ui.region == WatchRegion.SEEK) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        Column(Modifier.offset(x = (maxWidth - 130.dp) * ui.progress)
+                            .width(130.dp).background(TvColors.Surface2, RoundedCornerShape(10.dp))
+                            .padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            ui.preview?.takeUnless { it.isRecycled }?.let {
+                                Image(it.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(16 / 9f))
+                            }
+                            WatchLabel(watchTimeText(ui.position), 14, TvColors.Ring, 720)
+                        }
+                    }
+                }
+                WatchProgress(ui, seek)
                 Row(Modifier.fillMaxWidth().height(58.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     watchTransport.forEachIndexed { i, button ->
@@ -156,16 +174,31 @@ internal fun ExpressiveWatch(ui: WatchState, action: (WatchButton) -> Unit, open
 }
 
 @Composable
-private fun WatchProgress(ui: WatchState, modifier: Modifier = Modifier) {
+private fun WatchProgress(ui: WatchState, seek: (Long) -> Unit, modifier: Modifier = Modifier) {
+    val onSeek by rememberUpdatedState(seek)
+    // Interpolate the visible clock from an engine event. Never query the player on a timer.
+    val position by produceState(ui.position, ui.position, ui.advancing, ui.speedFactor, ui.duration) {
+        value = ui.position
+        val started = android.os.SystemClock.elapsedRealtime()
+        while (ui.advancing && value < ui.duration) {
+            kotlinx.coroutines.delay(500)
+            value = (ui.position + ((android.os.SystemClock.elapsedRealtime() - started) *
+                ui.speedFactor).toLong()).coerceAtMost(ui.duration)
+        }
+    }
     val focused = ui.options == null && ui.region == WatchRegion.SEEK
     Column(modifier.fillMaxWidth()) {
-        Canvas(Modifier.fillMaxWidth().height(18.dp).semantics {
+        Canvas(Modifier.fillMaxWidth().height(22.dp).pointerInput(ui.duration) {
+            detectTapGestures { point ->
+                if (size.width > 0 && ui.duration > 0) onSeek((ui.duration * (point.x / size.width)).toLong())
+            }
+        }.semantics {
             contentDescription = "Seek"
             selected = focused
         }) {
             val y = size.height / 2
             val width = if (focused) 6.dp.toPx() else 4.dp.toPx()
-            val x = size.width * ui.progress
+            val x = if (ui.duration > 0) size.width * (position.toFloat() / ui.duration).coerceIn(0f, 1f) else 0f
             drawLine(Color.White.copy(.32f), Offset(0f, y), Offset(size.width, y), width, StrokeCap.Round)
             if (ui.duration > 0L) {
                 drawLine(TvColors.Coral, Offset(0f, y), Offset(x, y), width, StrokeCap.Round)
@@ -181,7 +214,7 @@ private fun WatchProgress(ui: WatchState, modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            WatchLabel(watchTimeText(ui.position), 12, weight = 650)
+            WatchLabel(watchTimeText(position), 12, weight = 650)
             if (ui.live) WatchLabel("● LIVE", 11, TvColors.Coral, 720)
             else if (ui.duration > 0) WatchLabel(watchTimeText(ui.duration), 12, TvColors.Secondary, 650)
         }

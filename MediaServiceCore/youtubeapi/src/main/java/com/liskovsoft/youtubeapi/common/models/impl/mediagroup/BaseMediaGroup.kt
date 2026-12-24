@@ -19,7 +19,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
     // TODO: remove the filter when yt will able to mark shorts longer than one minute
     private val legacyFilter: (WrapperMediaItem) -> Boolean = {
         options.removeShorts
-                && (options.groupType == MediaGroup.TYPE_HISTORY || options.groupType == MediaGroup.TYPE_HOME)
+                && options.groupType == MediaGroup.TYPE_HOME
                 && YouTubeHelper.isShorts(it, options.enableLegacyUI)
     }
     private var _titleItem: String? = null
@@ -31,9 +31,9 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
         set(value) { field = value ?: "" }
 
     private val titleItem by lazy { getTitleInt() }
-    protected open val mediaItemList: List<MediaItem?>? by lazy { getItemWrappersInt()
+    protected open val mediaItemList: List<MediaItem?>? by lazy { auditHistory(getItemWrappersInt())
         ?.mapIndexedNotNull { index, it -> it
-            ?.let { if (filter.invoke(it)) null else it }
+            ?.let { if (options.groupType != MediaGroup.TYPE_HISTORY && filter.invoke(it)) null else it }
             ?.let { WrapperMediaItem(it).apply { playlistIndex = index } }
             ?.let { if (legacyFilter.invoke(it)) null else it }
         }?.let {
@@ -52,6 +52,41 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
             mutable
         }
     }
+    /**
+     * Mello Phase 0: counts why History items are dropped, when an audit is running. Counts only; the
+     * completed-without-badge counter can overlap the kept total.
+     */
+    private fun auditHistory(items: List<ItemWrapper?>?): List<ItemWrapper?>? {
+        val recorder = HistoryAudit.recorder
+        if (recorder == null || options.groupType != MediaGroup.TYPE_HISTORY) return items
+        val counts = linkedMapOf<String, Int>()
+        fun count(reason: String) { counts[reason] = (counts[reason] ?: 0) + 1 }
+        items?.forEach {
+            when {
+                it == null -> count(HistoryAudit.NULL_ITEM)
+                // A completed watch without a badge is a valid history occurrence.
+                it.isEmpty() -> {
+                    count(HistoryAudit.KEPT)
+                    count(HistoryAudit.EMPTY_ITEM)
+                }
+                options.removeShorts && it.isShorts() -> count(HistoryAudit.SHORTS_SERVER_FLAG)
+                options.removeLive && it.isLive() -> count(HistoryAudit.LIVE_HIDDEN)
+                options.removeUpcoming && it.isUpcoming() -> count(HistoryAudit.UPCOMING_HIDDEN)
+                options.removeWatched && (it.getPercentWatched() ?: 0) > 80 && !it.isLive() -> count(HistoryAudit.WATCHED_HIDDEN)
+                options.removeMixes && it.isMix() -> count(HistoryAudit.MIX_HIDDEN)
+                legacyFilter.invoke(WrapperMediaItem(it)) -> count(HistoryAudit.SHORTS_HEURISTIC)
+                else -> {
+                    count(HistoryAudit.KEPT)
+                    if (it.isShorts()) count(HistoryAudit.KEPT_SHORTS)
+                    if (WrapperMediaItem(it).title.isNullOrBlank()) count(HistoryAudit.KEPT_BLANK_TITLE)
+                }
+            }
+        }
+        counts[HistoryAudit.RAW] = items?.size ?: 0
+        recorder.onPage(counts, !getNextPageKeyInt().isNullOrEmpty(), options.removeShorts)
+        return items
+    }
+
     private val nextPageKeyItem by lazy { getNextPageKeyInt() }
     private val paramsItem by lazy { getParamsInt() }
     private val channelIdItem by lazy { getChannelIdInt() }

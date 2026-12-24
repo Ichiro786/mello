@@ -213,7 +213,7 @@ internal class PoTokenV8 private constructor(
 
     //region Obtaining poTokens
     override fun generatePoToken(identifier: String): String {
-        Log.d(TAG, "generatePoToken() called with identifier $identifier")
+        Log.d(TAG, "generatePoToken() called")
         lateinit var pot: String
 
         addPoTokenEmitter(identifier) {
@@ -260,10 +260,10 @@ internal class PoTokenV8 private constructor(
      * result of the JavaScript `obtainPoToken()` function.
      */
     fun onObtainPoTokenResult(identifier: String, poTokenU8: String) {
-        Log.d(TAG, "Generated poToken (before decoding): identifier=$identifier poTokenU8=$poTokenU8")
+        Log.d(TAG, "Generated poToken (before decoding)")
         val poToken = u8ToBase64(poTokenU8)
 
-        Log.d(TAG, "Generated poToken: identifier=$identifier poToken=$poToken")
+        Log.d(TAG, "Generated poToken")
         popPoTokenEmitter(identifier)?.invoke(poToken)
     }
 

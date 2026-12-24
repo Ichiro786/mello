@@ -53,7 +53,7 @@ private fun Video.toHomeTile(compact: Boolean): HomeTile {
     return HomeTile(
         key = homeKey(), title = getTitle().orEmpty(), thumbnail = getCardImageUrl() ?: bgImageUrl,
         detail = detail, badge = badge, durationMs = durationMs, percentWatched = percentWatched,
-        live = isLive && !isUpcoming, upcoming = isUpcoming,
+        live = isLive && !isUpcoming, upcoming = isUpcoming, videoId = videoId?.takeUnless { isUnplayable || incognito },
     )
 }
 
@@ -108,16 +108,27 @@ private fun ContentService.source(topic: String, guest: Boolean): Observable<Lis
     }
 }
 
+// Never persist recommendations or callbacks. The shell discards this cache on
+// account epoch changes. Retain only the ordinary cards for the first viewport.
+internal class HomeCache {
+    class Rail(val key: String, val title: String, val videos: List<Video>)
+    var rails: List<Rail> = emptyList()
+}
+
+internal val LocalHomeCache = staticCompositionLocalOf<HomeCache?> { null }
+
 internal class HomeFeed(
     private val activity: Activity,
     private val topic: String,
     private val ownsProfile: () -> Boolean,
+    private val cache: HomeCache?,
 ) {
     private val requests = CompositeDisposable()
     private val service = YouTubeServiceManager.instance().contentService
     private val signIn = YouTubeServiceManager.instance().signInService
     private val profile = signIn.selectedAccount
     private val rows = mutableListOf<HomeSource>()
+    private var cached = emptyList<HomeSource>()
     private var openedVideoId: String? = null
     private var focused = false
     private var paused = false
@@ -140,7 +151,13 @@ internal class HomeFeed(
 
     private fun publish() {
         publishedCount = rows.size
+        if (rows.isNotEmpty()) cached = emptyList()
         shelves = buildList(rows.size + 2) {
+            if (rows.isEmpty() && cached.isNotEmpty()) {
+                resume?.let { add(it.shelf) }
+                addAll(cached.map { it.shelf })
+                return@buildList
+            }
             resume?.let { add(it.shelf) }
             if (rows.isNotEmpty()) add(rows.first().shelf)
             live?.let { add(it.shelf) }
@@ -157,7 +174,7 @@ internal class HomeFeed(
         return when (shelf.key) {
             HOME_RESUME -> if (history() != HomeHistory.Hidden) resume else null
             HOME_LIVE -> live
-            else -> rows.firstOrNull { it.shelf === shelf }
+            else -> rows.firstOrNull { it.shelf === shelf } ?: cached.firstOrNull { it.shelf === shelf }
         }?.takeIf { it.shelf === shelf }
     }
 
@@ -243,6 +260,15 @@ internal class HomeFeed(
         if (locked) {
             loading = false
             return
+        }
+        if (cache != null) {
+            val blocked = BlockedChannelData.instance(activity)
+            cached = cache.rails.mapNotNull { row ->
+                val visible = row.videos.filter {
+                    it.isCurrentProfile() && !blocked.containsChannel(it.channelId, it.getAuthor())
+                }
+                if (visible.isEmpty()) null else HomeSource(row.key, row.title, visible)
+            }
         }
         val guest = !signIn.isSigned
         refreshProgress()
@@ -340,6 +366,12 @@ internal class HomeFeed(
     }
 
     fun close() {
+        if (cache != null && rows.isNotEmpty() && permitted()) {
+            cache.rails = rows.take(3).map { row ->
+                HomeCache.Rail(row.key, row.title, row.videos.filterNot { it.incognito }.take(10))
+            }
+        }
+        cached = emptyList()
         cancelFocus()
         frames.removeFrameCallback(drain)
         waiting.clear()
@@ -355,14 +387,21 @@ internal class HomeFeed(
 @Composable
 internal fun rememberHomeFeed(state: TvUiState, topic: String, retry: Int): HomeFeed {
     val activity = state.activity
-    val feed = remember(activity, state.dataEpoch, topic, retry) { HomeFeed(activity, topic, state.ownsProfile) }
+    val cache = if (topic == "All") LocalHomeCache.current else null
+    val preview = LocalPreview.current
+    val feed = remember(activity, state.dataEpoch, topic, retry) { HomeFeed(activity, topic, state.ownsProfile, cache) }
+    val covered = preview?.watching == true
+    LaunchedEffect(feed, covered) {
+        if (covered) feed.pause()
+        else if ((activity as? LifecycleOwner)?.lifecycle?.currentState == Lifecycle.State.RESUMED) feed.resumeAfterPause()
+    }
     DisposableEffect(feed) {
         feed.load()
         val owner = activity as? LifecycleOwner
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> feed.pause()
-                Lifecycle.Event.ON_RESUME -> feed.resumeAfterPause()
+                Lifecycle.Event.ON_RESUME -> if (preview?.watching != true) feed.resumeAfterPause()
                 else -> Unit
             }
         }

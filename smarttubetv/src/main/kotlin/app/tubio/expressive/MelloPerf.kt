@@ -1,6 +1,8 @@
 package app.tubio.expressive
 
 import android.app.Activity
+import android.content.Context
+import android.os.Debug
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -15,6 +17,10 @@ import com.google.android.exoplayer2.Format
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.analytics.AnalyticsListener
 import com.google.android.exoplayer2.analytics.AnalyticsListener.EventTime
+import com.google.android.exoplayer2.SimpleExoPlayer
+import com.liskovsoft.smartyoutubetv2.common.misc.MelloSourceMix
+import com.liskovsoft.smartyoutubetv2.tv.BuildConfig
+import java.lang.ref.WeakReference
 
 /**
  * On-device measurement for the TV checklist. Everything here is counters and durations:
@@ -28,25 +34,27 @@ object MelloPerf {
     private val lock = Any()
     private val ui = ArrayDeque<String>()
     private val playback = ArrayDeque<String>()
-    private var coldStartLogged = false
+    @Volatile private var coldStart: String? = null
 
     private fun remember(list: ArrayDeque<String>, line: String) {
         synchronized(lock) {
             list.addLast(line)
             while (list.size > KEEP) list.removeFirst()
         }
-        Log.i(TAG, line)
+        // Log.println: release builds strip Log.i/d/v (proguard-rules.pro). These lines are counters only.
+        Log.println(Log.INFO, TAG, line)
     }
 
     /** Last few summaries, newest last, for Settings > About. */
-    fun report(): List<String> = synchronized(lock) { (ui + playback).toList() }
+    fun report(): List<String> = synchronized(lock) { listOfNotNull(coldStart) + ui + playback }
 
     /** Called once when the first Compose Home frame has been drawn. */
     @JvmStatic fun firstFrame() {
-        if (coldStartLogged || Build.VERSION.SDK_INT < 24) return
-        coldStartLogged = true
+        if (coldStart != null || Build.VERSION.SDK_INT < 24) return
         val ms = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()
-        remember(ui, "cold start → first frame ${ms} ms")
+        val line = "cold start → first frame ${ms} ms"
+        coldStart = line
+        Log.println(Log.INFO, TAG, line)
     }
 
     // ---------------- UI frames ----------------
@@ -84,75 +92,152 @@ object MelloPerf {
 
         fun stop() {
             if (Build.VERSION.SDK_INT >= 24) runCatching { window.removeOnFrameMetricsAvailableListener(listener) }
-            stats.summary()?.let { remember(ui, "$label $it") }
+            // Drain pending samples and compute percentiles away from navigation and player startup.
+            Handler(frameThread.looper).post {
+                stats.summary()?.let { remember(ui, "$label $it") }
+            }
         }
     }
 
     // ---------------- Playback ----------------
 
-    @JvmStatic fun playbackListener(): AnalyticsListener = PlaybackListener()
+    @JvmStatic fun playbackListener(): AnalyticsListener = PlaybackListener(null)
 
-    private class PlaybackListener : AnalyticsListener {
+    /** Diagnostics builds also keep each session, in the engine-neutral form shared with Media3. */
+    @JvmStatic fun playbackListener(context: Context?): AnalyticsListener = PlaybackListener(context?.applicationContext)
+
+    /** The bench names the next legacy session after its reference entry; user playback is "user". */
+    @Volatile internal var nextFrame: (() -> Unit)? = null
+    @Volatile @JvmStatic var nextLabel: String? = null
+
+    /** The legacy player, for the bench's scripted seeks. Weak: the player owns its lifetime. */
+    @Volatile private var legacyPlayer: WeakReference<SimpleExoPlayer>? = null
+    @JvmStatic fun attachLegacyPlayer(player: SimpleExoPlayer?) { legacyPlayer = player?.let { WeakReference(it) } }
+    @JvmStatic fun legacyPlayer(): SimpleExoPlayer? = legacyPlayer?.get()
+
+    /** The legacy session in progress (diagnostics builds), read by the bench. */
+    @Volatile @JvmStatic var currentShared: app.mello.player.metrics.PlaybackSession? = null
+        private set
+
+    private class PlaybackListener(private val context: Context?) : AnalyticsListener {
         private val session = PlaybackSession()
+        private var frameCallback: WeakReference<() -> Unit>? = null
+        private var shared: app.mello.player.metrics.PlaybackSession? = null
         private var lastState = Player.STATE_IDLE
+
+        private fun startShared(now: Long) {
+            if (context == null || !BuildConfig.MELLO_DIAGNOSTICS) return
+            shared = app.mello.player.metrics.PlaybackSession("legacy", nextLabel ?: "user", now).also {
+                it.sourceKind = MelloSourceMix.lastKind()
+                currentShared = it
+            }
+            frameCallback = nextFrame?.let { WeakReference(it) }
+            nextLabel = null
+        }
 
         private fun flush() {
             session.summary()?.let { remember(playback, it) }
+            val s = shared ?: return
+            shared = null
+            if (currentShared === s) currentShared = null
+            s.close(SystemClock.elapsedRealtime())
+            val application = context ?: return
+            app.mello.diagnostics.DiagnosticsStore.enqueue(application, s)
         }
 
         override fun onTimelineChanged(eventTime: EventTime, reason: Int) {
             if (reason == Player.TIMELINE_CHANGE_REASON_RESET) {
                 flush()
                 session.start(eventTime.realtimeMs)
+                startShared(eventTime.realtimeMs)
             }
         }
 
         override fun onPlayerStateChanged(eventTime: EventTime, playWhenReady: Boolean, playbackState: Int) {
             val now = eventTime.realtimeMs
-            if (playbackState == Player.STATE_BUFFERING && (lastState == Player.STATE_IDLE || lastState == Player.STATE_ENDED)) {
+            if (shared == null && playbackState == Player.STATE_BUFFERING && (lastState == Player.STATE_IDLE || lastState == Player.STATE_ENDED)) {
                 flush()
                 session.start(now)
+                startShared(now)
             }
             when (playbackState) {
-                Player.STATE_BUFFERING -> session.buffering(now)
-                Player.STATE_READY -> session.ready(now)
+                Player.STATE_BUFFERING -> { session.buffering(now); shared?.onBuffering(now) }
+                Player.STATE_READY -> { session.ready(now); shared?.onReady(now) }
                 Player.STATE_ENDED, Player.STATE_IDLE -> flush()
             }
             lastState = playbackState
         }
 
-        override fun onRenderedFirstFrame(eventTime: EventTime, surface: Surface?) = session.firstFrame(eventTime.realtimeMs)
-        override fun onSeekStarted(eventTime: EventTime) = session.seekStarted(eventTime.realtimeMs)
+        override fun onRenderedFirstFrame(eventTime: EventTime, surface: Surface?) {
+            session.firstFrame(eventTime.realtimeMs)
+            shared?.onFirstFrame(eventTime.realtimeMs)
+            val callback = frameCallback?.get()
+            frameCallback = null
+            if (callback != null && callback === nextFrame && shared != null) {
+                nextFrame = null
+                callback()
+            }
+        }
+        override fun onSeekStarted(eventTime: EventTime) {
+            session.seekStarted(eventTime.realtimeMs)
+            shared?.onSeek(eventTime.realtimeMs)
+        }
         // A seek inside the buffer never leaves READY, so close it when the player reports it.
         override fun onSeekProcessed(eventTime: EventTime) {
-            if (lastState == Player.STATE_READY) session.ready(eventTime.realtimeMs)
+            if (lastState == Player.STATE_READY) {
+                session.ready(eventTime.realtimeMs)
+                shared?.onReady(eventTime.realtimeMs)
+            }
         }
-        override fun onDroppedVideoFrames(eventTime: EventTime, droppedFrames: Int, elapsedMs: Long) = session.dropped(droppedFrames)
+        override fun onDroppedVideoFrames(eventTime: EventTime, droppedFrames: Int, elapsedMs: Long) {
+            session.dropped(droppedFrames)
+            shared?.onDroppedFrames(droppedFrames)
+        }
         override fun onDecoderInitialized(eventTime: EventTime, trackType: Int, decoderName: String, initializationDurationMs: Long) {
-            if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO) session.decoder(decoderName, initializationDurationMs)
+            if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO) {
+                session.decoder(decoderName, initializationDurationMs)
+                shared?.videoDecoder = decoderName
+            } else if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_AUDIO) {
+                shared?.audioDecoder = decoderName
+            }
         }
         override fun onDecoderInputFormatChanged(eventTime: EventTime, trackType: Int, format: Format) {
-            if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO) session.format(format.height, format.frameRate)
+            if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO) {
+                session.format(format.height, format.frameRate)
+                shared?.apply {
+                    videoCodec = format.codecs ?: format.sampleMimeType
+                    width = format.width
+                    height = format.height
+                    frameRate = format.frameRate
+                }
+            } else if (trackType == com.google.android.exoplayer2.C.TRACK_TYPE_AUDIO) {
+                shared?.audioCodec = format.codecs ?: format.sampleMimeType
+            }
         }
         override fun onPlayerError(eventTime: EventTime, error: ExoPlaybackException) {
             session.error(error.type)
+            // The 2.10 type only (SOURCE/RENDERER/UNEXPECTED...): its message can carry URLs.
+            shared?.onError("TYPE_" + error.type)
             flush()
         }
     }
 }
 
-/** Frame-time accumulator. Pure, unit tested. Not thread-safe: fed from one frame thread. */
+/** Bounded frame-time accumulator. Samples and sorting use primitive arrays. */
 class FrameStats(private val refreshMs: Double) {
-    private val times = ArrayList<Double>(512)
+    private var times = DoubleArray(512)
+    private var size = 0
 
     @Synchronized fun add(ms: Double) {
-        if (times.size < 20_000 && ms >= 0) times.add(ms)
+        if (size == 20_000 || !ms.isFinite() || ms < 0) return
+        if (size == times.size) times = times.copyOf(minOf(20_000, times.size * 2))
+        times[size++] = ms
     }
 
     /** Frames over 1.5 vsync count as janky (missed at least one refresh). */
     @Synchronized fun summary(): String? {
-        if (times.size < 10) return null
-        val sorted = times.sorted()
+        if (size < 10) return null
+        val sorted = times.copyOf(size).apply { sort() }
         fun p(q: Double) = sorted[((sorted.size - 1) * q).toInt()]
         val janky = sorted.count { it > refreshMs * 1.5 }
         val pct = janky * 100.0 / sorted.size

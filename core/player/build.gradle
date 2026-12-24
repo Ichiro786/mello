@@ -1,0 +1,65 @@
+// Mello player core: one Media3 engine for every surface (fullscreen, preview, Shorts).
+// Phase 1 spike: reachable only through the gated diagnostics route. The SABR sources are a
+// port of exoplayer-amzn-2.10.6/library/sabr (Apache-2.0, see NOTICE) onto Media3.
+plugins {
+    id "com.google.protobuf"
+}
+
+apply from: gradle.ext.sharedModulesConstants
+apply plugin: 'kotlin-android'
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'app.mello.player'
+    compileSdkVersion 37
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        minSdkVersion 26
+        missingDimensionStrategy 'default', 'stfdroid'
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+
+    testOptions.unitTests.includeAndroidResources = true
+}
+
+dependencies {
+    api libs.media3
+    implementation libs.media3.dash
+    implementation libs.media3.hls
+    implementation libs.media3.okhttp
+    implementation project(':mediaserviceinterfaces')
+    implementation project(':sharedutils')
+    implementation project(':youtubeapi')
+    implementation 'androidx.annotation:annotation:1.9.1'
+    compileOnly 'org.checkerframework:checker-qual:3.49.5'
+    implementation libs.protobuf.javalite
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+    testImplementation libs.media3.test.utils
+    testImplementation 'com.google.truth:truth:1.4.4'
+}
+
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:' + libs.versions.protobuf.get()
+    }
+    generateProtoTasks {
+        all().configureEach { task ->
+            task.builtins {
+                java {
+                    option "lite"
+                }
+            }
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xmaxerrs', '2000']
+}

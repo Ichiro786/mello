@@ -30,9 +30,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private final Runnable mOnFinish = () -> {
         if (mRestartApp) {
             mRestartApp = false;
-            // TUBIO: apply right away (colour scheme, card size, home screen options). Users rarely kill a TV app,
-            // so "restart to apply" looked like the setting did nothing.
-            Utils.restartTheApp(getContext());
+            com.liskovsoft.smartyoutubetv2.common.utils.Utils.requestRestart(getContext());
         }
     };
 

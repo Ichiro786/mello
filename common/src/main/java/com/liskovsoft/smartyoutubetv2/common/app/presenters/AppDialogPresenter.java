@@ -109,6 +109,29 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         clear();
     }
 
+    // Embedded views live only while the corresponding Compose profile is mounted.
+    public interface Embedded extends AppDialogView {
+        boolean accepts(List<OptionCategory> categories);
+    }
+
+    private java.lang.ref.WeakReference<Embedded> mHost = new java.lang.ref.WeakReference<>(null);
+
+    public void bind(Embedded host) {
+        mHost = new java.lang.ref.WeakReference<>(host);
+    }
+
+    public void unbind(Embedded host) {
+        if (mHost.get() != host) return;
+        if (host.isShown()) clear();
+        mHost.clear();
+    }
+
+    @Override
+    public AppDialogView getView() {
+        Embedded host = mHost.get();
+        return host != null && host.isShown() ? host : super.getView();
+    }
+
     public void showDialog() {
         showDialog(null, null);
     }
@@ -128,11 +151,15 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         backupData(); // overlapped dialog fix
         resetData(); // prepare to new call
 
-        if (getView() != null) {
-            onViewInitialized();
+        Embedded host = mHost.get();
+        if (host != null && super.getView() == null && host.accepts(mBackupCategories)) {
+            host.show(mBackupCategories, mBackupTitle, mBackupIsExpandable, mBackupIsTransparent, mBackupIsOverlay, mBackupId);
+            Utils.runMyCallbacks(mOnStart);
+        } else {
+            if (host != null && host.isShown()) host.clearBackstack();
+            if (super.getView() != null) onViewInitialized();
+            getViewManager().startView(AppDialogView.class, true);
         }
-
-        getViewManager().startView(AppDialogView.class, true);
 
         setupTimeout();
     }
@@ -159,7 +186,8 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         // Also check that current dialog almost closed (new view start is pending from a menu item)
         // Hmm. Maybe current dialog is pending. Check that view is null.
         // Also check that we aren't started the same view (nested dialog).
-        return (getViewManager().isVisible(getView()) && getView() != null && !getView().isPaused()) ||
+        return (getView() instanceof Embedded && !getView().isPaused()) ||
+                (getViewManager().isVisible(getView()) && getView() != null && !getView().isPaused()) ||
                 getViewManager().isViewPending(AppDialogView.class);
     }
 

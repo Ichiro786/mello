@@ -11,6 +11,11 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -146,7 +151,26 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
     }
     val rowIndex = cursor.row(rows)
     val current = rows.getOrNull(rowIndex)
-    val onShelf = active && !cursor.inChips
+    var expanded by remember(state.dataEpoch, topic) { mutableStateOf<String?>(null) }
+    var pressed by remember(state.dataEpoch, topic) { mutableStateOf<Pair<String, String>?>(null) }
+    val holdsEnabled = remember(state.restoreEpoch) {
+        !com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData.instance(state.activity).isOkButtonLongPressDisabled
+    }
+    val onShelf = active && !cursor.inChips && expanded == null
+    val grid = expanded?.let { key -> rows.firstOrNull { it.key == key } }
+    LaunchedEffect(expanded, grid == null) {
+        if (expanded != null && grid == null) expanded = null
+        else if (expanded == null && active) requester.requestFocus()
+    }
+    if (grid != null) {
+        HomeGrid(grid, cursor, reduced, lean, feed, onClose = {
+            expanded = null
+        }) { item ->
+            expanded = null
+            cursor.select(grid, item)
+            feed.open(grid, item, dispatch)
+        }
+    }
 
     LaunchedEffect(state.restoreEpoch) {
         withFrameNanos { }
@@ -191,10 +215,33 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
 
     Box(Modifier.fillMaxSize()
         .focusRequester(requester)
-        .onFocusChanged { active = it.isFocused }
+        .onFocusChanged {
+            active = it.isFocused
+            if (!active) pressed = null
+        }
         .onPreviewKeyEvent { input ->
             val event = input.nativeKeyEvent
+            val ok = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER ||
+                event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+            if (ok && onShelf && rows.isNotEmpty()) {
+                val row = rows[cursor.row(rows)]
+                val key = row.key to row.cards[cursor.column(row)].key
+                when {
+                    event.action == KeyEvent.ACTION_UP -> {
+                        val activate = !event.isCanceled && pressed == key
+                        pressed = null
+                        if (activate) confirm()
+                    }
+                    event.repeatCount == 0 -> pressed = key
+                    holdsEnabled && pressed == key && (event.isLongPress || event.eventTime - event.downTime >= 500) -> {
+                        pressed = null
+                        expanded = row.key
+                    }
+                }
+                return@onPreviewKeyEvent true
+            }
             if (event.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
+            pressed = null
             cursor.repeating = event.repeatCount > 0
             when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT -> moveHorizontal(-1)
@@ -203,6 +250,9 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
                 KeyEvent.KEYCODE_DPAD_DOWN -> cursor.vertical(rows, 1)
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER ->
                     if (event.repeatCount == 0) confirm()
+                KeyEvent.KEYCODE_INFO -> if (event.repeatCount == 0 && onShelf && rows.isNotEmpty()) {
+                    expanded = rows[cursor.row(rows)].key
+                }
                 KeyEvent.KEYCODE_MENU -> if (event.repeatCount == 0 && !cursor.inChips && rows.isNotEmpty()) {
                     val row = rows[cursor.row(rows)]
                     feed.showMenu(row, cursor.column(row))
@@ -242,12 +292,13 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
                     list.showHomeItem(index, reduced || cursor.repeating, lean)
                 }
                 LazyColumn(
-                    state = list, userScrollEnabled = false,
+                    state = list, userScrollEnabled = true,
                     modifier = Modifier.fillMaxSize().homeBleed(),
                     contentPadding = PaddingValues(bottom = 28.dp)
                 ) {
                     itemsIndexed(rows, key = { _, row -> row.key }, contentType = { _, row -> row.compact }) { index, row ->
-                        HomeShelfRow(row, cursor, onShelf && index == rowIndex, reduced, lean) { item ->
+                        HomeShelfRow(row, cursor, onShelf && index == rowIndex, reduced, lean,
+                            !list.isScrollInProgress, holdsEnabled, viewAll = { expanded = row.key }) { item ->
                             cursor.select(row, item)
                             feed.open(row, item, dispatch)
                         }
@@ -312,7 +363,7 @@ private suspend fun LazyListState.showHomeItem(
     }
     if (distance == 0) return
     if (instant) scrollBy(distance.toFloat())
-    else animateScrollBy(distance.toFloat(), tween(if (lean) 125 else 250, easing = homeEase))
+    else animateScrollBy(distance.toFloat(), androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = if (lean) 760f else 480f))
 }
 
 @Composable
@@ -343,7 +394,7 @@ private fun HomeTopics(
         verticalAlignment = Alignment.CenterVertically) {
         LazyRow(
             modifier = Modifier.weight(1f).homeBleed().height(40.dp),
-            state = strip, userScrollEnabled = false,
+            state = strip, userScrollEnabled = true,
             contentPadding = PaddingValues(start = 16.dp, end = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically
         ) {
@@ -381,6 +432,9 @@ private fun HomeShelfRow(
     active: Boolean,
     reduced: Boolean,
     lean: Boolean,
+    stationary: Boolean,
+    holdsEnabled: Boolean,
+    viewAll: () -> Unit,
     open: (Int) -> Unit
 ) {
     val compact = shelf.compact
@@ -403,15 +457,71 @@ private fun HomeShelfRow(
                 color = if (compact) TvColors.Secondary else TvColors.Text,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (compact) Text("${shelf.cards.size} in progress", fontSize = 11.sp, lineHeight = 14.sp, color = TvColors.Muted)
+            Text(if (!active) "View all" else if (holdsEnabled) "View all  ·  Hold OK" else "View all  ·  Info", color = if (active) TvColors.Apricot else TvColors.Muted,
+                fontSize = 12.sp, lineHeight = 15.sp, modifier = Modifier.homeAction("View all", false, viewAll))
             if (shelf.key == HOME_LIVE) Box(Modifier.size(6.dp).background(TvColors.Coral, CircleShape))
         }
         LazyRow(
-            state = strip, userScrollEnabled = false, modifier = Modifier.fillMaxSize(),
+            state = strip, userScrollEnabled = true, modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 14.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 48.dp, top = if (compact) 6.dp else 7.dp)
         ) {
             itemsIndexed(shelf.cards, key = { _, tile -> tile.key }) { i, tile ->
-                HomeCard(tile, compact, active && index == i, reduced, lean) { open(i) }
+                HomeCard(tile, compact, active && index == i, reduced, lean, stationary && !strip.isScrollInProgress) { open(i) }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun HomeGrid(
+    shelf: HomeShelf, cursor: HomeCursor, reduced: Boolean, lean: Boolean, feed: HomeFeed,
+    onClose: () -> Unit, open: (Int) -> Unit,
+) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        TvDesignViewport {
+            val start = remember(shelf.key) { cursor.column(shelf) }
+            val anchor = remember { FocusRequester() }
+            val grid = rememberLazyGridState(initialFirstVisibleItemIndex = start)
+            Column(Modifier.fillMaxSize().background(TvColors.Background).padding(28.dp)) {
+                Text(shelf.title, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = TvColors.Text)
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(4), state = grid, contentPadding = PaddingValues(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
+                    items(shelf.cards.size, key = { shelf.cards[it].key }) { i ->
+                        var focused by remember { mutableStateOf(false) }
+                        var armed by remember { mutableStateOf(false) }
+                        val target = if (i == start) Modifier.focusRequester(anchor) else Modifier
+                        Box(target.onFocusChanged {
+                            focused = it.isFocused
+                            if (focused) cursor.select(shelf, i) else armed = false
+                        }.onPreviewKeyEvent { input ->
+                            val key = input.nativeKeyEvent
+                            if (key.keyCode != KeyEvent.KEYCODE_DPAD_CENTER &&
+                                key.keyCode != KeyEvent.KEYCODE_ENTER && key.keyCode != KeyEvent.KEYCODE_NUMPAD_ENTER) false
+                            else {
+                                if (key.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0) armed = true
+                                if (key.action == KeyEvent.ACTION_UP) {
+                                    if (armed && !key.isCanceled) open(i)
+                                    armed = false
+                                }
+                                true
+                            }
+                        }.focusable()) {
+                            HomeCard(shelf.cards[i], false, focused, reduced, lean, false) { open(i) }
+                        }
+                        if (shelf.canPage && i >= shelf.cards.size - 4) {
+                            LaunchedEffect(shelf.cards.size) { feed.more(shelf) }
+                        }
+                    }
+                }
+            }
+            LaunchedEffect(Unit) {
+                withFrameNanos { }
+                if (grid.layoutInfo.visibleItemsInfo.any { it.index == start }) anchor.requestFocus()
             }
         }
     }

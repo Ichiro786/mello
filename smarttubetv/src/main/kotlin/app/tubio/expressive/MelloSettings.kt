@@ -68,7 +68,7 @@ private fun displaySize(activity: Activity, grid: Boolean, accessibility: Boolea
             MelloChoice("$value%", checked = index == selected) {
                 if (grid) prefs.setVideoGridScale(value / 100f) else prefs.setUIScale(value / 100f)
                 prefs.persistNow()
-                Toast.makeText(activity, "Reopen the app to apply the new size", Toast.LENGTH_SHORT).show()
+                com.liskovsoft.smartyoutubetv2.common.utils.Utils.requestRestart(activity)
             }
         }, selected,
     )
@@ -84,7 +84,7 @@ private fun displayColors(activity: Activity): MelloChoices {
             MelloChoice(activity.getString(scheme.nameResId), checked = index == selected) {
                 prefs.setColorScheme(scheme)
                 prefs.persistNow()
-                Toast.makeText(activity, "Reopen the app to apply the new color", Toast.LENGTH_SHORT).show()
+                com.liskovsoft.smartyoutubetv2.common.utils.Utils.requestRestart(activity)
             }
         }, selected,
     )
@@ -199,7 +199,7 @@ private fun settingsSheet(
             MelloSettingGroup.Appearance -> "Language, country and advanced display"
             else -> "Server and service options"
         }
-        rows.add(MelloChoice(title, "Open in classic settings", activate = classic))
+        rows.add(MelloChoice(title, "More options", activate = classic))
     }
     return SettingsSheet(MelloChoices(group.title, group.summary, rows, initial))
 }

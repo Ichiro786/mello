@@ -57,7 +57,7 @@ allprojects {
             force 'androidx.webkit:webkit:1.16.0'
             force 'androidx.multidex:multidex:' + multiDexVersion
             force 'org.chromium.net:cronet-api:' + cronetApiVersion
-            force 'org.robolectric:robolectric:4.14.1'
+            force 'org.robolectric:robolectric:4.18.1'
         }
 
         // Replace with modded library (leanback-1.0.0)
@@ -123,6 +123,10 @@ subprojects { proj ->
                 ext.compileOptions.sourceCompatibility = JavaVersion.VERSION_21
                 ext.compileOptions.targetCompatibility = JavaVersion.VERSION_21
             }
+            // AGP 9.3.1 lint crashes initializing InferredThreadDetector
+            // (ThreadConstraint) in lintAnalyzeRelease; disable that one
+            // detector until the lint bug is fixed upstream.
+            try { ext.lint.disable += ['ThreadConstraint'] } catch (Throwable ignored) {}
         }
 
         proj.plugins.withId("com.android.library") {
@@ -138,6 +142,19 @@ subprojects { proj ->
             def components = proj.extensions.findByName("androidComponents")
             if (components != null) {
                 components.finalizeDsl { configureLegacyAndroid() }
+            }
+        }
+    }
+
+    // Same lint detector crash in Music modules (see above).
+    ['com.android.library', 'com.android.application', 'com.android.kotlin.multiplatform.library'].each { pid ->
+        proj.plugins.withId(pid) {
+            def components = proj.extensions.findByName("androidComponents")
+            if (components != null) {
+                components.finalizeDsl {
+                    def ext = proj.extensions.findByName("android")
+                    try { ext.lint.disable += ['ThreadConstraint'] } catch (Throwable ignored) {}
+                }
             }
         }
     }
