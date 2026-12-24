@@ -27,8 +27,8 @@ assert subprocess.run([bt/'apksigner','verify',apk],stdout=subprocess.DEVNULL,st
 with apk.open('rb') as f:
     sha=hashlib.file_digest(f,'sha256').hexdigest()
 size=apk.stat().st_size
-base=101027071
+base=101027071 if abi == "armeabi-v7a" else None
 assert size < 75_000_000, ('Unexpectedly large Lite result',size)
 print(json.dumps(dict(apk=apk.name,abi=abi,bytes=size,base_signed_apk_bytes=base,
-                      bytes_below_signed_rc1=base-size,sha256=sha,onnx_files=0,
+                      bytes_below_signed_rc1=base-size if base is not None else None,sha256=sha,onnx_files=0,
                       signing='unsigned',runtime_tested=False),sort_keys=True))
