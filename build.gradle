@@ -146,6 +146,19 @@ subprojects { proj ->
         }
     }
 
+    // Same lint detector crash in Music modules (see above).
+    ['com.android.library', 'com.android.application', 'com.android.kotlin.multiplatform.library'].each { pid ->
+        proj.plugins.withId(pid) {
+            def components = proj.extensions.findByName("androidComponents")
+            if (components != null) {
+                components.finalizeDsl {
+                    def ext = proj.extensions.findByName("android")
+                    try { ext.lint.disable += ['ThreadConstraint'] } catch (Throwable ignored) {}
+                }
+            }
+        }
+    }
+
     proj.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
