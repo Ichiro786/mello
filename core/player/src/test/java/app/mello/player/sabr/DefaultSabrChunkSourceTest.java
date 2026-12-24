@@ -38,6 +38,10 @@ import app.mello.player.sabr.manifest.SabrManifest;
 import app.mello.player.sabr.manifest.SegmentBase.SingleSegmentBase;
 import app.mello.player.sabr.protos.videostreaming.StreamerContext.ClientInfo;
 import androidx.media3.exoplayer.trackselection.FixedTrackSelection;
+import androidx.media3.exoplayer.trackselection.AdaptiveTrackSelection;
+import androidx.media3.exoplayer.upstream.BandwidthMeter;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import androidx.media3.datasource.ByteArrayDataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.exoplayer.upstream.DefaultAllocator;
@@ -208,6 +212,30 @@ public class DefaultSabrChunkSourceTest {
 
         assertFalse(handled);
         verify(manifest, never()).maybeUseNextCdn(anyString());
+    }
+
+    @Test
+    public void adaptiveSelectionCanProbeBothTracksBeforeFirstSabrResponse() {
+        Format hd = createVideoFormat();
+        Format sd = hd.buildUpon().setId("134").setWidth(640).setHeight(360)
+                .setAverageBitrate(400_000).setPeakBitrate(400_000).build();
+        AdaptationSet video = new AdaptationSet(0, C.TRACK_TYPE_VIDEO, Arrays.asList(
+                Representation.newInstance(hd, SABR_URL, new SingleSegmentBase()),
+                Representation.newInstance(sd, SABR_URL, new SingleSegmentBase())));
+        BandwidthMeter meter = mock(BandwidthMeter.class);
+        when(meter.getBitrateEstimate()).thenReturn(2_000_000L);
+        AdaptiveTrackSelection tracks = new AdaptiveTrackSelection(
+                new TrackGroup(hd, sd), new int[]{0, 1}, meter);
+        DefaultSabrChunkSource source = new DefaultSabrChunkSource(
+                new LoaderErrorThrower.Placeholder(), createManifest(DURATION_MS, null, video),
+                0, new int[]{0}, tracks, C.TRACK_TYPE_VIDEO, new ByteArrayDataSource(CAPTIONS),
+                0, 1, false, Collections.emptyList(), null);
+        ChunkHolder out = new ChunkHolder();
+        source.getNextChunk(new LoadingInfo.Builder().setPlaybackPositionUs(0).build(),
+                0, Collections.emptyList(), out);
+        assertTrue(out.chunk instanceof ContainerMediaChunk);
+        assertEquals(DataSpec.HTTP_METHOD_POST, out.chunk.dataSpec.httpMethod);
+        assertTrue(out.chunk.dataSpec.httpBody.length > 0);
     }
 
     @Test

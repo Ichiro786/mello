@@ -422,31 +422,9 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         long nowUnixTimeUs = getNowUnixTimeUs();
         MediaChunk previous = queue.isEmpty() ? null : queue.get(queue.size() - 1);
         MediaChunkIterator[] chunkIterators = new MediaChunkIterator[trackSelection.length()];
-        //for (int i = 0; i < chunkIterators.length; i++) {
-        //    RepresentationHolder representationHolder = representationHolders[i];
-        //    if (representationHolder.segmentIndex == null) {
-        //        chunkIterators[i] = MediaChunkIterator.EMPTY;
-        //    } else {
-        //        long firstAvailableSegmentNum =
-        //                representationHolder.getFirstAvailableSegmentNum(manifest, periodIndex, nowUnixTimeUs);
-        //        long lastAvailableSegmentNum =
-        //                representationHolder.getLastAvailableSegmentNum(manifest, periodIndex, nowUnixTimeUs);
-        //        long segmentNum =
-        //                getSegmentNum(
-        //                        representationHolder,
-        //                        previous,
-        //                        loadPositionUs,
-        //                        firstAvailableSegmentNum,
-        //                        lastAvailableSegmentNum);
-        //        if (segmentNum < firstAvailableSegmentNum) {
-        //            chunkIterators[i] = MediaChunkIterator.EMPTY;
-        //        } else {
-        //            chunkIterators[i] =
-        //                    new RepresentationSegmentIterator(
-        //                            representationHolder, segmentNum, lastAvailableSegmentNum);
-        //        }
-        //    }
-        //}
+        // SABR receives segment timing in the response. Media3 probes each iterator
+        // before choosing the first adaptive track, even when there is no index yet.
+        java.util.Arrays.fill(chunkIterators, MediaChunkIterator.EMPTY);
 
         trackSelection.updateSelectedTrack(
                 playbackPositionUs, bufferedDurationUs, timeToLiveEdgeUs, queue, chunkIterators);

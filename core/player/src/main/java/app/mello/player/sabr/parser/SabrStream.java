@@ -97,6 +97,7 @@ public class SabrStream {
             UMPPartId.SELECTABLE_FORMATS,
             UMPPartId.PREWARM_CONNECTION,
     };
+    @Nullable public app.mello.player.metrics.ResponseShape responseShape;
     private final UMPDecoder decoder;
     private final SabrProcessor processor;
     private final NoSegmentsTracker noNewSegmentsTracker;
@@ -783,6 +784,7 @@ public class SabrStream {
                 break;
             }
 
+            if (responseShape != null) responseShape.record(part.partId);
             rememberPart(part);
 
             // Normal reading: 47, 58. 52, 53, 42, 35, 20, 21, 22, 20...

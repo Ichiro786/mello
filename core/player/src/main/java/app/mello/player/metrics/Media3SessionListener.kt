@@ -56,6 +56,20 @@ class Media3SessionListener(private val session: PlaybackSession) : AnalyticsLis
         session.audioCodec = format.codecs ?: format.sampleMimeType
     }
 
-    override fun onPlayerError(eventTime: AnalyticsListener.EventTime, error: PlaybackException) =
+    override fun onPlayerError(eventTime: AnalyticsListener.EventTime, error: PlaybackException) {
         session.onError(error.errorCodeName)
+        session.failed("player", error)
+        generateSequence<Throwable>(error) { it.cause }.take(8)
+            .filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>()
+            .firstOrNull()?.let { session.httpStatus = it.responseCode }
+        (error as? androidx.media3.exoplayer.ExoPlaybackException)?.rendererFormat?.let { format ->
+            if (format.width > 0) {
+                session.videoCodec = format.codecs ?: format.sampleMimeType
+                session.width = format.width
+                session.height = format.height
+            } else if (format.channelCount > 0) {
+                session.audioCodec = format.codecs ?: format.sampleMimeType
+            }
+        }
+    }
 }

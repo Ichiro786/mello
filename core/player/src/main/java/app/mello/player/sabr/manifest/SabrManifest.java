@@ -300,6 +300,8 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         return videoId;
     }
 
+    @Nullable public app.mello.player.metrics.ResponseShape responseShape;
+
     public synchronized SabrStream getSabrStream(int trackType) {
         SabrStream sabrStream = sabrStreams.get(trackType);
 
@@ -322,6 +324,7 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         );
         // The server's media headers of a live stream have no duration: estimated from the target (see SabrProcessor)
         sabrStream.setLive(isLive);
+        sabrStream.responseShape = responseShape;
 
         sabrStreams.put(trackType, sabrStream);
 

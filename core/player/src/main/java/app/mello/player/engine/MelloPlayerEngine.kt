@@ -69,13 +69,26 @@ class MelloPlayerEngine(
     /** Opens a response. Returns the chosen source kind; null source kinds are not playable now. */
     fun open(info: MediaItemFormatInfo, policy: SourcePolicy, label: String, startPositionMs: Long = 0, forceSabr: Boolean = false): SourceKind {
         closeSession()
-        val built = MediaSourceBuilder(appContext, client, userAgent, bandwidthMeter).build(info, policy, forceSabr)
-        val p = player()
-        val s = PlaybackSession("media3", label, android.os.SystemClock.elapsedRealtime()).also { it.sourceKind = built.kind.name }
+        val started = android.os.SystemClock.elapsedRealtime()
+        val s = PlaybackSession("media3", label, started)
         session = s
+        val built = try {
+            MediaSourceBuilder(appContext, client, userAgent, bandwidthMeter).build(info, policy, forceSabr)
+        } catch (e: Exception) {
+            s.failed("source", e)
+            s.onError("SOURCE_BUILD_FAILED")
+            return SourceKind.NONE_RETRY
+        }
+        s.sourceKind = built.kind.name
+        (built.source as? app.mello.player.sabr.SabrMediaSource)?.manifest?.responseShape = s.response
+        val p = player()
         sessionListener = Media3SessionListener(s).also { p.addAnalyticsListener(it) }
-        val source = built.source ?: return built.kind
-        p.setMediaSource(source, startPositionMs)
+        val source = built.source ?: run {
+            s.onError(built.kind.name)
+            return built.kind
+        }
+        if (startPositionMs > 0) p.setMediaSource(source, startPositionMs)
+        else p.setMediaSource(source) // Let live manifests choose the live edge.
         p.prepare()
         p.playWhenReady = true
         return built.kind

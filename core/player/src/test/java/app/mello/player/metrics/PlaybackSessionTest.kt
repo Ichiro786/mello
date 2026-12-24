@@ -36,6 +36,22 @@ class PlaybackSessionTest {
         assertFalse(words.any { it in setOf("id", "url", "uri", "title", "account", "email", "token", "cookie") })
     }
 
+    @Test fun failureReportsTypesAndPartCountsOnly() {
+        val session = PlaybackSession("media3", "sabr", 0)
+        session.response.record(20)
+        repeat(2) { session.response.record(21) }
+        session.response.record(12345)
+        session.failed("player", IllegalStateException("secret", java.io.IOException("private")))
+        session.onSeek(5)
+        session.close(35)
+        val report = session.toMap()
+        assertEquals(listOf("IllegalStateException", "IOException"), report["causes"])
+        assertEquals(mapOf("headers" to 1, "media" to 2, "other" to 1), report["ump"])
+        assertFalse(report.toString().contains("secret"))
+        assertFalse(report.toString().contains("private"))
+        assertEquals(0, report["seeks"])
+    }
+
     @Test fun percentiles() {
         assertEquals(-1L, PlaybackSession.percentile(emptyList(), 50))
         assertEquals(3L, PlaybackSession.percentile(listOf(5L, 1L, 3L), 50))

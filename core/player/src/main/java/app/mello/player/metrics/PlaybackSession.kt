@@ -12,6 +12,17 @@ class PlaybackSession(
     val label: String,
     private val openedAtMs: Long,
 ) {
+    val response = ResponseShape()
+    var httpStatus: Int? = null
+    private var failureStage: String? = null
+    private var causes = emptyList<String>()
+
+    // Allow only type names, never Throwable.message, response body, headers or stack text.
+    fun failed(stage: String, error: Throwable) {
+        failureStage = stage
+        causes = generateSequence(error) { it.cause }.take(8).map { it.javaClass.simpleName }.toList()
+    }
+
     var sourceKind: String = "unknown"
     var videoDecoder: String? = null
     var audioDecoder: String? = null
@@ -78,6 +89,8 @@ class PlaybackSession(
 
     fun close(nowMs: Long) {
         if (closedAtMs < 0) {
+            // A pending seek at teardown never reached READY. Do not invent a latency.
+            seekSinceMs = -1
             onReady(nowMs)
             closedAtMs = nowMs
         }
@@ -106,6 +119,10 @@ class PlaybackSession(
         "pssKb" to pssKb,
         "durationMs" to if (closedAtMs >= 0) closedAtMs - openedAtMs else null,
         "errors" to errors.toList(),
+        "failureStage" to failureStage,
+        "causes" to causes,
+        "httpStatus" to httpStatus,
+        "ump" to response.snapshot(),
     )
 
     companion object {
@@ -117,4 +134,25 @@ class PlaybackSession(
             return sorted[index]
         }
     }
+}
+
+/** Per-open UMP shape across audio/video loaders. Unknown types are counted in aggregate. */
+class ResponseShape {
+    private val counts = linkedMapOf<String, Int>()
+    @Synchronized fun record(type: Int) {
+        val key = when (type) {
+            20 -> "headers"
+            21 -> "media"
+            22 -> "ends"
+            35 -> "policies"
+            42 -> "formats"
+            43 -> "redirects"
+            44 -> "errors"
+            46 -> "reloads"
+            58 -> "protection"
+            else -> "other"
+        }
+        counts[key] = (counts[key] ?: 0) + 1
+    }
+    @Synchronized fun snapshot(): Map<String, Int> = counts.toMap()
 }

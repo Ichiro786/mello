@@ -36,7 +36,7 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
     private lateinit var engine: MelloPlayerEngine
     private var script: BenchScript? = null
     private var request: Disposable? = null
-    private var opening = false
+    private var pending: app.mello.player.metrics.PlaybackSession? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,7 +86,7 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
     }
 
     override fun open(entry: BenchEntry) {
-        opening = true
+        pending = app.mello.player.metrics.PlaybackSession("media3", entry.label, android.os.SystemClock.elapsedRealtime())
         val params = TrackSelectionParameters.Builder()
         when (entry.mode) {
             "avc" -> params.setPreferredVideoMimeType(MimeTypes.VIDEO_H264)
@@ -100,13 +100,19 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe({ info ->
                 val policy = policyFor(entry.mode)
-                val forceSabr = entry.mode == "sabr" && info.containsSabrFormats()
+                val forceSabr = entry.mode == "sabr"
+                if (forceSabr && !info.containsSabrFormats()) {
+                    pending?.onError("SABR_UNAVAILABLE")
+                    status.text = "Media3 · SABR unavailable"
+                    return@subscribe
+                }
                 val kind = engine.open(info, policy, entry.label, forceSabr = forceSabr)
                 if (kind == SourceKind.UNPLAYABLE || kind == SourceKind.NONE_RETRY) status.text = "Media3 · ${entry.label}: $kind"
-                opening = false
+                pending = null
             }, { e ->
                 status.text = "Media3 · ${entry.label}: response failed (${e.javaClass.simpleName})"
-                opening = false
+                pending?.failed("formats", e)
+                pending?.onError("FORMAT_REQUEST_FAILED")
             })
     }
 
@@ -122,6 +128,15 @@ class PlayerSpikeActivity : Activity(), BenchScript.Target {
 
     override fun finishEntry() {
         request?.dispose()
+        pending?.let {
+            if (it.errors.isEmpty()) it.onError("FORMAT_TIMEOUT")
+            it.close(android.os.SystemClock.elapsedRealtime())
+            DiagnosticsStore.addSession(this, it.toMap())
+        }
+        pending = null
+        engine.session?.let {
+            if (it.ttffMs < 0 && it.errors.isEmpty()) it.onError("FIRST_FRAME_TIMEOUT")
+        }
         engine.session?.pssKb = Debug.getPss().toLong()
         engine.closeSession()?.let { DiagnosticsStore.addSession(this, it.toMap()) }
     }

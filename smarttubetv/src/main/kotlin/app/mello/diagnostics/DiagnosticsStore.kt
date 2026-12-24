@@ -21,7 +21,11 @@ object DiagnosticsStore {
     @Synchronized
     fun addSession(context: Context, session: Map<String, Any?>) {
         val list = sessions(context)
-        list.put(JSONObject(session.mapValues { (_, v) -> if (v is List<*>) JSONArray(v) else v }))
+        list.put(JSONObject(session.mapValues { (_, v) -> when (v) {
+            is List<*> -> JSONArray(v)
+            is Map<*, *> -> JSONObject(v)
+            else -> v
+        } }))
         while (list.length() > MAX_SESSIONS) list.remove(0)
         prefs(context).edit().putString(KEY_SESSIONS, list.toString()).apply()
     }
