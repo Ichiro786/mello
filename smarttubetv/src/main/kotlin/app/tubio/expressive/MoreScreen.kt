@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
@@ -155,7 +154,7 @@ fun ExpressiveMore(state: TvUiState, dispatch: (TvAction) -> Unit) {
             MoreGlyph.Settings -> dispatch(TvAction.Navigate(TvPage.Settings))
             MoreGlyph.Shorts -> dispatch(TvAction.Navigate(TvPage.Shorts))
             // No native podcasts or learning section exists in ContentService.
-            MoreGlyph.Podcasts, MoreGlyph.Learning -> SearchPresenter.instance(activity).startSearch(item.name)
+            MoreGlyph.Podcasts, MoreGlyph.Learning -> dispatch(TvAction.Search(item.name))
             else -> section = item
         }
     }

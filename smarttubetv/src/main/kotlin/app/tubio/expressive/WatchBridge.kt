@@ -35,7 +35,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil
 import com.liskovsoft.smartyoutubetv2.tv.R
-import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity
+import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackFragment
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 
@@ -92,7 +92,7 @@ internal class WatchNativeReturn {
  * accessibility and child mode take precedence; no second player is created.
  */
 class WatchBridge(
-    private val activity: PlaybackActivity,
+    private val activity: LeanbackActivity,
     private val player: PlaybackFragment
 ) : DefaultLifecycleObserver {
     private val handler = Handler(Looper.getMainLooper())
@@ -169,14 +169,14 @@ class WatchBridge(
 
     init {
         AppPrefs.instance(activity).addListener(profileChange)
-        activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+        player.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onDestroy(owner: LifecycleOwner) {
                 AppPrefs.instance(activity).removeListener(profileChange)
                 owner.lifecycle.removeObserver(this)
             }
         })
         // The activity owns key releases, but each fragment view needs a fresh composition.
-        player.viewLifecycleOwnerLiveData.observe(activity) { owner: LifecycleOwner? ->
+        player.viewLifecycleOwnerLiveData.observe(player) { owner: LifecycleOwner? ->
             val view = player.view as? ViewGroup ?: return@observe
             if (owner == null || view === root) return@observe
             root = view
@@ -636,6 +636,18 @@ class WatchBridge(
     }
 
     /** Called before PlaybackActivity gives the event to the legacy Leanback key handlers. */
+    fun invalidateWatch() {
+        if (active) refresh()
+    }
+
+    fun back(): Boolean {
+        if (!shown || !eligible()) return false
+        val menu = options.state
+        if (menu != null) closeOptions(menu)
+        else if (cursor.back()) refresh() else dismiss()
+        return true
+    }
+
     fun dispatch(event: KeyEvent): Boolean {
         val id = (event.deviceId.toLong() shl 32) or (event.keyCode.toLong() and 0xffffffffL)
         if (event.action == KeyEvent.ACTION_UP) return presses.release(id)

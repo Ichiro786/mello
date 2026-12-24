@@ -169,7 +169,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             Video restored = mSavedPlayback.take(mPlaybackPresenter.getVideo() != null);
             mSavedPlayback = null;
             if (restored != null && restored.isCurrentProfile()) {
-                mPlaybackPresenter.openVideo(restored);
+                if (watchHost() != null) mPlaybackPresenter.onNewVideo(restored);
+                else mPlaybackPresenter.openVideo(restored);
             }
         }
     }
@@ -1152,14 +1153,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public boolean isInPIPMode() {
-        PlaybackActivity playbackActivity = (PlaybackActivity) getActivity();
+        return getActivity() != null && getActivity().isInPictureInPictureMode();
+    }
 
-        if (playbackActivity == null) {
-            return false;
-        }
-
-        // Old api fix
-        return playbackActivity.isInPipMode();
+    private com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity watchHost() {
+        return getActivity() instanceof com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity
+                ? (com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity) getActivity() : null;
     }
 
     @Override
@@ -1267,6 +1266,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void finish() {
+        if (watchHost() != null) { watchHost().closeWatch(); return; }
         LeanbackActivity activity = getLeanbackActivity();
 
         if (activity != null) {
@@ -1279,6 +1279,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      */
     @Override
     public void finishReally() {
+        if (watchHost() != null) { watchHost().closeWatch(); return; }
         LeanbackActivity activity = getLeanbackActivity();
 
         if (activity != null) {
@@ -1441,6 +1442,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void showPopover(int anchorButtonId, String title, List<OptionItem> items) {
         // Only a matching in-flight Compose request can take these controller-owned rows.
+        if (watchHost() != null && watchHost().watchControls() != null &&
+                watchHost().watchControls().acceptPopover(anchorButtonId, title, items)) return;
         if (getActivity() instanceof PlaybackActivity &&
                 ((PlaybackActivity) getActivity()).consumeWatchPopover(this, anchorButtonId, title, items)) {
             return;

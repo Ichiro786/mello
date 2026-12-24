@@ -33,13 +33,12 @@ data class TvUiState(
 
 sealed interface TvAction {
     data object Rail : TvAction
-    data object LegacySearch : TvAction
+    data class Search(val query: String) : TvAction
     data object LegacySettings : TvAction
     data object LegacyMusic : TvAction
     data object LegacyProfile : TvAction
     data object LegacyHome : TvAction
     data object Close : TvAction
-    data class LegacySection(val sectionId: Int) : TvAction
     data class Open(val video: Video) : TvAction
     data class Navigate(val page: TvPage) : TvAction
     data class SetYoutubeBranding(val enabled: Boolean) : TvAction

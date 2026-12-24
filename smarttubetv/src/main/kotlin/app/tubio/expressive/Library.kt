@@ -165,8 +165,8 @@ fun ExpressiveLibrary(state: TvUiState, dispatch: (TvAction) -> Unit) {
                                 "lib:retry", sidebar, collection::reload)
                             collection?.canContinue == true -> CollectionNotice("No videos on this page.",
                                 "Load more", focus, "lib:more", sidebar, collection::more)
-                            else -> CollectionNotice("Nothing here yet.", "Open in classic view", focus, "lib:legacy", sidebar) {
-                                dispatch(TvAction.LegacySection(if (tab == LIB_HISTORY) MediaGroup.TYPE_HISTORY else MediaGroup.TYPE_USER_PLAYLISTS))
+                            else -> CollectionNotice("Nothing here yet.", "Refresh", focus, "lib:refresh", sidebar) {
+                                collection?.reload()
                             }
                         }
                     }
@@ -230,8 +230,8 @@ private fun PlaylistGrid(
             source?.loading == true -> MelloLoadingRow("Loading…")
             source?.failed == true -> CollectionNotice("Couldn’t load playlists.", "Retry", focus,
                 "lib:playlists:retry", sidebar, source::reload)
-            else -> CollectionNotice("No playlists here yet.", "Open in classic view", focus, "lib:classic", sidebar) {
-                dispatch(TvAction.LegacySection(MediaGroup.TYPE_USER_PLAYLISTS))
+            else -> CollectionNotice("No playlists here yet.", "Refresh", focus, "lib:refresh", sidebar) {
+                source?.reload()
             }
         }
         return

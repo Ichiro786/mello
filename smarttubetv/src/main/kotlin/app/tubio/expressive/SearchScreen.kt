@@ -26,22 +26,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter
 import com.liskovsoft.smartyoutubetv2.common.misc.FormatInfoPrefetcher
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData
 
 /** PDF 3–4. Keep the input and both grids alive across keyboard/results transitions. */
 @Composable
-fun ExpressiveSearch(state: TvUiState, dispatch: (TvAction) -> Unit) {
+fun ExpressiveSearch(state: TvUiState, dispatch: (TvAction) -> Unit, seed: String? = null, consumed: () -> Unit = {}) {
     if (!AccountsData.instance(state.activity).isPasswordAccepted) return
     key(state.dataEpoch) {
-        SearchContent(state, dispatch)
+        SearchContent(state, dispatch, seed, consumed)
     }
 }
 
 @Composable
-private fun SearchContent(state: TvUiState, dispatch: (TvAction) -> Unit) {
+private fun SearchContent(state: TvUiState, dispatch: (TvAction) -> Unit, seed: String?, consumed: () -> Unit) {
     val prefs = SearchData.instance(state.activity)
     val privateSearch = prefs.isSearchHistoryDisabled
     val input = if (privateSearch) remember { SearchInput() } else rememberSaveable(saver = SearchInput.Saver) { SearchInput() }
@@ -90,6 +89,14 @@ private fun SearchContent(state: TvUiState, dispatch: (TvAction) -> Unit) {
             restoreResult = true
         }
     }
+    LaunchedEffect(seed) {
+        if (!seed.isNullOrBlank()) {
+            input.replace(seed)
+            filter = SearchFilter.ALL
+            showResults()
+            consumed()
+        }
+    }
     fun openRail() {
         FormatInfoPrefetcher.cancel()
         restoreResult = false
@@ -112,9 +119,9 @@ private fun SearchContent(state: TvUiState, dispatch: (TvAction) -> Unit) {
                 putExtra(RecognizerIntent.EXTRA_PROMPT, "Search")
             })
         } catch (_: ActivityNotFoundException) {
-            SearchPresenter.instance(state.activity).startVoice()
+            showKeyboard()
         } catch (_: SecurityException) {
-            dispatch(TvAction.LegacySearch)
+            showKeyboard()
         }
     }
 

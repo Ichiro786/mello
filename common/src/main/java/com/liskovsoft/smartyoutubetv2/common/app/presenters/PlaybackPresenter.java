@@ -46,6 +46,27 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
             return super.add(listener);
         }
     };
+    /** A foreground TV host may present the same engine without starting a second task. */
+    public interface WatchHost {
+        boolean showWatch();
+        boolean isWatching();
+    }
+
+    private static WeakReference<WatchHost> host = new WeakReference<>(null);
+
+    public static void bindHost(WatchHost owner) {
+        host = new WeakReference<>(owner);
+    }
+
+    public static void unbindHost(WatchHost owner) {
+        if (host.get() == owner) host.clear();
+    }
+
+    public static boolean watchingInBrowse() {
+        WatchHost owner = host.get();
+        return owner != null && owner.isWatching();
+    }
+
     private WeakReference<Video> mVideo;
     // Fix for using destroyed view
     private WeakReference<PlaybackView> mPlayer = new WeakReference<>(null);
@@ -126,7 +147,10 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
 
         onNewVideo(video);
 
-        getViewManager().startView(PlaybackView.class);
+        WatchHost owner = host.get();
+        if (owner == null || !owner.showWatch()) {
+            getViewManager().startView(PlaybackView.class);
+        }
         mIsEmbedPlayerStarted = false;
     }
 

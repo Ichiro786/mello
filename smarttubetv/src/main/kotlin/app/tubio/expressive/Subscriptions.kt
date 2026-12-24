@@ -173,8 +173,8 @@ private fun SubscriptionsRow(
         feed.loading -> Text("Loading…", Modifier.padding(vertical = 10.dp), color = TvColors.Secondary, fontSize = 14.sp)
         feed.canContinue -> CollectionNotice("No matches in these uploads.", "Load more", focus, "$id:more", rail, feed::more)
         feed.failed -> CollectionNotice("Couldn’t load uploads.", "Retry", focus, "$id:retry", rail, feed::reload)
-        else -> CollectionNotice("No matching uploads.", "Open subscriptions", focus, "$id:legacy", rail) {
-            dispatch(TvAction.LegacySection(MediaGroup.TYPE_SUBSCRIPTIONS))
+        else -> CollectionNotice("No matching uploads.", "Refresh", focus, "$id:refresh", rail) {
+            feed.reload()
         }
     }
 }

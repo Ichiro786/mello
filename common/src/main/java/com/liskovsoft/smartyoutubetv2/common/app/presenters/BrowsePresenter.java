@@ -1213,6 +1213,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         return mCurrentSection != null && mCurrentSection.getId() == sectionId;
     }
 
+    public int takeBootstrapSection() {
+        int section = mBootstrapSectionId;
+        mBootstrapSectionId = -1;
+        return section;
+    }
+
     public void selectSection(int sectionId) {
         getViewManager().startView(BrowseView.class); // focus view
 
