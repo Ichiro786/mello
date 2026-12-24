@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -172,7 +173,7 @@ internal fun SearchButton(
             Text(label, color = color, maxLines = 1,
                 fontSize = if (!key) 11.sp else if (function) 13.sp else 16.sp,
                 lineHeight = if (key) 20.sp else 14.sp,
-                fontWeight = if (focused) FontWeight.Bold else if (key && !function) FontWeight.Medium else FontWeight.SemiBold)
+                fontWeight = if (key && !function) FontWeight.Medium else FontWeight.SemiBold)
         }
     }
 }
@@ -294,7 +295,7 @@ internal fun SearchKeyboard(
                 .clickable {
                     input.replace(suggestion)
                     onResults()
-                }.padding(start = if (focused) 8.dp else 0.dp),
+                }.graphicsLayer { translationX = if (focused) 8.dp.toPx() else 0f },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Glyph(SearchGlyph.Search, if (focused) TvColors.Surface2 else TvColors.Muted, 12.dp)

@@ -45,8 +45,13 @@ object MelloPerf {
         Log.println(Log.INFO, TAG, line)
     }
 
-    /** Last few summaries, newest last, for Settings > About. */
-    fun report(): List<String> = synchronized(lock) { listOfNotNull(coldStart) + ui + playback }
+    private val running = mutableListOf<FrameMonitor>()
+
+    /** Device facts, then the last few summaries (newest last), then windows still being measured. */
+    fun report(): List<String> {
+        val live = synchronized(lock) { running.toList() }.mapNotNull { it.live() }
+        return synchronized(lock) { listOfNotNull(MelloDevice.describe(), coldStart) + ui + playback } + live
+    }
 
     /** Called once when the first Compose Home frame has been drawn. */
     @JvmStatic fun firstFrame() {
@@ -84,7 +89,10 @@ object MelloPerf {
             }
         }
 
+        internal fun live(): String? = stats.summary()?.let { "$label (running) $it" }
+
         internal fun start() {
+            synchronized(lock) { running.add(this) }
             if (Build.VERSION.SDK_INT >= 24) runCatching {
                 window.addOnFrameMetricsAvailableListener(listener, Handler(frameThread.looper))
             }
@@ -93,8 +101,10 @@ object MelloPerf {
         fun stop() {
             if (Build.VERSION.SDK_INT >= 24) runCatching { window.removeOnFrameMetricsAvailableListener(listener) }
             // Drain pending samples and compute percentiles away from navigation and player startup.
+            synchronized(lock) { running.remove(this) }
             Handler(frameThread.looper).post {
-                stats.summary()?.let { remember(ui, "$label $it") }
+                stats.summary()?.let { remember(ui, "$label $it pss=${Debug.getPss() / 1024}MB") }
+                if (label == "browse") MelloDevice.observeFrames(stats.frames, stats.janky)
             }
         }
     }
@@ -227,6 +237,10 @@ object MelloPerf {
 class FrameStats(private val refreshMs: Double) {
     private var times = DoubleArray(512)
     private var size = 0
+
+    val frames: Int @Synchronized get() = size
+    /** Frames over 1.5 vsync (missed at least one refresh). */
+    val janky: Int @Synchronized get() = (0 until size).count { times[it] > refreshMs * 1.5 }
 
     @Synchronized fun add(ms: Double) {
         if (size == 20_000 || !ms.isFinite() || ms < 0) return

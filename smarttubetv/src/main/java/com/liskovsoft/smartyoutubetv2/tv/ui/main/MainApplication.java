@@ -101,6 +101,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         }
 
         ExpressiveBranding.markPreview(this, BuildConfig.EXPRESSIVE_TV);
+        app.tubio.expressive.MelloDevice.install(this);
         setupGlobalExceptionHandler();
         setupMusicIntegration();
         setupViewManager();

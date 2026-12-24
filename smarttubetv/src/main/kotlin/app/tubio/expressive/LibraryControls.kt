@@ -2,9 +2,7 @@ package app.tubio.expressive
 
 import android.animation.ValueAnimator
 import android.text.format.DateFormat
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -116,12 +114,16 @@ internal fun Modifier.browseArtworkFocus(
     avatar: Boolean = false,
 ): Modifier {
     val motion = MelloMotion.animate()
-    val transition = animateFloatAsState(
-        if (active) 1f else 0f,
-        tween(if (motion) 150 else 0, easing = FastOutSlowInEasing),
-        label = "Browse focus",
-    )
-    fun radius() = if (avatar) (28f - transition.value * 10f).dp else (8f + transition.value * 6f).dp
+    val transition = animateFloatAsState(if (active) 1f else 0f, MelloSprings.focus(motion), label = "Browse focus")
+    // Weak devices swap between two fixed shapes; only capable ones morph the corner every frame.
+    val morph = motion && !MelloDevice.low
+    val fixed = remember(active, avatar) {
+        RoundedCornerShape(if (avatar) (if (active) 18.dp else 28.dp) else (if (active) 14.dp else 8.dp))
+    }
+    fun radius(): Dp {
+        val t = if (morph) transition.value else if (active) 1f else 0f
+        return if (avatar) (28f - t * 10f).dp else (8f + t * 6f).dp
+    }
     val outline = if (ring == null) Modifier else Modifier.drawBehind {
         val extra = 3.5.dp.toPx()
         drawRoundRect(
@@ -134,7 +136,7 @@ internal fun Modifier.browseArtworkFocus(
         scaleX = if (motion) 1f + .05f * transition.value else 1f
         scaleY = scaleX
     }.then(outline).graphicsLayer {
-        shape = RoundedCornerShape(radius())
+        shape = if (morph) RoundedCornerShape(radius()) else fixed
         clip = true
     }
 }
@@ -249,12 +251,10 @@ internal fun CollectionIcon(id: String, tint: Color) {
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private object CollectionAnchor : BringIntoViewSpec {
-    private val lean = !android.os.Process.is64Bit()
-
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-        // A 32-bit TV should not move an entire shelf when the next card and its
+        // A weak TV should not move an entire shelf when the next card and its
         // focus ring are already visible. Keep the design's anchor on larger devices.
-        if (!lean || size >= containerSize) return offset - size * 0.06f
+        if (!MelloDevice.low || size >= containerSize) return offset - size * 0.06f
         val inset = minOf(size * 0.06f, (containerSize - size) / 2f)
         return when {
             offset < inset -> offset - inset
@@ -340,12 +340,18 @@ internal fun CollectionCard(video: Video, focused: Boolean, modifier: Modifier) 
             }
         }
         Spacer(Modifier.height(9.dp))
+        // The focus plate is drawn outward and the text keeps one size, so focus moves never relayout.
         Column(Modifier.fillMaxWidth().height(58.dp)
-            .background(if (focused) TvColors.Surface3 else Color.Transparent,RoundedCornerShape(10.dp))
-            .padding(horizontal = if (focused) 5.dp else 0.dp, vertical = 3.dp)) {
+            .drawBehind {
+                if (focused) {
+                    val x = 5.dp.toPx()
+                    drawRoundRect(TvColors.Surface3, Offset(-x, 0f), Size(size.width + x * 2, size.height),
+                        CornerRadius(10.dp.toPx()))
+                }
+            }.padding(vertical = 3.dp)) {
             Text(video.getTitle().orEmpty(), color = if (watched && !focused) TvColors.Muted else TvColors.Text,
-                fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium,
-                fontSize = if (focused) 14.sp else 12.5.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val details = if (progress > 0f && !watched && video.durationMs > 0L && !live) {
                 val left = kotlin.math.ceil(video.durationMs * (1.0 - progress) / 60000.0).toInt()
                 val remaining = if (left < 60) "$left min left" else "${left / 60} h ${left % 60} min left"

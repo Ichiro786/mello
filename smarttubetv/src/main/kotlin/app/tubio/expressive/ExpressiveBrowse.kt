@@ -13,7 +13,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -461,7 +460,7 @@ private fun TvRail(
             return@LaunchedEffect
         }
         current.requestFocus()
-        if (MelloMotion.animate()) reveal.animateTo(1f, tween(300))
+        if (MelloMotion.animate()) reveal.animateTo(1f, MelloSprings.panel(true))
         else reveal.snapTo(1f)
     }
     if (expanded) {
@@ -589,7 +588,7 @@ private fun RailDestination(
         if (expanded) {
             Column(Modifier.weight(1f)) {
                 Text(label, color = fg, fontSize = 15.sp, lineHeight = 18.sp,
-                    fontWeight = if (active || focused) FontWeight.Bold else FontWeight.Medium,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (isProfile) Text("Switch profile", color = fg, fontSize = 11.5.sp, lineHeight = 14.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)

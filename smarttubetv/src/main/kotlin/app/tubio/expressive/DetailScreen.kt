@@ -4,11 +4,8 @@ import android.animation.ValueAnimator
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.widget.Toast
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -191,7 +188,7 @@ private fun ChannelKeyboard(title: String, onBack: () -> Unit, submit: (String) 
 
 // Reveal only the clipped edge. Held keys snap; normal steps keep the short
 // directional motion used by other shelves. The list owns the real offsets.
-private suspend fun LazyListState.revealDetail(index: Int, instant: Boolean) {
+private suspend fun LazyListState.revealDetail(glide: Glide, index: Int, instant: Boolean) {
     val layout = layoutInfo
     val visible = layout.visibleItemsInfo.firstOrNull { it.index == index }
     if (visible == null) {
@@ -205,7 +202,7 @@ private suspend fun LazyListState.revealDetail(index: Int, instant: Boolean) {
         else -> 0
     }
     if (delta != 0) {
-        if (instant) scrollBy(delta.toFloat()) else animateScrollBy(delta.toFloat(), tween(125))
+        if (instant) glide.jump(this, delta.toFloat()) else glide.by(this, delta.toFloat())
     }
 }
 
@@ -230,8 +227,9 @@ private fun DetailContent(
         val cardWidth = (maxWidth.value / 4.65f).coerceIn(168f, 248f).dp
         val show = visit.rows.getOrNull(cursor.shelf)
         val vertical = if (columns > 0 && show != null) cursor.cell / columns else cursor.shelf
+        val glide = rememberGlide(visit.list)
         LaunchedEffect(vertical, columns) {
-            if (vertical >= 0) visit.list.revealDetail(vertical, held || !motion)
+            if (vertical >= 0) visit.list.revealDetail(glide, vertical, held || !motion)
         }
         // Prefetch one page near the end. A failure remains a deliberate retry;
         // a run of filtered pages cannot spin under automatic prefetch.
@@ -297,7 +295,7 @@ private fun DetailContent(
                     if (columns > 0) {
                         val row = visit.rows[0]
                         val count = row.count
-                        items((count + columns - 1) / columns) { line ->
+                        items((count + columns - 1) / columns, key = { it }, contentType = { "line" }) { line ->
                             Row(Modifier.fillMaxWidth().padding(horizontal = 36.dp, vertical = 6.dp),
                                 horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                                 repeat(columns) { column ->
@@ -309,7 +307,7 @@ private fun DetailContent(
                             }
                         }
                     } else {
-                        items(visit.rows.size, key = { it }) { index ->
+                        items(visit.rows.size, key = { it }, contentType = { "shelf" }) { index ->
                             DetailShelf(visit.rows[index], index, cursor, cardWidth, held || !motion, activate)
                         }
                     }
@@ -382,7 +380,7 @@ private fun DetailHeader(
                         Spacer(Modifier.width(5.dp))
                     }
                     Text(action.label, color = tint, fontSize = 13.sp, maxLines = 1,
-                        fontWeight = if (focus) FontWeight.Bold else FontWeight.Medium)
+                        fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -396,8 +394,9 @@ private fun DetailShelf(
 ) {
     if (row.count == 0) return
     val focused = cursor.shelf == index
+    val glide = rememberGlide(row.list)
     LaunchedEffect(focused, cursor.cell) {
-        if (focused) row.list.revealDetail(cursor.cell, instant)
+        if (focused) row.list.revealDetail(glide, cursor.cell, instant)
     }
     Column {
         if (row.title.isNotBlank()) {
@@ -407,7 +406,8 @@ private fun DetailShelf(
         }
         LazyRow(state = row.list, horizontalArrangement = Arrangement.spacedBy(18.dp),
             contentPadding = PaddingValues(horizontal = 36.dp, vertical = 12.dp)) {
-            items(row.count) { cell ->
+            items(row.count, key = { "$it:${row.cards.getOrNull(it)?.videoId}" },
+                contentType = { if (it < row.cards.size) "video" else "more" }) { cell ->
                 DetailTile(row, DetailCursor(index, cell), cursor, Modifier.width(width), activate)
             }
         }
