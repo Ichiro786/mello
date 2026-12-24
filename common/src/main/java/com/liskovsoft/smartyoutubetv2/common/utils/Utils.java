@@ -963,6 +963,20 @@ public class Utils {
         removeCallbacks(sForceFinishTheApp);
     }
 
+    public static void requestRestart(Context context) {
+        post(() -> {
+            if (!(context instanceof Activity) || !checkActivity((Activity) context)) {
+                MessageHelpers.showLongMessage(context, R.string.msg_restart_app);
+                return;
+            }
+            new android.app.AlertDialog.Builder(context)
+                    .setMessage(R.string.msg_restart_app)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.mello_restart_now, (dialog, which) -> restartTheApp(context))
+                    .show();
+        });
+    }
+
     public static void restartTheApp(Context context) {
         persistData(context);
         postDelayed(() -> restartTheAppInt(context), 1_000);

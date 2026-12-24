@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -31,23 +32,33 @@ import androidx.compose.ui.window.DialogProperties
 internal fun MelloChoiceDialog(
     menu: MelloChoices,
     onBack: () -> Unit,
+    searchable: Boolean = false,
     onPick: (Int) -> Unit,
 ) {
     Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        key(menu.title) { ChoicePanel(menu, onBack, onPick) }
+        key(menu.title) { ChoicePanel(menu, onBack, onPick, searchable) }
     }
 }
 
 @Composable
-private fun ChoicePanel(menu: MelloChoices, onBack: () -> Unit, onPick: (Int) -> Unit) {
-    val first = menu.initial
+private fun ChoicePanel(menu: MelloChoices, onBack: () -> Unit, onPick: (Int) -> Unit, searchable: Boolean) {
+    var query by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf(false) }
+    val indices = remember(menu, query) {
+        menu.rows.indices.filter { i ->
+            val row = menu.rows[i]
+            row.label.contains(query.trim(), true) || row.note.contains(query.trim(), true)
+        }
+    }
+    val first = indices.indexOf(menu.initial).coerceAtLeast(0)
     val list = rememberLazyListState(initialFirstVisibleItemIndex = first)
     val target = remember { FocusRequester() }
-    val rows = menu.rows
+    val rows = indices.map { menu.rows[it] }
     Column(
         Modifier.padding(24.dp).widthIn(max = 510.dp).fillMaxWidth()
             .background(TvColors.Surface1, RoundedCornerShape(26.dp))
             .onPreviewKeyEvent { event ->
+                if (editing) return@onPreviewKeyEvent false
                 val key = event.nativeKeyEvent
                 when (key.keyCode) {
                     KeyEvent.KEYCODE_DPAD_LEFT -> {
@@ -66,6 +77,18 @@ private fun ChoicePanel(menu: MelloChoices, onBack: () -> Unit, onPick: (Int) ->
             modifier = Modifier.semantics { heading() })
         Text(menu.hint, color = TvColors.Secondary, fontSize = 12.sp, lineHeight = 16.sp,
             maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (searchable) {
+            androidx.compose.material3.OutlinedTextField(
+                value = query, onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth().onFocusChanged { editing = it.isFocused },
+                singleLine = true, placeholder = { Text("Search these settings", color = TvColors.Secondary) },
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = TvColors.Text, unfocusedTextColor = TvColors.Text,
+                    focusedBorderColor = TvColors.Apricot, cursorColor = TvColors.Apricot,
+                ),
+            )
+            if (rows.isEmpty()) Text("No matching settings", color = TvColors.Secondary)
+        }
         // Language lists may contain hundreds of entries. Never build all the
         // controls eagerly, and never key rows by a translated display label.
         LazyColumn(
@@ -78,7 +101,7 @@ private fun ChoicePanel(menu: MelloChoices, onBack: () -> Unit, onPick: (Int) ->
                 val focus = if (index == first) Modifier.focusRequester(target) else Modifier
                 SettingsRow(
                     modifier = focus.focusProperties {
-                        if (index == 0) up = FocusRequester.Cancel
+                        if (index == 0 && !searchable) up = FocusRequester.Cancel
                         if (index == rows.lastIndex) down = FocusRequester.Cancel
                     }.semantics {
                         if (radio) selected = row.checked == true
@@ -90,7 +113,7 @@ private fun ChoicePanel(menu: MelloChoices, onBack: () -> Unit, onPick: (Int) ->
                         radio -> Role.RadioButton
                         else -> Role.Button
                     },
-                    onClick = { onPick(index) },
+                    onClick = { onPick(indices[index]) },
                 ) {
                     if (row.note.isNotBlank()) SettingsLabel(row.label, row.note, Modifier.weight(1f))
                     else Text(row.label, color = TvColors.Text, fontSize = 14.sp, lineHeight = 18.sp,
@@ -123,7 +146,7 @@ private fun ChoicePanel(menu: MelloChoices, onBack: () -> Unit, onPick: (Int) ->
         Text("OK   Select      Back   Return", color = TvColors.Muted, fontSize = 11.sp)
     }
     LaunchedEffect(menu) {
-        if (rows.isEmpty()) return@LaunchedEffect
+        if (rows.isEmpty() || editing) return@LaunchedEffect
         // Retain the viewport on repeated marker toggles; ensure the new
         // selected item has actually entered composition before focusing.
         if (list.layoutInfo.visibleItemsInfo.none { it.index == first }) list.scrollToItem(first)

@@ -53,7 +53,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     private final Runnable mOnFinish = () -> {
         if (mRestartApp) {
             mRestartApp = false;
-            MessageHelpers.showLongMessage(getContext(), R.string.msg_restart_app);
+            com.liskovsoft.smartyoutubetv2.common.utils.Utils.requestRestart(getContext());
         }
     };
 

@@ -84,9 +84,12 @@ fun ExpressiveSettings(state: TvUiState, dispatch: (TvAction) -> Unit) {
         LaunchedEffect(activity, state.dataEpoch) { dispatch(TvAction.LegacySettings) }
         return
     }
+    val options = remember(activity, state.dataEpoch) { SettingsOptions(state) }
+    options.state = state
+    options.Host()
     val categories = remember { Setting.entries.map { FocusRequester() } }
     val content = remember { FocusRequester() }
-    var active by rememberSaveable(state.dataEpoch) { mutableIntStateOf(Setting.Sponsor.ordinal) }
+    var active by rememberSaveable(state.dataEpoch) { mutableIntStateOf(Setting.Playback.ordinal) }
     val inPanel = remember { mutableStateOf(false) }
     var pendingEntry by remember(state.dataEpoch) { mutableStateOf(false) }
     val current = Setting.entries[active]
@@ -204,7 +207,7 @@ fun ExpressiveSettings(state: TvUiState, dispatch: (TvAction) -> Unit) {
                         onBack = { categories[active].requestFocus() },
                     )
                 } else {
-                    SettingDetails(current, state, content, dispatch, version,
+                    SettingDetails(current, state, content, dispatch, version, options,
                         onBack = { categories[active].requestFocus() })
                 }
             }
@@ -234,6 +237,7 @@ private fun ColumnScope.SettingDetails(
     first: FocusRequester,
     dispatch: (TvAction) -> Unit,
     version: String?,
+    options: SettingsOptions,
     onBack: () -> Unit,
 ) {
     val activity = state.activity
@@ -268,6 +272,26 @@ private fun ColumnScope.SettingDetails(
                 PlaybackRows(state, first,
                     isAllowed = { state.acceptsAction() && !protectedSettings(activity) },
                     onLocked = { if (state.acceptsAction()) dispatch(TvAction.LegacySettings) })
+                val previews = remember(activity) { activity.previewPreferences() }
+                @Composable
+                fun PreviewToggle(key: String, label: String, note: String) {
+                    var on by remember(key) { mutableStateOf(previews.getBoolean(key, true)) }
+                    SettingsRow(
+                        modifier = Modifier.semantics { toggleableState = ToggleableState(on) },
+                        role = Role.Switch, onClick = {
+                            if (state.acceptsAction() && !protectedSettings(activity)) {
+                                on = !on
+                                previews.edit().putBoolean(key, on).apply()
+                            }
+                        },
+                    ) { focused ->
+                        SettingsLabel(label, note, Modifier.weight(1f))
+                        SettingPill(if (on) "On" else "Off", focused, arrows = false)
+                    }
+                }
+                PreviewToggle("enabled", "Home previews", "Play after pausing on a video · This TV")
+                PreviewToggle("sound", "Preview sound", "Listen while the focused card plays")
+                Link("Search all settings", "Find a group, then search its options", false, options::openDirectory)
                 MelloSettingsButton(state, MelloSettingGroup.Video,
                     onLocked = { dispatch(TvAction.LegacySettings) },
                     classic = { PlayerSettingsPresenter.instance(activity).show() })
@@ -330,9 +354,7 @@ private fun ColumnScope.SettingDetails(
                 }
             }
             Setting.About -> {
-                Link("All settings", "Open the classic settings, including About and licenses") {
-                    dispatch(TvAction.LegacySettings)
-                }
+                Link("All settings", "Search groups, advanced controls and licenses", run = options::openDirectory)
                 if (BuildConfig.MELLO_DIAGNOSTICS) {
                     Link("Diagnostics", "Device report, History audit and player measurements", false) {
                         activity.startActivity(android.content.Intent(activity, app.mello.diagnostics.DiagnosticsActivity::class.java))

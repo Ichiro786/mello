@@ -44,7 +44,7 @@ class BrowseActivity : LeanbackActivity(), PlaybackPresenter.WatchHost {
     override fun showWatch(): Boolean {
         if (isWatching()) return true
         // Background audio and PiP still require the system lifecycle of PlaybackActivity.
-        if (!hasWindowFocus() || isFinishing || supportFragmentManager.isStateSaved ||
+        if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) || isFinishing || supportFragmentManager.isStateSaved ||
             PlayerData.instance(this).backgroundMode != PlayerConstants.BACKGROUND_MODE_DEFAULT ||
             browse?.isMounted != true) return false
         val fragment = PlaybackFragment()
