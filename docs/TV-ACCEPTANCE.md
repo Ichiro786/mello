@@ -40,6 +40,33 @@ Record the app's actual timing boundaries, jank definition, frame count and samp
 10. **Settings and account.** Visit each group and submenu, search for preview and sound, change each, return and verify persistence. For a restart-required setting test defer and explicit restart. No spontaneous restart. Test sign-in cancellation, an expired QR, retry and successful completion on a test account. Check the update checker without installing an update. Repeat Home, Search, Library and playback offline, then reconnect and retry.
 11. **Diagnostics.** Follow the steps below. Verify the report link stops working after you leave Diagnostics. Check the exported file opens and includes build, device class, engine, timing samples and failure details. Reject any export containing tokens, cookies, headers, request URLs, raw payloads, QR codes, personal identifiers or watch history. Do not share a failed privacy check.
 
+## Motion and playback layers
+
+Unrun until both TVs have done it. Run on the baseline first for the comparison rows, then install the candidate over it. Film the screen at 60 fps where the phone allows and judge by the film.
+
+| # | Screen and exact gestures | Pass | TCL | Sony |
+| --- | --- | --- | --- | --- |
+| M1 | Home: tap Right 10 times quickly, then Left 10 times; then hold Right for 3 s and release | Ring moves on every press, scroll keeps gliding between quick taps, no stall or snap-back | — | — |
+| M2 | Home: tap Down through 6 rails and Up again | No blank rail that stays blank, no focus jump, titles never shift or resize | — | — |
+| M3 | Home: rest on one card for 3 s, then tap Right | Preview starts only after the rest (about 1.4 s on 2 GB) and stops at once | — | — |
+| M4 | Search results, Library, History (View all), Subscriptions, a Channel, a playlist: move focus across 2 pages of each | Same as M1; text keeps its size; new pages do not move the focused card | — | — |
+| M5 | Rail: Left from any first card; Settings and each submenu: Down to the bottom and Back | Rail opens without a hitch; Back returns to the row you left | — | — |
+| M6 | Shorts, Music, sign-in code screen: open, move, leave | No stutter on entry or exit; no old-style screen appears | — | — |
+| P1 | Playing, overlay hidden: press Right once | Small “+10s” at once, then the seek bar with a storyboard frame | — | — |
+| P2 | Overlay hidden: double-press Right; then keep tapping | Only the pill, reading +20s, +30s…; no title, buttons or seek bar; one jump after the last press | — | — |
+| P3 | Overlay hidden: double-press Left | As P2 with −20s | — | — |
+| P4 | Overlay hidden: hold Right for 5 s | Seek bar appears and the step grows from 10 s to 60 s | — | — |
+| P5 | Overlay hidden: press Up; press Down; press Up twice | Nothing; overlay with seek bar; back to hidden | — | — |
+| P6 | Overlay hidden: press OK twice | Pause, then resume | — | — |
+| P7 | Transport: move to the speech bubble beside Like, press OK | Comments sheet at the right, video keeps playing. Down pages, OK opens a thread, Back returns to the speech bubble | — | — |
+| P8 | Transport: the sliders button (Playback settings) | Sheet opens at once. Change quality, audio, subtitles, speed; each returns to the sheet on the same row | — | — |
+| P9 | In Quality inside the sheet: press Back three times | Sheet, then controls, then hidden overlay, one step per press | — | — |
+| P10 | Sheet → All advanced settings; More → Playback settings → Back | Advanced dialog opens over the video; Back order is sheet, More, controls | — | — |
+| P11 | Remote media play/pause, next, previous, Channel +/−, digits 0, 5, 9, Menu | Each acts once | — | — |
+| P12 | A live stream: double-press Left, open comments | Seeks within the live window; live chat toggles as before | — | — |
+
+After M1–M5 and again after P1–P10, export the diagnostics report. Copy these `uiPerf` lines for each TV and build: the `tier=` line (expect `LOW` on both), `cold start`, every `browse …` and `player …` line (frames, janky %, p50/p90/p99, PSS), every `playback ttff=…` line and `events …`. `advanced_settings_embedded` or `_native` records which route P10 took; any `menu_failed_…` is a defect to report with the step number.
+
 ## Collect the reports without ADB
 
 1. Use an install-over candidate from the change job with diagnostics enabled. Open **Settings → About Mello → Diagnostics**. This route is build-gated. If absent, check the artifact before testing.
