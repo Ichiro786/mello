@@ -243,7 +243,7 @@ private fun ProfileTile(
 ) {
     var focused by remember { mutableStateOf(false) }
     val corner by animateDpAsState(
-        if (focused) 36.dp else 18.dp, tween(if (move) 150 else 0), label = "profile shape",
+        if (focused) 36.dp else 18.dp, tween(if (move && !MelloDevice.low) 150 else 0), label = "profile shape",
     )
     val shape = RoundedCornerShape(corner)
     val ink = if (focused) TvColors.Background else TvColors.Text

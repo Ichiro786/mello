@@ -1,14 +1,10 @@
 package app.tubio.expressive
 
 import android.animation.ValueAnimator
-import android.app.ActivityManager
-import android.os.Process
 import android.view.KeyEvent
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -144,11 +140,7 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
     val requester = remember { FocusRequester() }
     var active by remember { mutableStateOf(false) }
     val reduced = remember(state.restoreEpoch) { !MelloMotion.animate() }
-    // The ARMv7 preview has a 32-bit process even on some 64-bit chipsets. Favor
-    // smaller redraws there and on TVs the OS classifies as low-RAM.
-    val lean = remember(state.activity) {
-        !Process.is64Bit() || state.activity.getSystemService(ActivityManager::class.java)?.isLowRamDevice == true
-    }
+    val lean = MelloDevice.low
     val rowIndex = cursor.row(rows)
     val current = rows.getOrNull(rowIndex)
     var expanded by remember(state.dataEpoch, topic) { mutableStateOf<String?>(null) }
@@ -286,10 +278,11 @@ fun ExpressiveHome(state: TvUiState, dispatch: (TvAction) -> Unit) {
                 }
             } else key(topic, state.dataEpoch) {
                 val list = rememberLazyListState()
+                val glide = rememberGlide(list)
                 LaunchedEffect(rowIndex, current?.key, cursor.inChips) {
                     val atTop = rowIndex == 1 && rows.first().compact
                     val index = if (cursor.inChips || atTop) 0 else rowIndex
-                    list.showHomeItem(index, reduced || cursor.repeating, lean)
+                    list.showHomeItem(glide, index, reduced || cursor.repeating, lean)
                 }
                 LazyColumn(
                     state = list, userScrollEnabled = true,
@@ -340,7 +333,7 @@ private fun homeRevealDistance(start: Int, size: Int, end: Int): Int = when {
 }
 
 private suspend fun LazyListState.showHomeItem(
-    index: Int, instant: Boolean, lean: Boolean, uniformCards: Boolean = false
+    glide: Glide, index: Int, instant: Boolean, lean: Boolean, uniformCards: Boolean = false
 ) {
     val info = layoutInfo
     val items = info.visibleItemsInfo
@@ -362,8 +355,7 @@ private suspend fun LazyListState.showHomeItem(
         homeRevealDistance(start, neighbor.size, edge)
     }
     if (distance == 0) return
-    if (instant) scrollBy(distance.toFloat())
-    else animateScrollBy(distance.toFloat(), androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = if (lean) 760f else 480f))
+    if (instant) glide.jump(this, distance.toFloat()) else glide.by(this, distance.toFloat())
 }
 
 @Composable
@@ -377,6 +369,7 @@ private fun HomeTopics(
     onChoose: (Int) -> Unit
 ) {
     val strip = rememberLazyListState()
+    val glide = rememberGlide(strip)
     var time by remember { mutableStateOf("") }
     LaunchedEffect(state.restoreEpoch) {
         val formatter = android.text.format.DateFormat.getTimeFormat(state.activity)
@@ -388,7 +381,7 @@ private fun HomeTopics(
     }
     LaunchedEffect(index, active) {
         if (!active) return@LaunchedEffect
-        strip.showHomeItem(index, reduced, lean = true)
+        strip.showHomeItem(glide, index, reduced, lean = true)
     }
     Row(Modifier.fillMaxWidth().height(66.dp).padding(top = 14.dp, end = 48.dp),
         verticalAlignment = Alignment.CenterVertically) {
@@ -440,12 +433,13 @@ private fun HomeShelfRow(
     val compact = shelf.compact
     val index by remember(cursor, shelf) { derivedStateOf { cursor.column(shelf) } }
     val strip = rememberLazyListState(initialFirstVisibleItemIndex = index)
+    val glide = rememberGlide(strip)
     DisposableEffect(shelf.key, cursor, strip) {
         cursor.visibleStrips[shelf.key] = strip
         onDispose { cursor.visibleStrips.remove(shelf.key) }
     }
     LaunchedEffect(index, active) {
-        if (active) strip.showHomeItem(index, reduced || cursor.repeating, lean, uniformCards = true)
+        if (active) strip.showHomeItem(glide, index, reduced || cursor.repeating, lean, uniformCards = true)
     }
     Column(Modifier.fillMaxWidth().height(if (compact) 161.dp else 217.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 48.dp).height(if (compact) 18.dp else 20.dp),
@@ -466,7 +460,7 @@ private fun HomeShelfRow(
             horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 14.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 48.dp, top = if (compact) 6.dp else 7.dp)
         ) {
-            itemsIndexed(shelf.cards, key = { _, tile -> tile.key }) { i, tile ->
+            itemsIndexed(shelf.cards, key = { _, tile -> tile.key }, contentType = { _, _ -> compact }) { i, tile ->
                 HomeCard(tile, compact, active && index == i, reduced, lean, stationary && !strip.isScrollInProgress) { open(i) }
             }
         }

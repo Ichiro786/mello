@@ -2,8 +2,6 @@ package app.tubio.expressive
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.snap
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.background
@@ -65,11 +63,7 @@ internal fun HomeCard(
 ) {
     // Read the animation only in draw/layer callbacks: no per-frame text formatting,
     // recomposition of the card, or remeasurement of its title while the image lifts.
-    val amount = animateFloatAsState(
-        if (active) 1f else 0f,
-        if (reduced) snap() else spring(dampingRatio = .84f, stiffness = 620f),
-        label = "Home focus"
-    )
+    val amount = animateFloatAsState(if (active) 1f else 0f, MelloSprings.focus(!reduced), label = "Home focus")
     val preview = LocalPreview.current
     if (active) DisposableEffect(tile) { onDispose { preview?.forgetCard(tile) } }
     val corner = if (active) 14.dp else 8.dp
@@ -126,7 +120,7 @@ internal fun HomeCard(
         }
         Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
         Column(Modifier.fillMaxWidth()
-            .then(if (active && !reduced) Modifier.offset(y = 2.dp) else Modifier)
+            .graphicsLayer { translationY = if (reduced) 0f else amount.value * 2.dp.toPx() }
             .drawBehind {
                 if (active) {
                     val x = if (compact) 8.dp.toPx() else 12.dp.toPx()
@@ -135,10 +129,11 @@ internal fun HomeCard(
                         Size(size.width + 2 * x, size.height + 2 * y), CornerRadius(11.dp.toPx()))
                 }
             }) {
+            // Focus changes colour only: a new size or weight would remeasure text on every key press.
             Text(
                 title, color = if (active) Color.White else TvColors.Text,
-                fontWeight = if (lean) FontWeight.SemiBold else if (active) FontWeight.Bold else FontWeight.Medium,
-                fontSize = if (compact) 11.sp else if (lean) 12.5.sp else if (active) 13.sp else 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = if (compact) 11.sp else 12.5.sp,
                 lineHeight = if (compact) 14.sp else 16.sp,
                 minLines = if (compact) 1 else 2,
                 maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis

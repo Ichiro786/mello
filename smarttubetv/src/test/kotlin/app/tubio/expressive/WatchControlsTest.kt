@@ -12,7 +12,7 @@ class WatchControlsTest {
             val actions = watchMoreActions(short, true, true, false, false, false)
             cursor.show(short)
             check(cursor.handle(WatchKey.CONFIRM, 0, false) == WatchButton.PLAY)
-            repeat(8) { cursor.handle(WatchKey.RIGHT, 0, false) }
+            repeat(20) { cursor.handle(WatchKey.RIGHT, 0, false) }
             check(cursor.handle(WatchKey.CONFIRM, 0, false) == WatchButton.MORE)
             var writes = 0
             options.more("v", actions) { button ->
@@ -74,8 +74,9 @@ class WatchControlsTest {
             val actions = watchMoreActions(flag(0), flag(1), flag(2), flag(3), flag(4), flag(5))
             val buttons = actions.map { it.button }
             check(buttons.size == buttons.distinct().size)
-            check(buttons.first() == WatchButton.MODE && buttons.last() == WatchButton.ADVANCED)
-            check(WatchButton.ADVANCED in buttons)
+            check(buttons.first() == WatchButton.MODE && buttons.last() == WatchButton.SETTINGS)
+            check(watchSettingsRows(flag(1), flag(2), flag(3), "1080p", "1×", true, "Autoplay on")
+                .last().button == WatchButton.ADVANCED)
             check((WatchButton.AUDIO in buttons) == flag(1))
             check((WatchButton.CHAPTERS in buttons) == (flag(2) && !flag(3)))
             if (flag(0)) {
@@ -123,6 +124,46 @@ class WatchControlsTest {
             check(writes == listOf(2) && options.state == null)
             check(options.select("v", accepted, 2) == WatchPick.STALE)
         }
+    }
+
+    @Test fun settingsUnderMoreBacksOutOneLayerAtATime() {
+        val options = WatchOptions()
+        val rows = watchSettingsRows(true, false, false, "1080p", "1×", false, "Autoplay on")
+        check(rows.map { it.button }.let { it.size == it.distinct().size && WatchButton.CHAPTERS !in it })
+        fun leaf(button: WatchButton) = options.request("v", button) {
+            check(options.offer("v", button, button.name, listOf("A", "B"), 0) {})
+        }
+        fun settings() = options.sheet("v", WatchButton.SETTINGS, "Playback settings", rows, null, ::leaf)
+        options.more("v", listOf(WatchAction(WatchButton.MODE, "Mode"), WatchAction(WatchButton.SETTINGS, "Settings"))) {
+            check(it == WatchButton.SETTINGS)
+            settings()
+        }
+        check(options.select("v", checkNotNull(options.state), 1) == WatchPick.APPLIED)
+        check(options.state?.kind == WatchButton.SETTINGS && options.parentKind == WatchButton.MORE)
+        check(options.select("v", checkNotNull(options.state), 3) == WatchPick.APPLIED)
+        check(options.state?.kind == WatchButton.SPEED && options.parentKind == WatchButton.SETTINGS)
+        options.back()
+        check(options.state?.kind == WatchButton.SETTINGS && options.state?.focus == 3)
+        options.back()
+        check(options.state?.kind == WatchButton.MORE && options.state?.focus == 1)
+        options.back()
+        check(options.state == null)
+
+        options.sheet("v", WatchButton.SETTINGS, "Playback settings", rows, WatchButton.SPEED, ::leaf)
+        check(options.state?.focus == 3 && options.parentKind == null)
+    }
+
+    @Test fun failedChoiceReportsOnlyTheExceptionType() {
+        val options = WatchOptions()
+        options.sheet("v", WatchButton.SETTINGS, "Playback settings",
+            listOf(WatchAction(WatchButton.QUALITY, "Quality")), null) { error("https://private.example/token") }
+        check(options.select("v", checkNotNull(options.state), 0) == WatchPick.FAILED)
+        check(options.lastFailure == "IllegalStateException" && options.state == null)
+    }
+
+    @Test fun commentsSitBesideLikeInTheTransport() {
+        check(watchTransport.indexOf(WatchButton.COMMENTS) == watchTransport.indexOf(WatchButton.LIKE) + 1)
+        check(watchTransport.first() == WatchButton.PLAY && watchTransport.last() == WatchButton.MORE)
     }
 
     @Test fun nestedSheetFailureAndCancelledRepeatDoNotEscape() {

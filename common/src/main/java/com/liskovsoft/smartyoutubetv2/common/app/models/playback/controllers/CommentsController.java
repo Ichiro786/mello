@@ -36,6 +36,16 @@ public class CommentsController extends BasePlayerController {
         onMetadata(metadata);
     }
 
+    /** MELLO: the TV overlay draws its own comments panel from the same metadata. */
+    public String getCommentsKey() {
+        return mCommentsKey;
+    }
+
+    /** Non-null while the video has a live chat instead of comments. */
+    public String getLiveChatKey() {
+        return mLiveChatKey;
+    }
+
     @Override
     public void onMetadata(MediaItemMetadata metadata) {
         mLiveChatKey = metadata != null && metadata.getLiveChatKey() != null ? metadata.getLiveChatKey() : null;

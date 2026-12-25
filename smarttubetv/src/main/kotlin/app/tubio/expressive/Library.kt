@@ -247,7 +247,7 @@ private fun LibraryShelf(
                 LazyVerticalGrid(columns = GridCells.Fixed(4),
                     contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    items(videos.size) { n ->
+                    items(videos.size, key = { "$it:${videos[it].videoId}" }, contentType = { "video" }) { n ->
                         val video = videos[n]
                         var selected by remember { mutableStateOf(false) }
                         if (n >= videos.size - 4 && collection?.canContinue == true && !collection.failed) {

@@ -17,9 +17,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,7 +78,8 @@ internal fun SearchResults(
                 }
             }
         }
-        itemsIndexed(videos) { index, video ->
+        itemsIndexed(videos, key = { index, video -> "$index:${video.videoId}" },
+            contentType = { _, _ -> "video" }) { index, video ->
             val cardModifier = if (preview) Modifier else {
                 val focus = if (index == position) Modifier.focusRequester(target) else Modifier
                 focus.searchKeys { key ->
@@ -148,12 +153,18 @@ private fun SearchResultCard(video: Video, preview: Boolean, modifier: Modifier,
         Spacer(Modifier.height(8.dp))
         Column(
             Modifier.fillMaxWidth().height(55.dp)
-                .background(if (focused) TvColors.Surface3 else Color.Transparent, RoundedCornerShape(10.dp))
-                .padding(horizontal = if (focused) 5.dp else 0.dp, vertical = 3.dp)
+                .drawBehind {
+                    if (focused) {
+                        val x = 5.dp.toPx()
+                        drawRoundRect(TvColors.Surface3, Offset(-x, 0f), Size(size.width + x * 2, size.height),
+                            CornerRadius(10.dp.toPx()))
+                    }
+                }
+                .padding(vertical = 3.dp)
         ) {
             Text(video.getTitle().orEmpty(), color = TvColors.Text, maxLines = 2, minLines = 2,
-                fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium,
-                fontSize = if (focused) 13.5.sp else 12.sp, lineHeight = 16.sp, overflow = TextOverflow.Ellipsis)
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.5.sp, lineHeight = 16.sp, overflow = TextOverflow.Ellipsis)
             val subtitle = remember(metadata, video.isLive) {
                 androidx.compose.ui.text.buildAnnotatedString {
                     val split = if (video.isLive) maxOf(metadata.lastIndexOf('•'), metadata.lastIndexOf('·')) else -1

@@ -4,9 +4,7 @@ import android.animation.ValueAnimator
 import android.text.format.DateFormat
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -417,8 +415,7 @@ private fun Modifier.moreSelectable(focus: (Boolean) -> Unit, open: () -> Unit):
 
 @Composable
 private fun moreFocus(focused: Boolean) = animateFloatAsState(
-    if (focused) 1f else 0f, tween(if (MelloMotion.animate()) 115 else 0,
-        easing = CubicBezierEasing(.05f, .7f, .1f, 1f)), label = "Category focus",
+    if (focused) 1f else 0f, MelloSprings.focus(MelloMotion.animate()), label = "Category focus",
 )
 
 // Read the animated state only in the layer/draw phases. Neither the card's

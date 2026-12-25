@@ -52,7 +52,7 @@ internal class HomePreview(private val activity: Activity) {
             val progress = remember { Animatable(0f) }
             LaunchedEffect(Unit) {
                 try {
-                    progress.animateTo(1f, spring(dampingRatio = 1f, stiffness = 360f))
+                    progress.animateTo(1f, spring(dampingRatio = 1f, stiffness = if (MelloDevice.low) 600f else 360f))
                 } finally {
                     cover.post { host.removeView(cover) }
                 }
@@ -131,7 +131,8 @@ internal fun PreviewSurface(id: String, valid: () -> Boolean) {
     val stillValid by rememberUpdatedState(valid)
     var ready by remember(id) { mutableStateOf(false) }
     LaunchedEffect(id) {
-        delay(850)
+        // Building a decoder stalls a weak processor, so wait until the viewer has clearly stopped.
+        delay(if (MelloDevice.low) 1_400 else 850)
         ready = parent.isShown && stillValid()
     }
     if (!ready) return
